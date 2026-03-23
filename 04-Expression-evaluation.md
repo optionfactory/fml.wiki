@@ -121,7 +121,7 @@ renders to
 - Dict literals: e.g: `{"a": 1, "b": 2}`
 - Array literals: e.g: `[1,2,3]`
 - String literals: e.g: `"a"` or `'a'`
-- Template String literals: e.g: ``a{var}b`` 
+- Template String literals: e.g: `` `a{var}b` `` 
 - Boolean literals: e.g: `true` or `false`
 - Number literals: e.g: `3` or `3.1`
 - Function calls: e.g: `#module:fn()` or `#fn(1,2,3)`
