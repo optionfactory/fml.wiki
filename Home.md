@@ -12,5 +12,6 @@ Navigate through the wiki to find everything you need:
 * [Getting Started](01-getting-started): Installation and basic setup.
 * [Core Concepts](02-core-concepts): Understand the architecture and primary modules.
 * [Forms](03-forms): `<ful-form>`, form submission, validation, interactions.
-* [Tables](04-tables): `<ful-table>`, loading, pagination, sorting, filtering.
+* [Form associated elements](04-form-associated-elements): `<ful-input>`, `<ful-select>`, `<ful-input-local-date>`, ...
+* [Tables](05-tables): `<ful-table>`, loading, pagination, sorting, filtering.
 
