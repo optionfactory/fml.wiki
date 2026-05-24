@@ -1,10 +1,8 @@
-# Form Associated Elements
-
 ## `<ful-input>`
 
-The ful-input component encapsulates a standard operational input wrapper capable of managing single-line data vectors or paragraph summaries (textarea). It sets formAssociated = true and binds form element internals (attachInternals) to ensure native visibility and accessibility within parent ful-form boundaries.
+The `<ful-input>` component encapsulates a standard operational input wrapper capable of managing single-line data vectors or paragraph summaries (`textarea`). It sets `formAssociated = true` and binds form element internals (attachInternals) to ensure native visibility and accessibility within parent ful-form boundaries.
 
-### Component slots
+### 🧩 Component slots
 
 | Slot                 | Description 
 | :---                 | :--- 
@@ -13,7 +11,7 @@ The ful-input component encapsulates a standard operational input wrapper capabl
 | `ibefore` / `iafter` | Form group prefix / suffix block wrapped within bootstrap-style .input-group-text containers. 
 | `before` / `after`   | Unstyled raw injection container position sitting explicitly before / after the input control. |
 
-### Attributes:
+### ⚙️ Attributes:
 
 | Attribute   | Type | Default | Description
 | :---        | :---       | :---        | :--- 
@@ -23,7 +21,7 @@ The ful-input component encapsulates a standard operational input wrapper capabl
 | `required`  | `Presence` | `false`     | Attaches structural validation markers using the aria-required context property mapping layer and reflects state variables on the host.
 | `mask`      | `String`   | `undefined` | A global regular expression character pattern. On input interactions, matches are stripped globally (using a global RegExp configuration) to filter character streams dynamically while preserving cursor placement ranges.
 
-### Events Emitted
+### ✨ Events
 
 | Name       | `change` 
 | :--        | :--      
@@ -35,7 +33,7 @@ The ful-input component encapsulates a standard operational input wrapper capabl
 
 ## `<ful-input-local-date>`
 
-### Attributes
+### ⚙️ Attributes
 | Attribute  | Type                                 | Default | Description
 | :---       | :---                                 | :---      | :--- 
 | `value`    | `String` (iso local date)            |           | 
@@ -57,7 +55,7 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 
 ## `<ful-input-instant>`
 
-### Attributes
+### ⚙️ Attributes
 | Attribute  | Type                    | Default | Description
 | :---       | :---                    | :---      | :--- 
 | `value`    | `String` (iso instant)  |           | 
@@ -69,7 +67,7 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 
 ## `<ful-input-file>`
 
-### Component slots
+### 🧩 Component slots
 
 | Slot                 | Description 
 | :---                 | :---  
@@ -79,7 +77,7 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 | `before` / `after`   | Standard layout elements forwarded directly to surround the file selection group. 
 | `dropzone`           | Optional custom layout overlay for the drag-and-drop area. If this slot is completely empty, the element automatically injects a default-dropzone container using the translated text corresponding to 'dropzonelabel'.
 
-### Attributes
+### ⚙️ Attributes
 
 | Attribute      | Type        | Default | Description 
 | :---           | :---        | :---    | :--- 
@@ -97,7 +95,7 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 
 ## `<ful-radio-group>`
 
-### Component slots
+### 🧩 Component slots
 
 | Slot      | Description 
 | :---      | :---         
@@ -105,7 +103,7 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 | `header`  | An optional layout template region injected within a native  block positioned directly below the legend.
 | `footer`  | An optional layout template region injected within a native  block positioned at the absolute bottom of the fieldset container.
 
-### Attributes
+### ⚙️ Attributes
  
 | Attribute   | Type       | Default | Description
 | :---        | :---       | :---    | :--- 
@@ -116,14 +114,14 @@ The min and max property setters accept absolute ISO strings (YYYY-MM-DD) or off
 
 ## `<ful-checkbox>`
 
-### Component slots
+### 🧩 Component slots
 
 | Slot      | Description
 | :---      | :--- 
 | `default` | Populates the text description inside the field's interactive  element. 
 | `info`    | An optional markup slot positioned directly next to the default label text for tooltips, icons, or secondary descriptions.
 
-### Attributes
+### ⚙️ Attributes
 
 | Attribute   | Type                    | Default   | Description
 | :---        | :---                    | :---      | :--- 

@@ -1,5 +1,3 @@
-# Forms (`<ful-form>`)
-
 The `Form` component acts as a central execution barrier for child inputs. When rendered, the component performs the following structural adjustments:
 - **Encapsulation**: It creates a native `<form>` HTML element and moves all inner markup into it.
 - **Validation Bypass**: It forces the native "novalidate" attribute onto the underlying form, intentionally suppressing standard browser validation tooltips to allow for unified custom validation handling.
@@ -61,7 +59,7 @@ Checkboxes bind directly to the boolean status.
 Traditional text or select controls assign parameters directly to their local value property.
 
 
-## Attributes
+## ⚙️ Attributes
 
 | Attribute                 | Type       | Default          | Description 
 | :---                      | :---       | :---             | :--- 
@@ -145,7 +143,7 @@ It isolates the first invalid input element located highest up on the screen and
 * **`reset()`**: Calls the native `.reset()` method on the encapsulated underlying `<form>`.
 * **`spinner(spin: boolean)`**: Toggles any matching `<ful-spinner>` child visibility state (`hidden = !spin`) and programmatically toggles the `disabled` attribute on nested non-submit input or button elements during active states.
 
-## Lifecycle Events
+## ✨ Lifecycle Events
 
 The `<ful-form>` component emits a series of bubbles-enabled custom events during its workflow processing cycle:
 
