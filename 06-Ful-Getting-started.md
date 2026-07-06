@@ -1,6 +1,6 @@
 ## Importing dependencies
 
-Import [`@optionfactory/ftl`](https://github.com/optionfactory/ftl) via CDN (our only dependency):
+Import `@optionfactory/ftl` and `@optionfactory/httpc`via CDN:
 
 ```html
 <script 
@@ -9,6 +9,15 @@ Import [`@optionfactory/ftl`](https://github.com/optionfactory/ftl) via CDN (our
     crossorigin="anonymous" 
     referrerpolicy="no-referrer"></script>
 ```
+
+```html
+<script 
+    src="https://cdn.jsdelivr.net/npm/@optionfactory/httpc@{VERSION}/dist/httpc.iife.min.js" 
+    integrity="sha384-{INTEGRITY}" 
+    crossorigin="anonymous" 
+    referrerpolicy="no-referrer"></script>
+```
+
 
 ## Importing the library
 
