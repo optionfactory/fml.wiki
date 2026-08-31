@@ -1,3 +1,28 @@
+## The `disabled` state
+
+Every form associated element on this page, and the `ful-filter-*` elements, participates in the same `disabled` protocol. There are two independent sources of a disabled state, and they compose.
+
+| Source | How it is set | Where the attribute lands | `:disabled` matching |
+| :--- | :--- | :--- | :--- |
+| The element's **own state** | the `disabled` property, or the attribute in markup | the inner control **and** the host | the host matches through its own attribute |
+| The **form state** | a disabled ancestor `<fieldset>` | the inner control only | the host matches through its ancestry |
+
+The host attribute is what exposes an own disabled state to the outside world: it is how the element matches `:disabled`, which keeps it out of the values a `ful-form` submits and makes CSS selectors like `ful-select:disabled .ful-select-input` apply.
+
+The form state is never claimed on the host. A form associated element already matches `:disabled` through its ancestry, and the platform only delivers `formDisabledCallback(false)` on an actual state change: an attribute of its own would keep the element disabled forever once the fieldset is re-enabled. Elements rendered inside a disabled fieldset follow it back to enabled when the attribute is removed.
+
+### Behaviour
+
+| Scenario | Result |
+| :--- | :--- |
+| `el.disabled = true`, no disabled ancestor | disabled, out of the submitted values, matches `:disabled` |
+| a disabled `<fieldset>` ancestor, at any time | disabled through the ancestry, follows the fieldset back to enabled |
+| `el.disabled = true` before or after the fieldset is disabled, then the fieldset is re-enabled | still disabled: the claim made on its own survives, regardless of the order |
+| `el.disabled = false` while the fieldset is still disabled | the own claim is released, but the ancestry keeps the element matching `:disabled` until the fieldset is re-enabled, as with a native control |
+| inside the first `<legend>` of a `<fieldset disabled>` | not disabled: the platform exempts legend children |
+
+Reading `el.disabled` reports the state of the inner control, so it reflects both sources.
+
 ## `<ful-input>`
 
 The `<ful-input>` component encapsulates a standard operational input wrapper capable of managing single-line data vectors or paragraph summaries (`textarea`). It sets `formAssociated = true` and binds form element internals (attachInternals) to ensure native visibility and accessibility within parent ful-form boundaries.
