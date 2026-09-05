@@ -83,7 +83,7 @@ On the `ful` global:
 - **`Timing`** — `sleep(ms)`; `debounce(ms, fn, options?)` and `throttle(ms, fn, options?)` both return `[fn, abort]`. Throttle options: `THROTTLE_NO_LEADING`, `THROTTLE_NO_TRAILING`; debounce `DEBOUNCE_IMMEDIATE` fires the leading edge only. Both keep working after `abort()`.
 - **`AsyncEvents`** — `fireAsync(el, evt, { mode })` awaits async listeners (`broadcast` all, `pipeline` at most one — its resolved value flows on, `delegate` exactly one); `asyncOn(el, type, fn)` registers one; `mixInto(...classes)` installs all three as methods.
 - **`Bindings`** — the extraction/mutation engine behind `form.values` (`extractFrom`, `mutateIn`, `mutate`, `flatten`, `errors`).
-- **`LocalStorage` / `SessionStorage` / `VersionedLocalStorage` / `VersionedSessionStorage`** — `save(k, v)`/`load(k)`/`remove(k)`/`pop(k)`; the versioned pair takes `(key, revision, data)` and evicts on revision mismatch.
+- **`LocalStorage` / `SessionStorage`** — `save(k, v)`/`load(k)`/`remove(k)`/`pop(k)`; **`VersionedLocalStorage` / `VersionedSessionStorage`** — `save(key, revision, data)`/`load(key, revision)`, evicting on revision mismatch.
 
 ## Built-in message keys
 

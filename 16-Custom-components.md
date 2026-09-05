@@ -1,14 +1,18 @@
 # Building ful components
 
-ful is not a closed set: `ful.Input`, `ftl.ParsedElement` and the structural tags are the kit the built-ins are made of, and your components can join them on the same registry. Two recipes, by ambition.
+ful is not a closed set: `ful.Field`, `ful.Input`, `ftl.ParsedElement` and the structural tags are the kit the built-ins are made of, and your components can join them on the same registry. Two recipes, by ambition.
 
 ## Recipe A: extend ful.Input
 
-When your field is "an input, but with a twist", extend `ful.Input` — label, slots, protocols, Enter-submits, masking plumbing all arrive. This is exactly how `ful-input-file`, `ful-input-local-date` and the filters are built (input.mjs is the reference implementation).
+When your field is "an input, but with a twist", extend `ful.Input` — label, slots, protocols, Enter-submits, masking plumbing all arrive. This is exactly how `ful-input-file` and the filters are built; the temporals take the other path, plain `super.render(conf)`, letting the base apply the shared attributes while they layer `min`/`max`/`step` on top (input.mjs is the reference implementation).
 
 ```js
 class InputMonth extends ful.Input {
     static observed = ['value', 'readonly:presence', 'required:presence', 'placeholder', 'min', 'max'];
+
+    _type() {
+        return 'month';               // the inner control's type
+    }
 
     render(c) {
         // 1. let the base render its template and wire the inner control
@@ -29,7 +33,7 @@ ftl.registry
     .configure();
 ```
 
-`skipObservedSetup` is the seam: the base class skips its own attribute application, the subclass owns the list — that is the whole subclassing contract. The `type` attribute passes straight to the inner control (`<ful-input type="url">` needs no subclass at all); subclass when you add attributes, normalize values, or wrap a different inner control.
+`skipObservedSetup` is the seam: the base class skips its own attribute application, the subclass owns the list. Going without it (temporals-style) leaves the shared attributes to the base — both are supported, pick by how much of the list you replace. The `type` attribute passes straight to the inner control (`<ful-input type="url">` needs no subclass at all); subclass when you add attributes, normalize values, or wrap a different inner control.
 
 For a value normalizing field, override the `value` getter/setter pair — everything (form extraction, `change` details, `values` mutation) goes through it.
 
@@ -53,47 +57,49 @@ class CheckoutSummary extends ftl.ParsedElement {
 }
 ```
 
-A form field needs the full convention set (the checklist below); the skeleton, distilled from `ful.Input`:
+A form field extends `ful.Field` instead: the base carries the whole form plumbing — form association, the validity protocol over the `ful-field-error` live region, focus delegation, the label/aria chrome, Enter submission, and the `disabled`/`readonly`/`required` claim protocols — and the field owns its template and its value semantics:
 
 ```js
-class Rating extends ftl.ParsedElement {
+class Rating extends ful.Field {
     static observed = ['value:number', 'readonly:presence', 'required:presence'];
     static slots = true;
     static template = `… <ful-control-group>…your controls…</ful-control-group> <ful-field-error></ful-field-error>`;
-    static formAssociated = true;
-    constructor() {
-        super();
-        this.internals = this.attachInternals();
-        this.internals.role = 'presentation';
-    }
+    #control;
     async render({ slots, observed, disabled }) {
         const fragment = this.template().withOverlay({ slots }).render();
         this.#control = fragment.querySelector('…');
-        // your wiring: listeners, forwarding, aria
+        // hand the control and the error region to the base, then the label:
+        // the click, aria-name and aria-description wiring is the base's
+        this._adopt(this.#control, fragment.querySelector('ful-field-error'));
+        this._wireLabel(fragment.querySelector('label'));
+        // your wiring: listeners, `Attributes.forward('input-', this, this.#control)`
         this.replaceChildren(fragment);
-        this.disabled = disabled; this.readonly = observed.readonly; /* … */
+        this.disabled = disabled;
+        this.value = observed.value;
     }
-    // value, change, validity — see the checklist
+    // value semantics and the change event are yours; everything else is inherited
 }
 ```
 
+A field whose label click does more than focus (like `ful-checkbox`, which toggles) wires the aria pair alone through `_wireA11y(label)` and keeps its own listener. `readonly` reaches the control's native `readOnly` through the base; a field whose chrome must freeze too (popovers, buttons, label clicks) overrides both accessors and inerts its container. Building on plain `ftl.ParsedElement` is still possible — you would re-implement the checklist below by hand, which is what `Field` is for.
+
 ## The conventions checklist
 
-Every ful field keeps these promises; run down the list when building yours:
+Every ful field keeps these promises; extending `ful.Field` meets most of them for free, the checklist stays the contract however you meet it:
 
 | Convention | How |
 |---|---|
-| form participation | `static formAssociated = true`, `attachInternals()`, `internals.role = 'presentation'`; the inner control carries `form=""` so the host is the only form citizen |
-| label | the `default` slot rendered as a real `<label>` (or `<legend>`) wired through `ariaLabelledByElements` |
-| slots | `default`, `info`, `before`/`after` (raw), `ibefore`/`iafter` (inside `ful-affix`) |
+| form participation | `ful.Field` attaches the internals and sets the role; the inner control carries `form=""` so the host is the only form citizen |
+| label | the `default` slot rendered as a real `<label>` (or `<legend>`) wired through `ariaLabelledByElements` — `_wireLabel` on `Field` |
+| slots | `default`, `info`, `before`/`after` (inside `ful-affix`) |
 | addressing | `Attributes.forward('input-', this, innerControl)` — authors tune the inner control without knowing it |
 | `value` | a plain property; `null` for empty; forms extract it, `values =` assignments reach it |
 | `change` | stop the inner control's native change, dispatch `new CustomEvent('change', { bubbles: true, detail: { value } })` from the host |
-| validation | `required` → `aria-required` on the inner control; `setCustomValidity(msg)` → `internals.setValidity({ customError: true }, ' ')` plus the message into `ful-field-error`; falsy clears both |
-| `disabled` | the claim protocol: the attribute is the author's alone; the setter mirrors it onto the host and the inner control, fieldset ancestry is the platform's |
-| `readonly` | inner `readOnly` (or `inert` for a group), host attribute reflected through `reflect()` |
+| validation | `required` → `aria-required` on the inner control; `setCustomValidity(msg)` → `internals.setValidity({ customError: true }, ' ')` plus the message into `ful-field-error`; falsy clears both — all inherited from `Field` |
+| `disabled` | the claim protocol: the attribute is the author's alone; the setter mirrors it onto the host and the inner control, fieldset ancestry is the platform's — inherited from `Field`, the subclass setter calls `super` then mirrors |
+| `readonly` | inner `readOnly` (or `inert` for a group), host attribute reflected through `reflect()` — the base default or an inert override |
 | reset | `formResetCallback()` restores the markup `value` |
-| focus | `focus(options)` forwards to the inner control |
+| focus | `focus(options)` forwards to the inner control — inherited from `Field` |
 
 The details of each protocol are in [core concepts](08-Ful-Core-concepts); the `ParsedElement` machinery (observed attributes, mappers, templates, lifecycle) in [web components](04-Web-Components).
 

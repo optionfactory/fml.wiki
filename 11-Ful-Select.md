@@ -34,7 +34,7 @@ Remote-specific attributes:
 | `k-expr` / `l-expr` / `m-expr` | expressions picking key / label / metadata (arrays of extra fields) out of each row; `d-expr` picks the rows array out of the response (default: the response itself) |
 | `response-mapper` | registry component, `(response) => entries` — the no-expression alternative |
 
-An entry is `[key, label, ...metadata]`. `k-expr`/`l-expr` evaluate against each row (`d-expr`'s result), so `k-expr="id" l-expr="description"` reads a json array of objects directly.
+An entry is `[key, label, ...metadata]`. `k-expr`/`l-expr` evaluate against each row (`d-expr`'s result), so `k-expr="id" l-expr="description"` reads a json array of objects directly — but the expression mapping engages only when **both** `k-expr` and `l-expr` are present; with either missing, `response-mapper` (or the identity) takes over.
 
 ### Typed keys: `k-type`
 
@@ -90,7 +90,7 @@ Live access from javascript: `await select.withLoader(async loader => loader.loa
 | `Escape` | close and restore the current selection's label (aborts a pending search) |
 | `Tab` | close without picking |
 | typing | the needle, throttled 400 ms into `load(needle)` |
-| `Backspace` (caret at 0) | remove the last chip (multiple) |
+| `Backspace` (caret at 0) | remove the last chip (multiple) / clear the selection (single) |
 | `ArrowLeft` (caret at 0) | focus the last chip; arrows walk the chips, `Enter`/`Space`/`Backspace`/`Delete` remove the focused one, `Escape` returns to the field |
 
 The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
@@ -109,7 +109,7 @@ The highlighted option is announced through `aria-activedescendant`; opening hig
 | `readonly` / `required` | presence | — | core protocols |
 | `input-*` | any | — | forwarded to the combobox input |
 
-Slots: `default` (label), `info`, `ibefore`/`iafter`, `before`/`after`, `options` (the data), `dropdown` (a custom option template).
+Slots: `default` (label), `info`, `before`/`after` (inside `ful-affix`), `options` (the data), `dropdown` (a custom option template).
 
 ### The dropdown template
 

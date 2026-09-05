@@ -2,7 +2,7 @@
 
 The text-like fields: `ful-input` (and its textarea flavor), `ful-checkbox`, `ful-radio-group`. For files see [files](12-Ful-Files), for dates and times [temporals](13-Ful-Temporal-inputs), for combos [select](11-Ful-Select).
 
-All three share the [core protocols](08-Ful-Core-concepts): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding, and Enter submitting the surrounding form.
+All three share the [core protocols](08-Ful-Core-concepts): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding; Enter submits the surrounding form on `ful-input` and its derivatives (checkbox and radio-group have no Enter behavior).
 
 ## ful-input
 
@@ -16,16 +16,16 @@ A single-line input — any native type — or a textarea. Form-associated; inne
 |---|---|---|---|
 | `type` | string | `text` | any native input type; the literal `textarea` renders a `<textarea>` |
 | `value` | string | `null` | blank normalizes to `null` |
-| `placeholder` | string | — | label-adjacent hint |
+| `placeholder` | string | — | hint inside the control |
 | `readonly` | presence | — | inner readOnly + host reflection |
 | `required` | presence | — | `aria-required` on the inner control |
-| `mask` | string | — | regex source; **matches are stripped** from the value on every keystroke, caret preserved among surviving characters (`mask="[0-9]"` = digits only) |
+| `mask` | string | — | regex source; **matches are stripped** from the value on every keystroke, caret preserved among surviving characters (`mask="[^0-9]"` = digits only — matches are removed, so negate the class of what you keep) |
 | `uppercase` | presence | — | value getter upper-cases |
 | `trim` | presence | — | value getter trims |
 | `input-*` | any | — | forwarded to the inner control |
 
 ```html
-<ful-input name="vat" mask="[0-9A-Z]" required>
+<ful-input name="vat" mask="[^0-9A-Z]" required>
     VAT number
     <template slot="info">as printed on the invoice</template>
 </ful-input>
@@ -33,7 +33,7 @@ A single-line input — any native type — or a textarea. Form-associated; inne
 
 ### Slots
 
-`default` (the label), `info` (label-adjacent hint area), `before`/`after` (raw, outside the control group), `ibefore`/`iafter` (inside `ful-affix` cells — icons, buttons, `@` signs).
+`default` (the label), `info` (label-adjacent hint area), `before`/`after` (inside `ful-affix` cells — icons, buttons, `@` signs).
 
 ### Events
 
@@ -43,7 +43,7 @@ A single-line input — any native type — or a textarea. Form-associated; inne
 
 ![a checkbox and a switch, both checked](images/checkbox.png)
 
-A checkbox or a switch, with its label wrapping the control (the whole row is the hit area).
+A checkbox or a switch, its label beside the control stretched across the row and wired to it through aria (the whole row is the hit area).
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|

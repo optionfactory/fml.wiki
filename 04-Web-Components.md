@@ -74,7 +74,7 @@ The `:type` suffix chooses how attribute strings become property values (and bac
 | `csv` | split `,`, trim, drop empties (`null` → `[]`) | `value.join(',')` |
 | `csvm` | csv **only if** the element has `multiple`, scalar otherwise | mirrors unmarshal |
 
-Custom types: `registry.defineMapper('offset', { unmarshal, marshal })` or the class's own `static mappers` (class wins).
+Custom types: `registry.defineMapper('offset', { unmarshal, marshal })` or the class's own `static mappers` (class wins). Every marshal maps a nullish value to `null` — the attribute is removed.
 
 ## Reflection
 

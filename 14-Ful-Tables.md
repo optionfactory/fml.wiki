@@ -134,4 +134,4 @@ A `multiple` `ful-select` in a filter slot emits the bare value array the `InEnu
 
 ## Theming
 
-The table's chrome (sorter arrows, pagination icons, the initial search icon) are `ful-icon` masks; the icon names are static config on the classes (`Table.config`, `Pagination.config`). Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons and the initial search icon are `ful-icon` masks named by static config on the classes (`Table.config`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. Colors, borders and density follow the shared `--ful-*` custom properties.

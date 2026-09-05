@@ -29,14 +29,16 @@ flowchart LR
     OK -- "no (fetch family only)" --> CT{"error Content-Type"}
     CT -- "application/failures+json" --> P1["the body: an array of problems"]
     CT -- "application/problem+json" --> P2["body.problems, or one GENERIC_PROBLEM"]
+    CT -- "declared json that does not decode" --> P4["GENERIC_PROBLEM, status kept,<br/>reason says the body did not decode"]
     CT -- anything else --> P3["GENERIC_PROBLEM,<br/>reason embeds status and body text"]
     P1 --> X["throws HttpClientError<br/>(status + problems)"]
     P2 --> X
     P3 --> X
+    P4 --> X
 ```
 
 
-ful builds exactly the client above at configure and registers it as the registry component `http-client` (used by forms, selects and tables).
+ful builds a client with the csrf and redirect-on-unauthorized interceptors at configure (redirecting 401s to `/`) and registers it as the registry component `http-client` (used by forms, selects and tables).
 
 ## Making requests
 

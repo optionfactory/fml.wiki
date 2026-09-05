@@ -28,7 +28,7 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 ## Slots
 
-`default` (label), `info`, `before`/`after`, `ibefore`/`iafter`, and:
+`default` (label), `info`, `before`/`after` (inside `ful-affix`), and:
 
 - **`dropzone`** — a fully custom drop area. Slot content replaces the default; the host still receives a `dragover` attribute while a drag hovers, as the styling hook, and drops anywhere on it land in the field.
 
@@ -64,4 +64,4 @@ Sizes render localized through `#l10n:bytes` (`1,5MiB` in Italian). Warnings app
 
 ## Events
 
-`change` — `{ value }` — the inherited contract, fired on selection changes. Item removal buttons and chip interactions keep it so: every mutation funnels into one event.
+`change` — `{ value }` — fired on native picker selections only (the inherited republished change). Drops, item-removal buttons and programmatic `files` assignments mutate **silently** — watch the property (or the warnings) for those.

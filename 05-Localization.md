@@ -79,7 +79,7 @@ const translations = await (await fetch(`/l10n/${language}/overrides.json`)).jso
 ftl.registry.plugin(new ful.Plugin({ language, translations })).configure();
 ```
 
-Elements stay queued until then, so no message renders ahead of its translations. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
+Elements are not even defined until `configure()` runs, so nothing upgrades — or renders — ahead of its translations. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
 
 Bare ftl pages that fetch remotely follow the same rule: await the fetch, then `defineOverlay({ l10n, locale })`, then `configure()`.
 

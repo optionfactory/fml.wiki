@@ -33,7 +33,7 @@ Optionally, error reporting:
 
 ## The plugin
 
-ful installs itself through a plugin: it registers every element, the built-in loaders, the `http-client` component (csrf + login redirect), the `l10n` module and the language overlay:
+ful installs itself through a plugin: it registers every element, the built-in loaders, the `http-client` component (csrf token, 401s redirected to `/`), the `l10n` module and the language overlay:
 
 ```html
 <script>
@@ -64,7 +64,7 @@ ful installs itself through a plugin: it registers every element, the built-in l
 
 - fields are form-associated custom elements: they participate in the inner form, expose `value`, `required`, `readonly`, `disabled`, `setCustomValidity`
 - submission is hijacked and routed through an async pipeline with typed failures — see [forms](09-Ful-Forms)
-- `input-*` attributes are forwarded to the inner native control, on every field
+- `input-*` attributes are forwarded to the inner native control, on every input-based field (`ful-filter-boolean`'s control is a button, and forwards nothing)
 
 ## What you get
 

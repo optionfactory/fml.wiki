@@ -1,6 +1,6 @@
 # Expressions
 
-Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`, and the only callable functions are those you register as modules.
+Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`. The callable functions are the methods on your data (`obj.method()`) and the functions you register as modules — nothing else.
 
 ## Identifiers and navigation
 
@@ -60,13 +60,13 @@ ftl.registry.defineModule('math', {
 <p data-tpl-text="#math:sum(1, 5, 3, 65)"></p>   <!-- 74 -->
 ```
 
-A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they receive the modules/data context as `this`. Built-in example: the `Localization` module called as `#l10n:t('pagination.next')` — see [Localization](05-Localization).
+A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this` — that is how `Localization` reads the active messages.
 
 ## Where expressions run
 
 - `data-tpl-*="expr"` — the whole attribute value is one expression.
 - `{{ expr }}` inside text — `MODE_TEMPLATED`: text and expressions can mix, with the three interpolation forms (`{{ }}`, `{{{ }}}`, `{{{{ }}}}`).
-- `Template.evaluate(expression, ...extraData)` or an `ExpressionEvaluator` — the same language from javascript, e.g. inside a component:
+- `Template.evaluate(expression, mode?, ...extraData)` — mind the optional mode argument, it comes before the data — or an `ExpressionEvaluator`, the same language from javascript, e.g. inside a component:
 
 ```js
 const value = this.template().evaluate('config.fields.length');

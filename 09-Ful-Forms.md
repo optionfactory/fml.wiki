@@ -25,7 +25,7 @@ On upgrade the component:
 
 The `values` property is the two-way bridge between flat named controls and nested javascript objects:
 
-- **getter**: `Bindings.extractFrom(form)` — every named, non-disabled control in `form.elements`, assembled through dotted paths. Numeric segments build arrays: `company.departments.0.name` becomes `company.departments[0].name`. Empty strings scrub to `null`, checkboxes yield booleans, unchecked radios vanish, and `data-ful-bind-type="boolean"` casts `'true'`/`'false'` on any control.
+- **getter**: `Bindings.extractFrom(form)` — every named, non-disabled control in `form.elements`, assembled through dotted paths. Numeric segments build arrays: `company.departments.0.name` becomes `company.departments[0].name`. Empty strings scrub to `null`, checkboxes yield booleans, an unchecked radio group contributes `null` (the key stays), and `data-ful-bind-type="boolean"` casts `'true'`/`'false'` on any control.
 - **setter**: `Bindings.mutateIn(form, values)` — the reverse. The deep object is flattened back to dotted keys, recursion stopping at paths that are themselves field names (so a component owning a whole object keeps it), and each value lands on its control: radios check by value, checkboxes by boolean, the rest by assignment.
 
 ```js
@@ -57,7 +57,7 @@ flowchart TD
 
 A submit (button, or Enter in a field — the fields submit their form) runs:
 
-1. **spinner on** — every `ful-spinner` child un-hides; submit/reset buttons disable (nested submits nest; the outermost restores)
+1. **spinner on** — every `ful-spinner` descendant un-hides; submit/reset buttons disable (nested submits nest; the outermost restores)
 2. **loader** — `registry.component(loader).create(form)`: `RemoteJsonFormLoader` with `action`, else `LocalFormLoader`
 3. **extract** — `values = Bindings.extractFrom(form, submitter)`
 4. **prepare** — `request = await loader.prepare(values, form)`: the `request-mapper` runs here
@@ -90,9 +90,9 @@ The two protocols meet here:
 
 ![a form with field errors under their controls and a global error banner](images/errors.png)
 
-Assigning `problems` (any iterable of `{ type, context, reason }`) to `form.errors` routes them:
+Assigning `problems` (any array of `{ type, context, reason }`) to `form.errors` routes them:
 
-- **field errors** — problems whose `type` is `FIELD_ERROR` or `INVALID_FORMAT`. The `context` (`users[0].name` brackets normalized to `users.0.name`) is walked from the full path down, dropping trailing segments, until elements match: `input.setCustomValidity(reason, suffix)`. Deep paths catch onto container components that own whole objects.
+- **field errors** — problems whose `type` is `FIELD_ERROR` or `INVALID_FORMAT`. The `context` (`users[0].name` brackets normalized to `users.0.name`) is walked from the full path down, dropping trailing segments, and `setCustomValidity(reason, suffix)` is applied to **every** prefix that names an element — deep paths catch onto container components that own whole objects too.
 - **global errors** — everything else: reasons joined by newline into every `ful-errors` banner, unhidden.
 
 A fresh assignment first clears all custom validity and hides the banners. With `scroll-on-error`, all `:invalid` fields are sorted by viewport position and the topmost is focused.

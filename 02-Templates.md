@@ -99,9 +99,11 @@ data = { items: [{ v: 1, on: true }, { v: 2, on: false }] }
 Re-renders the element with the expression's value pushed on the data stack:
 
 ```html
+<div data-tpl-with="parent.nested">
+    <p>{{ text }}</p>              <!-- the value itself is the context -->
+</div>
 <div data-tpl-with="parent.nested" data-tpl-var="nested">
-    <p>{{ text }}</p>              <!-- nested.text, resolved through the overlay -->
-    <p>{{ nested.text }}</p>       <!-- same, by name -->
+    <p>{{ nested.text }}</p>       <!-- named: reachable from any nested context -->
 </div>
 ```
 
@@ -169,14 +171,14 @@ Special values:
 | Expression result | Rendered attribute |
 |---|---|
 | `true` / `false` | boolean attribute present / removed (`data-tpl-readonly="canEdit ? false : true"`) |
-| `null` / `undefined` | attribute not rendered |
+| `null` / `undefined` | attribute left untouched (a value already present in the markup stays; `false` is what removes it) |
 | anything else | `setAttribute(name, String(value))` |
 
 `data-tpl-*` names map camelCase to kebab-case: `data-tpl-ariaLabel` and `data-tpl-aria-label` both set `aria-label`.
 
 ## Errors
 
-A failing expression throws `ftl.RenderError` chaining the cause, with a snapshot of the offending node in `.node` and its html in the message — one render never fails silently:
+A failing expression throws `ftl.RenderError` chaining the cause: the thrown error wraps the whole template, and the offending node's snapshot sits one `cause` down, at `e.cause.node` — one render never fails silently:
 
 ```js
 try {

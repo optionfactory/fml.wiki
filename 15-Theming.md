@@ -11,10 +11,10 @@ Base palette, defined on `:root`:
 | Token | Default | Drives |
 |---|---|---|
 | `--ful-color` / `--ful-bg` | `light-dark(#212529, #dee2e6)` / `light-dark(#fff, #212529)` | text and surfaces |
-| `--ful-border-width` / `--ful-radius`… `--ful-border-radius` | `1px` / `0.375rem` | every border and corner |
+| `--ful-border-width` / `--ful-border-radius` | `1px` / `0.375rem` | every border and corner |
 | `--ful-border-color` | `light-dark(#dee2e6, #495057)` | resting borders |
 | `--ful-disabled-bg` | `light-dark(#e9ecef, #343a40)` | disabled surfaces, scrollbar track |
-| `--ful-selected-bg` | `light-dark(#f8f9fa, #343a40)` | selected rows, checked labels, chips |
+| `--ful-selected-bg` | `light-dark(#f8f9fa, #343a40)` | selected rows, chips (`ful-badge`), selected dropdown items — checked radio cards carry their own `--ful-radio-group-label-checked-bg` |
 | `--ful-active-color` / `--ful-active-bg` | `white` / `#007376` | the accent: active options, buttons, pagination |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
 | `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `#dc3545` + derived | the invalid ring and error text |
@@ -25,7 +25,7 @@ Base palette, defined on `:root`:
 
 `--ful-border-width`, `--ful-border-radius` and the scrollbar widths are registered with `@property` (typed, inherited, with initial values), so they behave as real inherited custom properties everywhere.
 
-Derived values are the point of the arrangement: the focus ring is `color-mix(in srgb, var(--ful-active-bg) …)` and the invalid ring mixes `--ful-invalid-color` — **retune the accent, and every ring, glow and active surface follows**. Nothing hardcodes a color twice.
+Derived values are the point of the arrangement: the focus ring is `color-mix(in srgb, var(--ful-active-bg) …)` and the invalid ring mixes `--ful-invalid-color` — **retune the accent, and every ring, glow and active surface follows**. No color is hardcoded where a token could carry it (a few literals survive in inline svg strokes and the spinner backdrop).
 
 ## Customizing
 
@@ -56,8 +56,9 @@ Components alias or extend the base tokens under their own prefixes — retune j
 |---|---|
 | `--ful-dropdown-*` | the select dropdown: colors, border, scrollbar, radius |
 | `--ful-spinner-icon-*` | the spinner: size, border width, color, animation |
-| `--ful-radio-group-label-*` | radio card borders (checked, disabled) |
-| `--ful-filter-operator` | the operator button's footprint, so rows don't jiggle when the operator changes |
+| `--ful-radio-group-label-*` | radio card borders and the checked card's background |
+
+The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so filter rows never jiggle when the operator changes; `--ful-filter-operator` is the css *anchor name* their popovers attach to, not a themable token.
 
 ## Icons
 
