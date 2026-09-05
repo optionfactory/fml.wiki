@@ -1,29 +1,45 @@
-# FML 
+# fml
 
+A minimalist frontend library: no build step, no dependencies, plain ES modules and script tags. Everything the browser gives you, plus the four pieces it does not.
 
+- **ftl** — templating and web components: `data-tpl-*` attributes, a small expression language over a PEG grammar, and a registry that upgrades your elements once the page is parsed.
+- **httpc** — an http client: a composable request builder, interceptors, and a `problems` error contract that maps error responses to typed failures.
+- **ful** — web components for forms and tables, built on ftl and httpc: inputs, selects, files, temporals, filters, tables with pagination and sorting. Self-contained css, themed through custom properties, localized in en/it/es/fr.
+- **client-errors** — a one-tag script that reports uncaught errors and unhandled rejections to your endpoint.
 
-## FTL
-A no-build templating and web components library.
-### 📖 Table of Contents
+Since version 9 the three libraries ship as one package, `@optionfactory/fml`, and can be loaded as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES module subpath exports.
 
-* [Getting Started](01-getting-started): 
-* [WebComponents](02-web-components): 
-* [Templates](03-templates): 
-* [Expression evaluation](04-expression-evaluation): 
+![the ful kitchen sink: inputs, affixes, masked and readonly states](images/overview.png)
 
-## HTTPC
-A minimalist http client
-### 📖 Table of Contents
-* [Getting Started](05-httpc-getting-started): Installation and basic setup.
+## Table of contents
 
+### ftl
 
-## FUL
-A no-build web components library built on top of ftl.
-### 📖 Table of Contents
+- [Getting started](01-Getting-started) — install, first template, first component.
+- [Templates](02-Templates) — the `data-tpl-*` command reference.
+- [Expressions](03-Expressions) — the expression language.
+- [Web components](04-Web-Components) — `ParsedElement`, the registry, lifecycle, attribute mappers.
+- [Localization](05-Localization) — translations, plurals, locale-aware formatters.
 
-* [Getting Started](06-ful-getting-started): Installation and basic setup.
-* [Core Concepts](07-ful-core-concepts): Understand the architecture and primary modules.
-* [Forms](08-ful-forms): `<ful-form>`, form submission, validation, interactions.
-* [Form associated elements](09-ful-form-associated-elements): `<ful-input>`, `<ful-select>`, `<ful-input-local-date>`, ...
-* [Tables](10-ful-tables): `<ful-table>`, loading, pagination, sorting, filtering.
+### httpc
 
+- [Http client](06-Httpc) — the client and request builders, interceptors, the `problems` contract.
+
+### ful
+
+- [Getting started](07-Ful-Getting-started) — install, the plugin, a first form.
+- [Core concepts](08-Ful-Core-concepts) — shared field protocols, structural tags, theming, utilities.
+- [Forms](09-Ful-Forms) — `ful-form`: submission pipeline, values, error routing.
+- [Inputs](10-Ful-Inputs) — `ful-input`, `ful-checkbox`, `ful-radio-group`.
+- [Select](11-Ful-Select) — `ful-select`: loaders, multiple selection, keyboard, remote data.
+- [Files](12-Ful-Files) — `ful-input-file`.
+- [Temporal inputs](13-Ful-Temporal-inputs) — local date/time, instants, and the display elements.
+- [Tables](14-Ful-Tables) — `ful-table`, pagination, sorting, `ful-filter-*`.
+- [Theming](15-Theming) — the design system: `--ful-*` tokens, density, dark mode, icons.
+- [Building ful components](16-Custom-components) — extending `ful.Input`, the field conventions, styling.
+
+## Conventions
+
+- The library trusts the page author: templates, modules, translations and markup are part of the page's source, and raw html is an explicit opt-in. The security model is spelled out in the [README](https://github.com/optionfactory/fml#security-and-threat-model).
+- Everything is observable: fields emit `change`, forms emit `submit`/`submit:success`/`submit:failure`, pagination emits `page-requested`, sorters emit `sort-requested`. Custom events bubble.
+- Everything degrades to the platform: `ful-*` fields are form-associated custom elements wrapping native controls, the disabled/readonly semantics are the native ones, and the styles hook structural tags rather than classes.

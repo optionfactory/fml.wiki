@@ -1,0 +1,187 @@
+# Templates
+
+A template is html with `data-tpl-*` attributes. Rendering walks the fragment, evaluates each command's expression against a stack of data overlays, and returns a `DocumentFragment`.
+
+## Creating a template
+
+```js
+// from a <template> matched by selector (throws if it is not one)
+const t1 = ftl.Template.fromSelector('#my-template');
+// from an HTMLTemplateElement
+const t2 = ftl.Template.fromTemplate(document.querySelector('#my-template'));
+// from a string
+const t3 = ftl.Template.fromHtml('<h1>{{ title }}</h1>');
+// from a DocumentFragment
+const t4 = ftl.Template.fromFragment(fragment);
+```
+
+Every factory accepts `(source, modules?, ...data)`. Templates bound to the registry's context are available through `ftl.Templates` (`Templates.fromSelector(...)` etc.), and inside a component through `this.template(name)`.
+
+## Data and rendering
+
+A template carries a **data stack**: `withOverlay(...data)` appends, `withData(data)` replaces. Symbol resolution scans the stack top-down — the most recent overlay wins. Modules (expression functions) travel separately: `withModule(name, value)` merges one, `withModules(modules)` replaces.
+
+```mermaid
+flowchart BT
+    base["template data / registry overlay"] --- withv["data-tpl-with value / withOverlay(...)"]
+    withv --- item["data-tpl-each item (self)"]
+```
+
+Symbols resolve from the top down: `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
+
+```js
+const out = ftl.Template
+    .fromHtml('<p data-tpl-text="user.name"></p>')
+    .withOverlay({ user: { name: 'ada' } })
+    .render();                       // DocumentFragment
+```
+
+Render targets:
+
+| Method | Effect |
+|---|---|
+| `render()` | returns a new `DocumentFragment` |
+| `renderTo(el)` | replaces `el`'s children |
+| `appendTo(el)` | appends to `el` |
+| `renderToSelector(sel)` / `appendToSelector(sel)` | same, on the first match |
+
+Templates are immutable value objects: every `with*` returns a new template, so a captured template can be safely rendered with different overlays (this is how `data-tpl-each` renders one copy per item).
+
+## Text interpolation
+
+Inside text nodes:
+
+| Syntax | Inserts |
+|---|---|
+| `{{ expression }}` | a text node (safe by default) |
+| `{{{ expression }}}` | raw html, the trusted-markup opt-in |
+| `{{{{ expression }}}` | a DOM node as-is (e.g. a rendered fragment) |
+
+```html
+<p>Hello {{ name }}, legal: {{{ legalHtml }}}, signed {{{{ signatureNode }}}}</p>
+```
+
+Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text; `\{` escapes a brace.
+
+## Command attributes
+
+Commands are `data-tpl-*` attributes, evaluated in this order on each element:
+
+```mermaid
+flowchart TD
+    A["1. data-tpl-if — outer scope"] --> B["2. data-tpl-with — pushes its value"]
+    B --> C["3. data-tpl-each — pushes each item"]
+    C --> D["4. data-tpl-when — overlaid scope"]
+    D --> E["5-10. class-append, attr-append, text,<br/>html, remove, verbatim"]
+    E --> F["11. generic data-tpl-attribute"]
+```
+
+Everything after `with`/`each` runs **inside** the pushed overlay; everything before it runs against the outer scope — that is the whole `if`/`when` distinction. Once a command removes the element, the remaining commands are skipped.
+
+
+### `data-tpl-if` / `data-tpl-when`
+
+Both remove the element when the expression is falsy. They differ in **when** they run: `if` runs *before* `with`/`each`, evaluated against the outer scope — it can cancel the iteration; `when` runs *after*, on each rendered copy, against the overlaid item:
+
+```html
+data = { items: [{ v: 1, on: true }, { v: 2, on: false }] }
+```
+```html
+<!-- guards the whole list against outer.show -->
+<ul data-tpl-if="show" data-tpl-each="items" data-tpl-var="item">
+    <!-- guards each copy against item.on -->
+    <li data-tpl-when="item.on">{{ item.v }}</li>
+</ul>
+```
+
+### `data-tpl-with` / `data-tpl-var`
+
+Re-renders the element with the expression's value pushed on the data stack:
+
+```html
+<div data-tpl-with="parent.nested" data-tpl-var="nested">
+    <p>{{ text }}</p>              <!-- nested.text, resolved through the overlay -->
+    <p>{{ nested.text }}</p>       <!-- same, by name -->
+</div>
+```
+
+Without `data-tpl-var` the value itself is the context; with it, the value is bound to a name (and stays reachable from nested contexts).
+
+### `data-tpl-each`
+
+Renders one copy of the element per item, each with the item pushed on the stack (bare, or named through `data-tpl-var`). The expression must be iterable:
+
+```html
+<div data-tpl-each="a">{{ v }}</div>
+<!-- with data = { a: [{v: 1}, {v: 2}, {v: 3}] } -->
+```
+```html
+<div>1</div><div>2</div><div>3</div>
+```
+
+### `data-tpl-text` / `data-tpl-html`
+
+Replace the element's children with the evaluated expression — as text, or as html (the trusted-markup opt-in, unsanitized by design):
+
+```html
+<p data-tpl-text="text"></p>   <!-- "I'm so &lt;i&gt;pretty!&lt;/i&gt;" -->
+<p data-tpl-html="text"></p>   <!-- "I'm so <i>pretty!</i>" -->
+```
+
+`null` renders as empty. See the [security model](https://github.com/optionfactory/fml#security-and-threat-model): never bind untrusted data to `html`.
+
+### `data-tpl-class-append` / `data-tpl-attr-append`
+
+Append classes or attributes without overwriting:
+
+```html
+<li data-tpl-class-append="done ? 'strike muted'" data-tpl-attr-append="[['data-ref', id]]">
+```
+
+`class-append` accepts a string (split on spaces) or an array; `attr-append` accepts a `[name, value]` tuple or a list of tuples.
+
+### `data-tpl-remove`
+
+| Value | Effect |
+|---|---|
+| `"tag"` | unwraps: children replace the element |
+| `"body"` | empties the element |
+| `"all"` | removes element and children |
+
+```html
+<div data-tpl-remove="tag"><p>paragraph</p></div>   <!-- <p>paragraph</p> -->
+```
+
+### `data-tpl-verbatim`
+
+Replaces the element with a deep clone of itself, as authored: everything inside is left alone, no commands, no interpolation. Useful around user content that may contain `{{ }}`.
+
+### Bound attributes: `data-tpl-<attribute>`
+
+Any other `data-tpl-*` attribute evaluates its expression and sets the result on the unprefixed attribute (`data-tpl-href="url"` sets `href`):
+
+```html
+<a data-tpl-href="link.url" data-tpl-aria-label="link.hint">{{ link.text }}</a>
+```
+
+Special values:
+
+| Expression result | Rendered attribute |
+|---|---|
+| `true` / `false` | boolean attribute present / removed (`data-tpl-readonly="canEdit ? false : true"`) |
+| `null` / `undefined` | attribute not rendered |
+| anything else | `setAttribute(name, String(value))` |
+
+`data-tpl-*` names map camelCase to kebab-case: `data-tpl-ariaLabel` and `data-tpl-aria-label` both set `aria-label`.
+
+## Errors
+
+A failing expression throws `ftl.RenderError` chaining the cause, with a snapshot of the offending node in `.node` and its html in the message — one render never fails silently:
+
+```js
+try {
+    template.withOverlay({}).render();
+} catch (e) {
+    console.assert(e instanceof ftl.RenderError);
+}
+```

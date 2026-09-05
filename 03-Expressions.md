@@ -1,0 +1,76 @@
+# Expressions
+
+Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`, and the only callable functions are those you register as modules.
+
+## Identifiers and navigation
+
+```js
+data = {
+    parent: { nested: { text: "I'm the nested obj", empty: null } },
+    today: 'tue',
+    carToPick: { mon: 'Ferrari', tue: 'Lambo', wed: 'Porsche' },
+}
+```
+
+| Expression | Result |
+|---|---|
+| `parent.nested.text` | `"I'm the nested obj"` |
+| `parent.empty?.text` | `undefined` (null-safe chain) |
+| `carToPick[today]` | `"Lambo"` (computed access) |
+| `self` | the current context (top of the data stack) |
+
+Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
+
+## Operators
+
+| Category | Syntax |
+|---|---|
+| literals | numbers `3` `3.1`, strings `'a'` `"a"`, template strings `` `a{var}b` ``, booleans, `null`, `undefined`, dict `{"a": 1}`, array `[1, 2, 3]` |
+| member | `a.b`, `a?.b`, `a[b]`, `a?.[b]` |
+| call | `a.toLowerCase()`, `a.toLowerCase?.()` |
+| logical | `!a`, `a && b`, `a \|\| b`, `a ?? b` |
+| equality | `a == b`, `a != b` |
+| relational | `a < b`, `a > b`, `a <= b`, `a >= b` |
+| ternary | `a ? b : c` |
+| elvis | `a ?: b` — `a` if truthy, else `b` |
+| grouping | `(a \|\| b) && c` |
+
+The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts:
+
+```html
+<p data-tpl-text="`{user.first} {user.last}`"></p>
+```
+
+Method calls run on the resolved value with optional chaining:
+
+```html
+<p data-tpl-text="parent.nested.fruits.join(', ')"></p>
+```
+
+## Module functions
+
+Functions you cannot reach through the data are registered as modules and called as `#module:name(...)`:
+
+```js
+ftl.registry.defineModule('math', {
+    sum: (...addends) => addends.reduce((a, b) => a + b, 0),
+});
+```
+```html
+<p data-tpl-text="#math:sum(1, 5, 3, 65)"></p>   <!-- 74 -->
+```
+
+A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they receive the modules/data context as `this`. Built-in example: the `Localization` module called as `#l10n:t('pagination.next')` — see [Localization](05-Localization).
+
+## Where expressions run
+
+- `data-tpl-*="expr"` — the whole attribute value is one expression.
+- `{{ expr }}` inside text — `MODE_TEMPLATED`: text and expressions can mix, with the three interpolation forms (`{{ }}`, `{{{ }}}`, `{{{{ }}}}`).
+- `Template.evaluate(expression, ...extraData)` or an `ExpressionEvaluator` — the same language from javascript, e.g. inside a component:
+
+```js
+const value = this.template().evaluate('config.fields.length');
+const evaluator = ftl.registry.evaluator();   // registry modules + data, ready to evaluate
+```
+
+`ftl.Expressions.parse` caches ASTs (bounded FIFO), so repeated evaluation of the same expression is cheap.
