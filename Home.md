@@ -9,7 +9,7 @@ A minimalist frontend library: no build step, no dependencies, plain ES modules 
 
 Since version 9 the three libraries ship as one package, `@optionfactory/fml`, and can be loaded as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES module subpath exports.
 
-![the ful kitchen sink: inputs, affixes, masked and readonly states](images/overview.png)
+![a ful form: an input with affixes, a select, a switch, a submit button](images/form.png)
 
 ## Table of contents
 

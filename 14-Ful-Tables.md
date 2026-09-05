@@ -2,7 +2,7 @@
 
 `ful-table` renders paginated, sortable, filterable data from a loader — remote or in-memory — with `ful-pagination` and `ful-sorter` integrated and a `ful-form`-wrapped filter slot. No javascript is required to assemble it.
 
-![tables in their states: loaded, loading, failed, and pagination](images/tables.png)
+![a loaded table with sorting and pagination](images/table.png)
 
 ```html
 <ful-table src="/api/users" autoload page-size="10">
@@ -106,7 +106,7 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 
 ## Filters
 
-![the filter family: text with whitelisted and pinned operators, dates, instants, numbers, booleans](images/filters.png)
+![a filled text filter with its operator and sensitivity buttons](images/filter.png)
 
 `ful-filter-*` are form fields like any other: give them a `name`, put them in the table's `filters` slot (any other named control works there too — plain inputs, multiple selects), and their value joins the request. Their `change` fires as usual; the **filter request** is the slot form's `values` at submit (or at first load — pre-filled controls participate immediately).
 

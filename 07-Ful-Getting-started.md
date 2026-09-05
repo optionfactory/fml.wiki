@@ -79,6 +79,6 @@ Their contracts live in the dedicated pages: [inputs](10-Ful-Inputs), [select](1
 
 ## A full example
 
-![every ful component in its states](images/overview.png)
+![a form assembled from ful fields](images/form.png)
 
 `examples/ful/kitchen-sink.html` in the repo shows every component in its normal, disabled, readonly, invalid and loading states, bootstrap-free. The other examples (`select.html`, `table.html`, `files.html`, `temporals.html`, `l10n.html`) each focus on one area.

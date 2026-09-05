@@ -2,7 +2,7 @@
 
 A combobox-style select: a searchable single field or a chip-based multiple, fed by slotted options or a remote loader, keyboard-complete, and form-associated like every ful field.
 
-![select configurations: affixes, chips, item lists, readonly and disabled states](images/selects.png)
+![a single select with a picked value](images/select.png)
 
 ```html
 <ful-select name="country" required>
@@ -62,6 +62,8 @@ Live access from javascript: `await select.withLoader(async loader => loader.loa
 
 ### Multiple
 
+![a multiple select carrying two chips](images/select-multiple.png)
+
 `multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `itemlist` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
 
 `entry` reads back the resolved entries: `[key, [label, ...metadata]]`, or an array of them when multiple.
@@ -75,7 +77,7 @@ Live access from javascript: `await select.withLoader(async loader => loader.loa
 
 ## Keyboard
 
-![an open dropdown listing its options, highlight on the selection](images/select-open.png)
+![the select's dropdown open, highlight on the selection](images/select-open.png)
 
 | Key | Behavior |
 |---|---|

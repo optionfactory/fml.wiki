@@ -4,9 +4,9 @@ The text-like fields: `ful-input` (and its textarea flavor), `ful-checkbox`, `fu
 
 All three share the [core protocols](08-Ful-Core-concepts): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding, and Enter submitting the surrounding form.
 
-![checkboxes, switches and radio groups](images/checkboxes-radios.png)
-
 ## ful-input
+
+![an input with affixes on both sides](images/input.png)
 
 A single-line input — any native type — or a textarea. Form-associated; inner control detached from outer forms.
 
@@ -41,6 +41,8 @@ A single-line input — any native type — or a textarea. Form-associated; inne
 
 ## ful-checkbox
 
+![a checkbox and a switch, both checked](images/checkbox.png)
+
 A checkbox or a switch, with its label wrapping the control (the whole row is the hit area).
 
 | Attribute | Type | Default | Description |
@@ -60,6 +62,8 @@ Slots: `default` (the label), `info`. `change` detail: `{ value: boolean }`, exa
 ```
 
 ## ful-radio-group
+
+![a radio group with three options, one checked](images/radio-group.png)
 
 A fieldset of radios authored as placeholder children — the text of each `ful-radio` is its label, its attributes land on the native input:
 
