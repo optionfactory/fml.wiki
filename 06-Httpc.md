@@ -51,6 +51,9 @@ const data = await client.get('/api/users')
     .params('sort=name,asc')               //  a query string works too
     .headers({ 'Accept-Language': 'it', 'X-Old': null })   // nullish values remove the header
     .fetchJson();
+// the uri is parsed, not spliced: a '?' inside the query stays,
+// and a fragment never eats the parameters ('/a#frag' + .param('p', 1)
+// requests '/a?p=1#frag')
 
 // json post
 await client.post('/api/users').json({ name: 'ada' }).fetch();
@@ -106,9 +109,9 @@ The response branch is chosen by content type:
 
 | Response `Content-Type` | Problems |
 |---|---|
-| `application/failures+json` | the body: a json **array of problems**, verbatim |
+| `application/failures+json` | the body: a json **array of problems**, verbatim (a body that does not decode, or that is not an array, reports one `GENERIC_PROBLEM` carrying the status) |
 | `application/problem+json` | `body.problems` if present, else one `GENERIC_PROBLEM` from `title`/`detail` |
-| anything else | one `GENERIC_PROBLEM` whose reason embeds status and body text |
+| anything else | one `GENERIC_PROBLEM` whose reason embeds status and body text (a body that cannot be read says so, keeping the status) |
 
 Client-side failures get `status: 0` and the types `CONNECTION_PROBLEM` (fetch threw) and `UNMARSHALING_PROBLEM` (body decode threw). A `Failure` thrown by an interceptor reaches the caller untouched.
 
@@ -124,4 +127,4 @@ Continue with `chain.proceed(url, request)`; mutate `request.headers` on the way
 
 ## Encodings and media types
 
-`httpc.Base64` (`encode(arrayBuffer, dialect?)` / `decode(str, dialect?)`, unpadded output, url-safe alphabet by default, `Base64.STANDARD` for the classic one) and `httpc.Hex` (`encode(bytes, upper?)` / `decode(hex)`) operate on binary data. `httpc.MediaType.parse('application/json; charset=utf-8')` yields `{ type, subtype, normalized }`.
+`httpc.Base64` (`encode(arrayBuffer, dialect?)` / `decode(str, dialect?)`, unpadded output, url-safe alphabet by default, `Base64.STANDARD` for the classic one) and `httpc.Hex` (`encode(bytes, upper?)` / `decode(hex)`) operate on binary data. Both `decode`s reject invalid input (characters outside the dialect, misplaced padding, impossible lengths) instead of corrupting silently. `httpc.MediaType.parse('application/json; charset=utf-8')` yields `{ type, subtype, normalized }`.

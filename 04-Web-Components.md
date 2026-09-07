@@ -16,7 +16,7 @@ class Quote extends ftl.ParsedElement {
     `;
     static slots = true;
 
-    async render({ slots, observed, disabled }) {
+    async render({ slots, observed }) {
         this.template().withOverlay({ slots, observed }).renderTo(this);
     }
 }
@@ -47,7 +47,7 @@ flowchart TD
     B --> C{"parser past the element?"}
     C -- "no (waits)" --> C
     C -- yes --> D["slots extracted,<br/>observed attributes unmarshaled"]
-    D --> E["await render({ slots, observed, disabled })"]
+    D --> E["await render({ slots, observed })"]
     E --> F{"queue settled<br/>after DOMContentLoaded?"}
     F -- no --> F
     F -- yes --> G["document receives ftl:ready"]
@@ -55,8 +55,8 @@ flowchart TD
 
 1. The element connects: `connectedCallback` enqueues it on the registry's upgrade queue.
 2. The queue waits until the parser is past the element (`Nodes.waitParsed`), so light-dom children and slots are complete.
-3. `upgrade()` runs once: slots are extracted, observed attributes are unmarshaled, and `render({ slots, observed, disabled })` is awaited.
-4. Later attribute changes go through `attributeChangedCallback` → the same-named property setter.
+3. `upgrade()` runs once: slots are extracted, observed attributes are unmarshaled, and `render({ slots, observed })` is awaited.
+4. Attribute writes are routed by the render: before it completes they land in the `observed` snapshot the render applies, after it they forward to the same-named property setter through `attributeChangedCallback` (the live door). Writing properties before the render is not supported.
 
 When the whole queue has settled after `DOMContentLoaded`, `document` receives **`ftl:ready`**. A failing component does not hold readiness back; `Rendering.waitFor(el)` / `Rendering.waitForChildren(el)` await a specific subtree instead.
 

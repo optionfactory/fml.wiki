@@ -19,7 +19,7 @@ data = {
 | `carToPick[today]` | `"Lambo"` (computed access) |
 | `self` | the current context (top of the data stack) |
 
-Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
+Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. An identifier is taken whole: `nullable`, `falseFlag` or `truex` are plain names, the keywords counting only as exact words, so a data field may carry any name. `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
 
 ## Operators
 
@@ -38,13 +38,13 @@ Plain identifiers resolve by scanning the data stack top-down: the most recently
 The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts:
 
 ```html
-<p data-tpl-text="`{user.first} {user.last}`"></p>
+<p>{{ `{user.first} {user.last}` }}</p>
 ```
 
 Method calls run on the resolved value with optional chaining:
 
 ```html
-<p data-tpl-text="parent.nested.fruits.join(', ')"></p>
+<p>{{ parent.nested.fruits.join(', ') }}</p>
 ```
 
 ## Module functions
@@ -57,7 +57,7 @@ ftl.registry.defineModule('math', {
 });
 ```
 ```html
-<p data-tpl-text="#math:sum(1, 5, 3, 65)"></p>   <!-- 74 -->
+<p>{{ #math:sum(1, 5, 3, 65) }}</p>   <!-- 74 -->
 ```
 
 A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this` — that is how `Localization` reads the active messages.

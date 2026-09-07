@@ -16,7 +16,7 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string | — | the file name(s); read-only in effect — only a falsy assignment clears (filenames cannot select files) |
-| `accept` | csv | — | allowed extensions, matched case-insensitively against file names |
+| `accept` | csv | — | the native picker's vocabulary: extensions matched case-insensitively against file names, mime types and `image/*`-style families matched against the file's type |
 | `multiple` | presence | — | multiple files |
 | `maxfiles` | number | — | inclusive cap on the count |
 | `maxfilesize` | number | — | inclusive per-file byte cap |

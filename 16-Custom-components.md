@@ -20,7 +20,7 @@ class InputMonth extends ful.Input {
         // 2. apply your own attributes (including the inherited ones you declared)
         this.min = c.observed.min;
         this.max = c.observed.max;
-        this.disabled = c.disabled;
+        this.disabled = c.observed.disabled;
         this.readonly = c.observed.readonly;
         this.required = c.observed.required;
         this.value = c.observed.value;
@@ -65,7 +65,7 @@ class Rating extends ful.Field {
     static slots = true;
     static template = `… <ful-control-group>…your controls…</ful-control-group> <ful-field-error></ful-field-error>`;
     #control;
-    async render({ slots, observed, disabled }) {
+    async render({ slots, observed }) {
         const fragment = this.template().withOverlay({ slots }).render();
         this.#control = fragment.querySelector('…');
         // hand the control and the error region to the base, then the label:
@@ -74,7 +74,7 @@ class Rating extends ful.Field {
         this._wireLabel(fragment.querySelector('label'));
         // your wiring: listeners, `Attributes.forward('input-', this, this.#control)`
         this.replaceChildren(fragment);
-        this.disabled = disabled;
+        this.disabled = observed.disabled;
         this.value = observed.value;
     }
     // value semantics and the change event are yours; everything else is inherited

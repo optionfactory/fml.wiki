@@ -31,7 +31,7 @@ Symbols resolve from the top down: `self` is exactly the top overlay — inside 
 
 ```js
 const out = ftl.Template
-    .fromHtml('<p data-tpl-text="user.name"></p>')
+    .fromHtml('<p>{{ user.name }}</p>')
     .withOverlay({ user: { name: 'ada' } })
     .render();                       // DocumentFragment
 ```
@@ -61,7 +61,7 @@ Inside text nodes:
 <p>Hello {{ name }}, legal: {{{ legalHtml }}}, signed {{{{ signatureNode }}}}</p>
 ```
 
-Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text; `\{` escapes a brace.
+Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text; `\{` escapes a brace. `{{{ }}}` accepts any value: non-strings are stringified, and `null`/`undefined` render nothing in all three forms.
 
 ## Command attributes
 
@@ -72,8 +72,8 @@ flowchart TD
     A["1. data-tpl-if — outer scope"] --> B["2. data-tpl-with — pushes its value"]
     B --> C["3. data-tpl-each — pushes each item"]
     C --> D["4. data-tpl-when — overlaid scope"]
-    D --> E["5-10. class-append, attr-append, text,<br/>html, remove, verbatim"]
-    E --> F["11. generic data-tpl-attribute"]
+    D --> E["5-8. class-append, attr-append, remove,<br/>verbatim"]
+    E --> F["9. generic data-tpl-attribute"]
 ```
 
 Everything after `with`/`each` runs **inside** the pushed overlay; everything before it runs against the outer scope — that is the whole `if`/`when` distinction. Once a command removes the element, the remaining commands are skipped.
@@ -121,16 +121,9 @@ Renders one copy of the element per item, each with the item pushed on the stack
 <div>1</div><div>2</div><div>3</div>
 ```
 
-### `data-tpl-text` / `data-tpl-html`
+### `data-tpl-text` / `data-tpl-html` (removed in 9.0.0)
 
-Replace the element's children with the evaluated expression — as text, or as html (the trusted-markup opt-in, unsanitized by design):
-
-```html
-<p data-tpl-text="text"></p>   <!-- "I'm so &lt;i&gt;pretty!&lt;/i&gt;" -->
-<p data-tpl-html="text"></p>   <!-- "I'm so <i>pretty!</i>" -->
-```
-
-`null` renders as empty. See the [security model](https://github.com/optionfactory/fml#security-and-threat-model): never bind untrusted data to `html`.
+Text and html land through the interpolations alone: `data-tpl-text="x"` becomes `>{{ x }}<` and `data-tpl-html="x"` becomes `>{{{ x }}}<`, the interpolation being a child text node instead of replacing every child. See the [security model](https://github.com/optionfactory/fml#security-and-threat-model): never bind untrusted data to `{{{ }}}`.
 
 ### `data-tpl-class-append` / `data-tpl-attr-append`
 

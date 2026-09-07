@@ -91,7 +91,7 @@ Components extend `ftl.ParsedElement` and are registered on the `ftl.registry`. 
 </script>
 ```
 
-`render()` receives `{ slots, observed, disabled }` and is the single authoring hook; statics declare the element's attributes, templates and slots. The authoring guide is [Web components](04-Web-Components).
+`render()` receives `{ slots, observed }` and is the single authoring hook; statics declare the element's attributes, templates and slots. The authoring guide is [Web components](04-Web-Components).
 
 ## Expressions call modules
 
@@ -104,7 +104,7 @@ ftl.registry
 ```
 
 ```html
-<p data-tpl-text="#text:concat(' ', 'Hello', 'world')"></p>
+<p>{{ #text:concat(' ', 'Hello', 'world') }}</p>
 ```
 
 There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {count: 3})` comes from — see [Localization](05-Localization).

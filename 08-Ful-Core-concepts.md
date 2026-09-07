@@ -28,7 +28,7 @@ The scenarios, as with a native control:
 | claim released while the ancestry is still disabled | still matches `:disabled` through the ancestry |
 | inside the first `<legend>` of a `<fieldset disabled>` | not disabled: the platform exempts the legend's children |
 
-`readonly` is the same shape (inner control readOnly, host attribute reflected) with one addition: readonly groups (`ful-radio-group`, readonly filters) go `inert`, so their popovers cannot open and their toggles do not fire — but the value still submits.
+`readonly` is the same shape (inner control readOnly, host attribute reflected) with one addition: readonly groups (`ful-radio-group`, readonly filters, `ful-input-file`) go `inert`, so their popovers cannot open and their toggles do not fire — but the value still submits.
 
 ## Form association
 
