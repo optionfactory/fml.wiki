@@ -35,7 +35,7 @@ Plain identifiers resolve by scanning the data stack top-down: the most recently
 | elvis | `a ?: b` — `a` if truthy, else `b` |
 | grouping | `(a \|\| b) && c` |
 
-The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts:
+The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds a `k`-named entry):
 
 ```html
 <p>{{ `{user.first} {user.last}` }}</p>
