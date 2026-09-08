@@ -93,7 +93,7 @@ set value(v) {
 
 With `static slots = true`, light-dom children are extracted into `slots` before rendering:
 
-- children with `slot="name"` land in `slots.name` (`<template slot>` contributes its content, `<script type="text/markdown">` contributes its text parsed as html)
+- children with `slot="name"` land in `slots.name` (`<template slot>` contributes its content, `<script type="text/html">` and `<script type="text/ftl">` contribute their text parsed as html: any other script type slots as the plain node it is)
 - everything else lands in `slots.default`
 - slot nodes are removed from the host: `render()` decides where they go, usually through `{{{{ slots.default }}}}` (node interpolation)
 
