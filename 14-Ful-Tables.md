@@ -93,7 +93,7 @@ In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` �
 | `resetWithFilter(filterRequest)` | page 0, keep size and sort |
 | `withLoader(async loader => ...)` | live access to the loader instance |
 
-Loading states are built in: a localized "start searching" row until the first load, a spinner, an error row (joining `problems[].reason` when the loader throws a `Failure`) and a "no data" row. A load failure renders and **rethrows** — client-errors will hear about it.
+Loading states are built in: a localized "start searching" row until the first load, a spinner, an error row (the problems' reasons, one per line, when the loader throws a `Failure`) and a "no data" row. A load failure renders and **rethrows** — client-errors will hear about it.
 
 ## Pagination and sorting
 

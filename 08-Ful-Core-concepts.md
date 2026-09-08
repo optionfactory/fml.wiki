@@ -71,6 +71,11 @@ Not custom elements — style-only hooks the templates render and your css can t
 | `ful-field-error` / `ful-field-warning(s)` | per-field error/warning targets |
 | `ful-errors` | the global form error banner |
 | `ful-choice` | the checkbox/switch wrapper |
+| `ful-spinner` | the busy indicator — a style-only tag, not an element: the glyph is its own pseudo-element, the label its children |
+| `ful-note` | the tooltip's anchored popover bubble |
+| `ful-toast` | a toast item; whoever hosts toasts is the region |
+| `ful-tablist` / `ful-accordion-group` / `ful-steps` | the tabs, accordion and wizard anchors |
+| `ful-table-wrapper` / `ful-pagination-bar` / `ful-radio-list` | the table, pagination and radio-group anchors |
 
 ## Theming
 
@@ -96,5 +101,8 @@ The `l10n` overlay the plugin bakes, overridable through `translations`:
 | `dropdown.empty`, `select.remove` | `ful-select` |
 | `files.dropzonelabel`, `files.remove`, `files.unacceptablefiletype`, `files.maxfilesizeexceeded`, `files.maxtotalsizeexceeded`, `files.maxfilesexceeded` | `ful-input-file` |
 | `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |
+| `info.tooltip`, `dialog.acknowledge`, `drawer.close` | `ful-tooltip`, `ful-dialog`, `ful-drawer` |
+| `toast.region`, `toast.dismiss` | `ful-toasts` |
+| `wizard.progress` | `ful-wizard` |
 
 See [Localization](05-Localization) for the message syntax and the override mechanism.

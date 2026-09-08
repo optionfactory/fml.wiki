@@ -4,7 +4,7 @@ A minimalist frontend library: no build step, no dependencies, plain ES modules 
 
 - **ftl** — templating and web components: `data-tpl-*` attributes, a small expression language over a PEG grammar, and a registry that upgrades your elements once the page is parsed.
 - **httpc** — an http client: a composable request builder, interceptors, and a `problems` error contract that maps error responses to typed failures.
-- **ful** — web components for forms and tables, built on ftl and httpc: inputs, selects, files, temporals, filters, tables with pagination and sorting. Self-contained css, themed through custom properties, localized in en/it/es/fr.
+- **ful** — web components for forms and flows, built on ftl and httpc: inputs, selects, files, temporals, filters, tables with pagination and sorting, plus the disclosure family (tooltips, dialogs, drawers), toasts and navigation (tabs, accordion, wizard). Self-contained css, themed through custom properties, localized in en/it/es/fr.
 - **client-errors** — a one-tag script that reports uncaught errors and unhandled rejections to your endpoint.
 
 Since version 9 the three libraries ship as one package, `@optionfactory/fml`, and can be loaded as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES module subpath exports.
@@ -37,6 +37,7 @@ Since version 9 the three libraries ship as one package, `@optionfactory/fml`, a
 - [Tables](14-Ful-Tables) — `ful-table`, pagination, sorting, `ful-filter-*`.
 - [Theming](15-Theming) — the design system: `--ful-*` tokens, density, dark mode, icons.
 - [Building ful components](16-Custom-components) — extending `ful.Input`, the field conventions, styling.
+- [Disclosures and navigation](17-Disclosures-and-navigation) — `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard`.
 
 ## Conventions
 
