@@ -55,7 +55,7 @@ Read-only formatters for when the value is text in a page, not a field:
 - `ful-local-date` — `YYYY-MM-DD` text content → a localized numeric date
 - `ful-instant` — ISO text content → local wall-clock date-time, `hour12: false`
 
-Both honor a `locale` attribute over the page locale, and show the `default` attribute's text when the content is blank.
+Both honor a `locale` attribute over the page locale, and show the `default` attribute's text when the content is blank or does not parse as a date.
 
 ## Localization
 

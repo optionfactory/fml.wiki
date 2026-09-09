@@ -15,8 +15,8 @@ ful.AsyncEvents.asyncOn(wizard, 'section:requested:dettagli', async (e) => {
     if (!e.detail.first) {
         return;                                       // first entry only: refresh() re-fires
     }
-    const html = await httpc.get(`/steps/${e.detail.name}`).fetchHtml();
-    e.detail.section.prepend(...html.body.childNodes); // the delivery is yours
+    const html = await httpc.get(`/steps/${e.detail.name}`).fetchText();
+    e.detail.section.prepend(ftl.Fragments.fromHtml(html)); // the delivery is yours
 });
 ```
 

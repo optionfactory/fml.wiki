@@ -94,11 +94,12 @@ Every ful field keeps these promises; extending `ful.Field` meets most of them f
 | slots | `default`, `info`, `before`/`after` (inside `ful-affix`) |
 | addressing | `Attributes.forward('input-', this, innerControl)` — authors tune the inner control without knowing it |
 | `value` | a plain property; `null` for empty; forms extract it, `values =` assignments reach it |
-| `change` | stop the inner control's native change, dispatch `new CustomEvent('change', { bubbles: true, detail: { value } })` from the host |
-| validation | `required` → `aria-required` on the inner control; `setCustomValidity(msg)` → `internals.setValidity({ customError: true }, ' ')` plus the message into `ful-field-error`; falsy clears both — all inherited from `Field` |
+| `change` | stop the inner control's native change, announce through `_notifyChange()` on `Field` (bubbling, not cancelable, `{ value }` in the detail; a field announcing something other than its own `value`, as the select's labeled selection, passes it explicitly) |
+| validation | `required` → `aria-required` on the inner control; `setCustomValidity(msg, context?)` → `internals.setValidity({ customError: true }, ' ')` plus the message into `ful-field-error`; falsy clears both — all inherited from `Field`. A composite field owning a whole subtree may override it: the error mapping hands it the remaining path below its name (`''` when exact) to route the problem internally |
 | `disabled` | the claim protocol: the attribute is the author's alone; the setter mirrors it onto the host and the inner control, fieldset ancestry is the platform's — inherited from `Field`, the subclass setter calls `super` then mirrors |
 | `readonly` | inner `readOnly` (or `inert` for a group), host attribute reflected through `reflect()` — the base default or an inert override |
 | reset | `formResetCallback()` restores the markup `value` |
+| gesture guards | chrome (badges, dropzones, menus, labels) is not a form control: its handlers ask `_interactive()` on `Field`, which checks the effective disabled state (`matches(':disabled')`, fieldset ancestry included) and the readonly claim |
 | focus | `focus(options)` forwards to the inner control — inherited from `Field` |
 
 The details of each protocol are in [core concepts](08-Ful-Core-concepts); the `ParsedElement` machinery (observed attributes, mappers, templates, lifecycle) in [web components](04-Web-Components).

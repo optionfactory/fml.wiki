@@ -64,4 +64,4 @@ Sizes render localized through `#l10n:bytes` (`1,5MiB` in Italian). Warnings app
 
 ## Events
 
-`change` — `{ value }` — fired on native picker selections only (the inherited republished change). Drops, item-removal buttons and programmatic `files` assignments mutate **silently** — watch the property (or the warnings) for those.
+`change` — `{ value }` — fired on every selection gesture: the native picker, a drop on the dropzone, an item-removal button. Programmatic `files`/`value` assignments and the form's reset stay **silent**, like a native input's: watch the property (or the warnings) for those.

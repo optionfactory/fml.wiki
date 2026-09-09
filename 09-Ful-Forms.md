@@ -55,9 +55,9 @@ flowchart TD
     ERR --> S8
 ```
 
-A submit (button, or Enter in a field — the fields submit their form) runs:
+A submit (button, or Enter in a field — the fields submit their form) runs one exchange at a time: a submit while one is in flight is dropped before anything fires or travels, so a racing gesture or a programmatic call cannot double the write. Each submit runs:
 
-1. **spinner on** — every `ful-spinner` descendant un-hides; submit/reset buttons disable (nested submits nest; the outermost restores)
+1. **spinner on** — every `ful-spinner` descendant un-hides; submit/reset buttons disable (spins nest: a caller's own `spinner(true)` may wrap a submit, and the outermost restores)
 2. **loader** — `registry.component(loader).create(form)`: `RemoteJsonFormLoader` with `action`, else `LocalFormLoader`
 3. **extract** — `values = Bindings.extractFrom(form, submitter)`
 4. **prepare** — `request = await loader.prepare(values, form)`: the `request-mapper` runs here
@@ -92,7 +92,7 @@ The two protocols meet here:
 
 Assigning `problems` (any array of `{ type, context, reason }`) to `form.errors` routes them:
 
-- **field errors** — problems whose `type` is `FIELD_ERROR` or `INVALID_FORMAT`. The `context` (`users[0].name` brackets normalized to `users.0.name`) is walked from the full path down, dropping trailing segments, and `setCustomValidity(reason, suffix)` is applied to **every** prefix that names an element — deep paths catch onto container components that own whole objects too.
+- **field errors** — problems whose `type` is `FIELD_ERROR` or `INVALID_FORMAT`. The `context` (`users[0].name` brackets normalized to `users.0.name`) is walked from the full path down, dropping trailing segments, and `setCustomValidity(reason, remainder)` is applied to the **most specific** prefix that names an element: deep paths still catch onto container components that own whole objects, without doubling onto the container what an exact field already shows, and the remainder (`''` on an exact match, the inner path on a composite catch) lets such a component route the problem to the inner control it names. A field error whose context names no element joins the banner instead of vanishing.
 - **global errors** — everything else: reasons joined by newline into every `ful-errors` banner, unhidden.
 
 A fresh assignment first clears all custom validity and hides the banners. With `scroll-on-error`, all `:invalid` fields are sorted by viewport position and the topmost is focused.

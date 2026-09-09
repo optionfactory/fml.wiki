@@ -37,7 +37,7 @@ ftl.registry
 <p>{{ #l10n:bytes(1536) }}</p>   <!-- 1.5KiB, digits in the page locale -->
 ```
 
-`date`, `number` take the same options as the matching `Intl` formatter, honoring the page locale; `bytes` formats with `maximumFractionDigits: 2` and `B`/`KiB`/`MiB` suffixes.
+`date`, `number` take the same options as the matching `Intl` formatter, honoring the page locale; `bytes` formats with `maximumFractionDigits: 2` and `B`/`KiB`/`MiB`/`GiB` suffixes, a size exactly on a threshold taking the larger unit (1024 is `1KiB`).
 
 ## From javascript
 

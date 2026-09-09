@@ -66,6 +66,16 @@ Live access from javascript: `await select.withLoader(async loader => loader.loa
 
 `multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `itemlist` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
 
+A `<template slot="items">` reshapes each item-list entry over the `entries` overlay the stock chip renders from: each entry is a `{ key, label, metadata }` object, the same vocabulary the `change` detail speaks, and the remove button keeps its wiring.
+
+```html
+<template slot="items">
+    <ful-item data-tpl-each="entries" data-tpl-var="entry" data-tpl-data-key="entry.key">
+        <div><em>{{ entry.label }}</em><button type="button" data-tpl-aria-label="#l10n:t('select.remove')"><ful-icon name="x-lg" aria-hidden="true"></ful-icon></button></div>
+    </ful-item>
+</template>
+```
+
 `entry` reads back the resolved entries: `[key, [label, ...metadata]]`, or an array of them when multiple.
 
 ```html

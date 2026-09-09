@@ -111,7 +111,7 @@ Without `data-tpl-var` the value itself is the context; with it, the value is bo
 
 ### `data-tpl-each`
 
-Renders one copy of the element per item, each with the item pushed on the stack (bare, or named through `data-tpl-var`). The expression must be iterable:
+Renders one copy of the element per item, each with the item pushed on the stack (bare, or named through `data-tpl-var`). The expression must be iterable, or a keyed collection:
 
 ```html
 <div data-tpl-each="a">{{ v }}</div>
@@ -119,6 +119,16 @@ Renders one copy of the element per item, each with the item pushed on the stack
 ```
 ```html
 <div>1</div><div>2</div><div>3</div>
+```
+
+Keyed collections iterate as `{ key, value }` entries: a `Map` in its own order, a plain object (`Object.prototype` or null prototype, carrying no iterator of its own) in `Object.entries` order. Anything else non-iterable, a class instance included, is an error: an array that arrived as something unexpected must fail loudly, not render its properties.
+
+```html
+<li data-tpl-each="languages">{{ key }}: {{ value }}</li>
+<!-- with data = { languages: { it: 'Italiano', en: 'English' } } -->
+```
+```html
+<li>it: Italiano</li><li>en: English</li>
 ```
 
 ### `data-tpl-text` / `data-tpl-html` (removed in 9.0.0)

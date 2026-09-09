@@ -83,7 +83,7 @@ Builder methods (all chainable): `headers(hs)`, `header(k, v)`, `params(ps)`, `p
 |---|---|---|
 | `exchange()` | the raw `Response`, any status | only network-level errors |
 | `fetch()` | the `Response` when `response.ok` | non-2xx → `HttpClientError` |
-| `fetchText()` / `fetchJson()` / `fetchBlob()` / `fetchArrayBuffer()` | decoded body | non-2xx → `HttpClientError`; malformed body → `UNMARSHALING_PROBLEM` |
+| `fetchText()` / `fetchJson()` / `fetchBlob()` / `fetchArrayBuffer()` | decoded body; `fetchJson()` yields `null` on a 204 | non-2xx → `HttpClientError`; malformed body → `UNMARSHALING_PROBLEM` |
 
 `null`/`undefined` values in `headers`/`params` **remove** the key rather than stringifying — this is how ful omits empty `sort`/`filters` parameters. Credentials follow fetch defaults (same-origin).
 

@@ -22,6 +22,7 @@ A single-line input — any native type — or a textarea. Form-associated; inne
 | `mask` | string | — | regex source; **matches are stripped** from the value on every keystroke, caret preserved among surviving characters (`mask="[^0-9]"` = digits only — matches are removed, so negate the class of what you keep) |
 | `uppercase` | presence | — | value getter upper-cases |
 | `trim` | presence | — | value getter trims |
+| `v-type` | string | — | `number`: the value getter decodes to a number, an explicit opt in like the select's `k-type` — blank stays `null`, a value that does not decode is kept as it is; an undeclared `type` defaults to `number` (a declared one wins) |
 | `input-*` | any | — | forwarded to the inner control |
 
 ```html
