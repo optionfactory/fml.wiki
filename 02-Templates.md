@@ -131,6 +131,14 @@ Keyed collections iterate as `{ key, value }` entries: a `Map` in its own order,
 <li>it: Italiano</li><li>en: English</li>
 ```
 
+`data-tpl-stat` names an iteration stat riding beside the item: `{ index, count, size, first, last, even, odd }` (`index` 0-based, `count` 1-based, parity from the index). The fields stay grouped under the declared name, so they can never collide with data, and an item property sharing that very name wins, as data always does. The stat observes the iteration without changing how the collection is consumed: the size is read only where the collection already knows it (arrays, keyed collections, anything carrying `length` or `size`), and an iterator or generator is never consumed to learn it: its `size` and `last` read `null`, the honest unknown of a source that chose to have no size. Where `last` matters, hand the template an array instead: spread the generator in the page code that builds the data (`[...gen]`), there is no spread in the expression language.
+
+```html
+<li data-tpl-each="items" data-tpl-var="item" data-tpl-stat="s" data-tpl-class-append="s.odd ? 'striped' : null">
+    {{ s.count }}/{{ s.size }} {{ item.name }}{{ s.last ? '' : ',' }}
+</li>
+```
+
 ### `data-tpl-text` / `data-tpl-html` (removed in 9.0.0)
 
 Text and html land through the interpolations alone: `data-tpl-text="x"` becomes `>{{ x }}<` and `data-tpl-html="x"` becomes `>{{{ x }}}<`, the interpolation being a child text node instead of replacing every child. See the [security model](https://github.com/optionfactory/fml#security-and-threat-model): never bind untrusted data to `{{{ }}}`.
