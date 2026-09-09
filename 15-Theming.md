@@ -105,6 +105,6 @@ Components render structure, classes are yours to add. The hooks that carry styl
 
 ### Buttons
 
-The one opt-in class chrome: `.ful-button` and its `.ghost` mirror — a filled primary resting on the accent pair, an accent outline filling on hover — themed through `--ful-button-*`, canon focus halo and disabled dimming included. Any `button` or `a` wears it; anchors have no `:disabled`, `aria-disabled="true"` is their dimming door.
+The one opt-in class chrome: `.ful-button` and its `.ghost` and `.soft` mirrors — a filled primary resting on the accent pair, an accent outline filling on hover, a neutral fill turning accent on intent (the dialog's own answer buttons) — themed through `--ful-button-*`, canon focus halo and disabled dimming included. Any `button` or `a` wears it; anchors have no `:disabled`, `aria-disabled="true"` is their dimming door.
 
 When [building your own components](16-Custom-components), reuse `ful-control-group` and `ful-affix` in your template: the chrome, focus and disabled styling arrive for free, and your control stays themeable by the same tokens.

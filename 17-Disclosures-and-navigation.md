@@ -2,6 +2,29 @@
 
 The overlay and flow components: tooltips, dialogs and drawers on the native popover and dialog platforms, transient toasts, and the navigation family — tabs, accordion, wizard. They follow the [core conventions](08-Ful-Core-concepts): chrome that matches the rendered structure, `--ful-*` theming, localized strings, and subclasses that keep the look.
 
+## Async sections
+
+Every content surface here can deliver itself: entering a tab panel, entering a wizard section, opening a dialog or a drawer fires the `section:requested` family **on the component** (bubbling, so a page-level catch-all also works). The event's target is the component: its local name tells the family, and `e.target === e.currentTarget` tells a host's own sections from a nested component's.
+
+- `section:requested` — the generic type, always
+- `section:requested:#1` — the zero-based index type, panels and sections (`#` marking the positional door, never confusable with a name)
+- `section:requested:dettagli` — the name type, when a wizard section carries `data-step` (dialogs and drawers have one body and no names: the generic type alone)
+
+```js
+ful.AsyncEvents.asyncOn(wizard, 'section:requested:dettagli', async (e) => {
+    if (!e.detail.first) {
+        return;                                       // first entry only: refresh() re-fires
+    }
+    const html = await httpc.get(`/steps/${e.detail.name}`).fetchHtml();
+    e.detail.section.prepend(...html.body.childNodes); // the delivery is yours
+});
+```
+
+- `detail` is `{ name, section, index, first }`; answer a section through **one door** — generic, index or name — a listener registered twice loads it twice
+- the component awaits the union of the answers: a loading ring covers the wait (a frame late, so answers that never pend never flash), a failed delivery paints the section's problems and — where a caller exists — rejects (`wizard.move()` does, tab and disclosure opens have none and let the chrome report), and a delivery superseded by a newer activation of the same section owns nothing
+- nobody listening is a plain activation at zero cost: server-rendered sections never know the door exists, and an unanswered activation does not even spend `detail.first` — a listener attached later still sees the section's first answered entry
+- `refresh()` re-fires explicitly (`detail.first` false from then on): wizard and tabs by name, index or section, dialog and drawer argument-less; its failures paint the problems and swallow — `move()` and `update()` stay the rejecting doors
+
 ## ful-tooltip
 
 An info affordance inline with a label — most often through a field's `info` slot, where it rides the label's line:
@@ -34,6 +57,7 @@ A centered modal carrying a question: header, body, footer.
 - `ask()` (and `open()`) are promise doors resolving with the `data-result` of the button that closed the dialog — `null` on Escape; without a `buttons` slot a localized acknowledge button shows
 - any element carrying `dialog-target="confirm"` opens it, clones included; the `close` event answers with the same result
 - a dialog leaving the document while open answers its waiters with `null` instead of hanging them
+- opening fires `section:requested` on the body ([async sections](#async-sections)): answer it and the content arrives under the loading ring, every open asking again with `detail.first` false after the first
 
 ## ful-drawer
 
@@ -48,6 +72,7 @@ const content = await drawer.update('The counterpart', async () => {
 ```
 
 - `update(title, callback)` claims the opening: overlapping updates race nothing — a superseded delivery paints nothing, a superseded rejection travels to its caller but owns no drawer; rejections render their problems' reasons in the alert section
+- a declarative open (`dialog-target`, or `open()`) fires `section:requested` on the content section ([async sections](#async-sections)); `update()` owns its own open-answer-deliver cycle and fires nothing
 - `placement` picks the side (`end` default, `start` its mirror); the slide follows the writing direction
 - `dialog-target` opens it like a dialog; a `close` event answers the close button and Escape
 - the drawer's width is `--ful-drawer-width` (the dialog's `--ful-dialog-width`), the scrim `--ful-backdrop-color`
@@ -81,6 +106,7 @@ The tab pattern over declared structure: `<tab>` elements in the `tabs` slot pai
 
 - real buttons with roving tabindex and automatic activation: arrows wrap, `Home`/`End` jump; the visible panel joins the tab order right after its tab, hidden ones stay out
 - the `active` claim (attribute, property, click, key) picks the panel — reflected, clamped, each move answering with a `change` event (`detail.active`, `detail.previous`); an author-named panel keeps its id, the tab adopting it
+- entering a panel fires `section:requested` on it ([async sections](#async-sections)): the generic type and its `#index`, panels being nameless — `refresh(index | panel)` re-fires
 - the chrome anchors on the `ful-tablist` style-only tag: subclasses and foreign markup built from it keep the look
 
 ## ful-accordion
@@ -112,6 +138,8 @@ A progress of steps over one-of-N sections — the shape the applications run, w
 
 - the current step is the `aria-current="step"` claim, carried in lockstep by the step and its section: which section shows follows the claim alone, done steps carrying the accent, future ones staying muted but legible; a section already carrying the claim keeps it (server-rendered state wins)
 - `next()` / `prev()` walk clamped at the ends, `move(name)` answers a `data-step`; each landing moves the focus to the section that just became current — the control that moved it left the document with its own — and answers with a `change` event (`detail.index`, `detail.step`)
+- entering a step fires `section:requested` on its section ([async sections](#async-sections)): generic, `#index` and its `data-step` name; the moves resolve when the entered section is painted and reject when its delivery fails, so `submit:success → await move(response.next)` sequences honestly
+- the progress chrome picks its shape through the `progress` attribute over the same claims: `timeline` (default), `counter` (the current step and "2 / 3"), `dots` (a done/current/future strip), `none` (the page owns the chrome); the moves, the focus and the `change` events are identical in every shape
 - the progress announces itself through the localized `wizard.progress`; the chrome anchors on the `ful-steps` style-only tag
 
 ### The form-driven step
