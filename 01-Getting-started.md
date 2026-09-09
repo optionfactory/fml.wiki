@@ -109,6 +109,17 @@ ftl.registry
 
 There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {count: 3})` comes from — see [Localization](05-Localization).
 
+## Browser support
+
+fml targets evergreen browsers from spring 2024. The hard floor is Chrome/Edge 123 (March 2024), Firefox 125 (April 2024) and Safari 17.5 (May 2024), set by the newest platform features the library leans on everywhere: `light-dark()`, the Popover API, `Promise.withResolvers`, `:has()` and native CSS nesting. Below the floor, script or styling fail outright.
+
+Two features degrade instead of breaking, under newer floors of their own:
+
+- anchored popovers (the tooltip's note, the filter and boolean-value menus) need CSS anchor positioning: Chrome/Edge 129 (September 2024), Safari 26 (September 2025), Firefox 147 (January 2026; Firefox's support is partial against the full specification, but covers the subset fml uses, `anchor-name`, `position-anchor` and `position-area`, the last being Baseline since January 2026). Below these the popovers still open, toggle and light-dismiss, but sit centered on the page instead of anchored to their trigger
+- the fields' label and description wiring uses aria element reflection, Baseline since April 2025: an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations
+
+The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
+
 ## Where to go next
 
 - [Templates](02-Templates) and [Expressions](03-Expressions) for the ftl core.
