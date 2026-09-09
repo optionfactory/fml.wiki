@@ -139,7 +139,7 @@ A progress of steps over one-of-N sections — the shape the applications run, w
 - the current step is the `aria-current="step"` claim, carried in lockstep by the step and its section: which section shows follows the claim alone, done steps carrying the accent, future ones staying muted but legible; a section already carrying the claim keeps it (server-rendered state wins)
 - `next()` / `prev()` walk clamped at the ends, `move(name)` answers a `data-step`; each landing moves the focus to the section that just became current — the control that moved it left the document with its own — and answers with a `change` event (`detail.index`, `detail.step`)
 - entering a step fires `section:requested` on its section ([async sections](#async-sections)): generic, `#index` and its `data-step` name; the moves resolve when the entered section is painted and reject when its delivery fails, so `submit:success → await move(response.next)` sequences honestly
-- the progress chrome picks its shape through the `progress` attribute over the same claims: `timeline` (default), `counter` (the current step and "2 / 3"), `dots` (a done/current/future strip), `none` (the page owns the chrome); the moves, the focus and the `change` events are identical in every shape
+- the progress chrome shows the current step alone by default — a counter or any dressing is the page's own, an attribute its css reads being the simplest hook — and `progress` picks another shape over the same claims: `timeline` (the full done/current/future timeline), `dots`, `none`; the moves, the focus and the `change` events are identical in every shape
 - the progress announces itself through the localized `wizard.progress`; the chrome anchors on the `ful-steps` style-only tag
 
 ### The form-driven step
