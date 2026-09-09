@@ -115,8 +115,10 @@ fml targets evergreen browsers from spring 2024. The hard floor is Chrome/Edge 1
 
 Two features degrade instead of breaking, under newer floors of their own:
 
-- anchored popovers (the tooltip's note, the filter and boolean-value menus) need CSS anchor positioning: Chrome/Edge 129 (September 2024), Safari 26 (September 2025), Firefox 147 (January 2026; Firefox's support is partial against the full specification, but covers the subset fml uses, `anchor-name`, `position-anchor` and `position-area`, the last being Baseline since January 2026). Below these the popovers still open, toggle and light-dismiss, but sit centered on the page instead of anchored to their trigger
+- anchored popovers (the tooltip's note, the filter and boolean-value menus) need CSS anchor positioning: Chrome/Edge 129 (September 2024), Safari 26 (September 2025), Firefox 147 (January 2026; Firefox's support is partial against the full specification, but covers the subset fml uses, `anchor-name`, `position-anchor` and `position-area`, the last being Baseline since January 2026). Below these the popovers still open, toggle and light-dismiss, unanchored: the tooltip's note centers in the viewport, and floats as a bottom sheet on phones (below 30rem), lifted clear of the screen edge and the home indicator; the filter menus land at the viewport's top start corner
 - the fields' label and description wiring uses aria element reflection, Baseline since April 2025: an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations
+
+On iOS every browser runs the system WebKit, so the floor reads in iOS versions: iOS 17.5 (May 2024) or newer, which every iPhone from the XS/XR (2018) onward can reach; the anchored-popover tier is iOS 26 (September 2025), iPhone 11 (2019) onward, older devices keeping the centered fallback.
 
 The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
 
