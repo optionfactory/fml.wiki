@@ -76,7 +76,7 @@ A `<template slot="items">` reshapes each item-list entry over the `entries` ove
 </template>
 ```
 
-`entry` reads back the resolved entries: `[key, [label, ...metadata]]`, or an array of them when multiple.
+`entry` reads back the resolved selection as `{ key, label, metadata }` (an array of them when multiple): the same vocabulary the `change` detail and the items overlay speak.
 
 ```html
 <ful-select multiple name="tags" value="a,b">
