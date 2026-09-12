@@ -35,7 +35,7 @@ Wraps its content in a form, collects the values of the fields it contains and h
 ## Fields
 
 ### `<ful-input>`
-A labelled text input. Use type to pick any native input type, or textarea; a mask of allowed characters drops every other keystroke in place, and the uppercase and trim claims shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A labelled text input. Use type to pick any native input type, or textarea; keep names the characters that survive a keystroke and reject the ones that do not, the caret staying among the survivors, and the uppercase and trim claims shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
 
 **Attributes**
 
@@ -139,7 +139,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
-| `value` | `string` | The selected key, or a comma separated list of keys when multiple. |
+| `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. |
 | `multiple` | `boolean` | Selects any number of options rather than one: the value is a comma separated list of keys and the selection renders as ful-badge chips. |
 | `itemlist` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
 

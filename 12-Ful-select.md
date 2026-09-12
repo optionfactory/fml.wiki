@@ -65,9 +65,41 @@ ftl.registry.defineComponent('loaders:countries', {
 
 `exact` is the one that is easy to forget and the one that shows: a form populated with `form.values = { country: 'IT' }` hands the select a key and nothing else, and without `exact` the field would display the raw key until someone opened the list. [Extending loaders](23-Extending-loaders#the-select-loader) works a complete remote one through.
 
-Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The built-in in-memory loader also exposes `update(data)` and the remote one `reconfigureUrl(url)`.
+Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`, and both remote ones `reconfigureUrl(url)`.
+
+### A select that depends on another control
+
+When one select's options depend on another control, the linkage is yours: one `change` listener. What the field owes you is a way to drop what the loader is holding and ask again, which is `reload()`.
+
+```js
+citta.addEventListener('change', async () => {
+    await cap.withLoader((l) => l.reconfigureUrl(`/api/cap?citta=${citta.value}`));
+    await cap.reload();
+});
+```
+
+`reload()` invalidates whatever the loader caches, re-runs the prefetch if the select declares `preload`, and asks the loader about the current selection again.
+
+That last step is the part that matters. **A selected key the new vocabulary no longer knows is dropped**, so a value invalidated by the change does not survive it, while a key still known keeps its place with a fresh label. You do not have to clear the value yourself, and you do not have to decide whether clearing is safe.
+
+`reload()` asks nothing of you about which loader you have: `invalidate()` exists on all three, doing nothing where there is nothing cached. `reconfigureUrl` is only needed when the vocabulary lives at a different address; where the endpoint reads the dependency from elsewhere, such as a session or a header an interceptor adds, `reload()` alone is enough.
+
+A reload does not fire `change`, the same way a programmatic assignment does not: the caller made it happen and already knows.
 
 ## Selection
+
+The `value` **attribute** is always a comma separated list of keys, single or multiple alike. The `value` **property** is not: it answers a key for a single select and an array of keys for a multiple one, and it accepts either shape.
+
+```html
+<ful-select value="it">…</ful-select>              <!-- one key -->
+<ful-select multiple value="it,fr">…</ful-select>  <!-- two keys -->
+```
+
+**A key never contains a comma.** The attribute is the list, so a comma in a key is a key that cannot be written back into markup, and a server-rendered page could never preselect it. `value="a,b"` is two keys, and keys are trimmed.
+
+The property does not split, since splitting there would quietly truncate a single select to its first key. It warns instead, once per element, so an illegal key is loud rather than silently unable to round-trip.
+
+This matters most where the value is text somebody typed rather than a key from a vocabulary. Strip or refuse the comma where the entry is built, which is the loader, and the label can still carry whatever they typed: an entry's key and label are separate fields.
 
 ### Single
 
@@ -122,7 +154,7 @@ The highlighted option is announced through `aria-activedescendant`; opening hig
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string / csv / array | `null` | keys; with `multiple`, csv of keys |
+| `value` | csv | `null` | the selected keys, comma separated, whether or not `multiple` is set |
 | `multiple` | presence |  | multiple selection |
 | `itemlist` | presence |  | render the `ful-item-list` |
 | `k-type` | `string`\|`number`\|`boolean` | `string` | key coercion |

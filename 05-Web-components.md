@@ -76,7 +76,6 @@ The `:type` suffix chooses how attribute strings become property values (and bac
 | `bool` | `str === 'true'` | `'true'`/`'false'` |
 | `json` | `JSON.parse(str)` | `JSON.stringify(value)` |
 | `csv` | split `,`, trim, drop empties (`null` → `[]`) | `value.join(',')` |
-| `csvm` | csv **only if** the element has `multiple`, scalar otherwise | mirrors unmarshal |
 
 Custom types: `registry.defineMapper('offset', { unmarshal, marshal })` or the class's own `static mappers` (class wins). Every marshal maps a nullish value to `null`, which removes the attribute.
 
@@ -131,7 +130,7 @@ async render(c) {
 Five namespaces on the `ftl` global, each one the dom operations the library itself runs on:
 
 - `Fragments`: `fromHtml(...html)`, `toHtml(fragment)`, `isBlank(fragment)`, `from(...nodes)`, `fromChildNodes(el)`.
-- `Attributes`: `forward(prefix, from, to)` (copy `prefix`-prefixed attributes, stripped; `prefix-class` merges classes), `toggle(el, attr, value)`, `set(el, attr, value)` (nullish removes), `defaultValue(el, k, v)`, `flip(el, attr)`, `uid(prefix)`.
+- `Attributes`: `forward(prefix, from, to)` (copy `prefix`-prefixed attributes, stripped; `prefix-class` merges classes), `set(el, attr, value)` (nullish removes), `defaultValue(el, k, v)` (writes only where the attribute is absent, and answers what it now holds), `uid(prefix)`.
 - `LightSlots`: `from(el)`.
 - `Nodes`: `isParsed(el)`, `waitParsed(el)`, `queryChildren(el, sel)`, `queryChildrenAll(el, sel)`.
 - `Rendering`: `waitFor(el)`, `waitForChildren(el)`.

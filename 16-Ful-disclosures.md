@@ -19,7 +19,7 @@ An icon button that toggles a short explanation. Its usual home is a field's `in
 
 The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `bottom` being the default and `top`, `left` and `right` the alternatives, with the note anchored to its trigger through CSS anchor positioning.
 
-Where anchor positioning is unavailable the note still opens, dismisses and toggles; it simply centres in the viewport instead, and floats as a bottom sheet on narrow screens. [Getting started](01-Getting-started#browser-support) has the version floors.
+Where the platform lacks anchor positioning the library places the note itself, on the same side and centred on the same trigger, clamped into the viewport and following the trigger on scroll. There is no visible difference. [Getting started](01-Getting-started#browser-support) has the version floors.
 
 For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, or nothing at all, since the chrome also matches the button that precedes a note.
 

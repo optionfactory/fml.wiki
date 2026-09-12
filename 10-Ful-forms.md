@@ -113,9 +113,13 @@ All bubble. The canonical remote pattern is `submit:success` → redirect/reload
 
 The two protocols meet here:
 
-**Disabled.** While the pipeline runs, every submit and reset button inside the form is disabled. Nested submissions nest, so only the outermost one restores them.
+**Busy.** While the pipeline runs the form carries `aria-busy="true"`, the same way `ful-table` and an async section declare themselves busy. Every `ful-spinner` inside it is revealed, and any that carries no text of its own is given `role="status"` and the localized `spinner.loading` label, so the wait is announced rather than only drawn. A spinner you labelled yourself is left exactly as you wrote it.
 
-A field carrying its own `disabled` claim, or living in a disabled `<fieldset>`, is **absent from `values`** altogether: extraction walks `form.elements` and skips anything matching `:disabled`. There is one exemption. The submitter has just been disabled by the spinner, and it still contributes its `name` and `value`, exactly as a native submission would carry them.
+**Held off.** Every submit and reset button inside the form is marked `aria-disabled="true"`, and a capturing handler refuses clicks on it. It is deliberately **not** the `disabled` property: the submitter is almost always the focused element when a submit starts, and disabling what holds the focus drops it to `<body>`, losing the user's place in the middle of the transaction the form has just announced. Held off this way the button keeps its focus and its name, and `.ful-button` dims it exactly as before. Nested submissions nest, so only the outermost one releases them.
+
+The real double-submit guard is not the button state at all: `submit()` drops a call while one is in flight, before anything is extracted or sent.
+
+**Disabled fields.** A field carrying its own `disabled` claim, or living in a disabled `<fieldset>`, is **absent from `values`**: extraction walks `form.elements` and skips anything matching `:disabled`. Buttons follow the platform's rule instead of the disabled one, so the submitter contributes its `name` and `value` and no other button does.
 
 **Readonly.** Readonly fields submit normally. Their values extract like anyone else's and only interaction is frozen, so a half-edited readonly field cannot go stale on you.
 

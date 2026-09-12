@@ -53,6 +53,7 @@ Three methods, each answering `{ key, label, metadata }` entries:
 | `prefetch()` | warm the vocabulary if you can, and resolve either way. The field paints without waiting for it |
 | `load(needle)` | the entries matching the typed text. A nullish needle means no filter, which is the empty search the list opens with |
 | `exact(...keys)` | the entries for those keys. Used to label a value assigned without going through the list |
+| `invalidate()` | optional. Drop whatever you cache, so the next question fetches again. `select.reload()` calls it, and does nothing when your loader does not have it |
 
 ```js
 class CountryLoader {

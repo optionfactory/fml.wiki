@@ -19,18 +19,32 @@ A single-line input of any native type, or a textarea. It is form-associated, wi
 | `placeholder` | string |  | hint inside the control |
 | `readonly` | presence |  | inner readOnly + host reflection |
 | `required` | presence |  | `aria-required` on the inner control |
-| `mask` | string |  | regex source; **matches are stripped** from the value on every keystroke, caret preserved among surviving characters (`mask="[^0-9]"` gives digits only, since matches are removed: negate the class of what you want to keep) |
+| `keep` | string |  | regex source; only what it **matches** survives a keystroke, the caret staying among the survivors. `keep="[0-9]"` is digits only |
+| `reject` | string |  | the same statement from the other side: what it matches is **stripped**. `reject="[^0-9]"` is also digits only |
 | `uppercase` | presence |  | value getter upper-cases |
 | `trim` | presence |  | value getter trims |
 | `v-type` | string |  | `number`: the value getter decodes to a number, an explicit opt in like the select's `k-type`. Blank stays `null`, and a value that does not decode is kept as it is; an undeclared `type` defaults to `number` (a declared one wins) |
 | `input-*` | any |  | forwarded to the inner control |
 
 ```html
-<ful-input name="vat" mask="[^0-9A-Z]" required>
+<ful-input name="vat" keep="[0-9A-Z]" required>
     VAT number
     <template slot="info">as printed on the invoice</template>
 </ful-input>
 ```
+
+#### Filtering keystrokes
+
+`keep` and `reject` are the same filter described from either side, so declare whichever reads straight:
+
+```html
+<ful-input keep="[0-9]">Digits only</ful-input>
+<ful-input reject="\s">No whitespace</ful-input>
+```
+
+Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, and it is the shape that made the `mask` attribute it replaces read backwards.
+
+`keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are read on every keystroke, so changing the attribute later applies immediately, and a pattern that does not compile is warned once and then behaves as no filter at all. Declaring both warns once and applies `keep`.
 
 ### Slots
 

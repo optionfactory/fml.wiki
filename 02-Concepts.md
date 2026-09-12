@@ -85,7 +85,6 @@ Both attribute lists take a `name:type` syntax, where the type names a mapper:
 | `bool` | `v === 'true'` | `"true"` / `"false"` |
 | `json` | `JSON.parse(v)` | `JSON.stringify(v)` |
 | `csv` | split on commas, trimmed | joined with commas |
-| `csvm` | a list when `multiple` is set, a scalar otherwise | to match |
 
 Declarations compose along the inheritance chain, base first, so a subclass inherits what its parent observes and can refine a type or move a name's position without repeating the list.
 

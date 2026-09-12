@@ -113,9 +113,9 @@ There is no `eval` anywhere: expressions are parsed by a grammar and interpreted
 
 fml targets evergreen browsers from spring 2024. The hard floor is Chrome/Edge 123 (March 2024), Firefox 125 (April 2024) and Safari 17.5 (May 2024), set by the newest platform features the library leans on everywhere: `light-dark()`, the Popover API, `Promise.withResolvers`, `:has()` and native CSS nesting. Below the floor, script or styling fail outright.
 
-Two features degrade instead of breaking, under newer floors of their own.
+One feature carries a fallback, and one degrades.
 
-**Anchored popovers**, meaning the tooltip's note and the filter and boolean-value menus, need CSS anchor positioning:
+**The anchored popovers**, being the tooltip's note, the select's dropdown and the filter and boolean-value menus, are placed by CSS anchor positioning where the platform has it:
 
 | engine | version | released |
 |---|---|---|
@@ -125,11 +125,13 @@ Two features degrade instead of breaking, under newer floors of their own.
 
 Firefox's support is partial against the full specification, but it covers the subset fml uses: `anchor-name`, `position-anchor` and `position-area`, the last Baseline since January 2026.
 
-Below these versions the popovers still open, toggle and light-dismiss; they are simply not anchored. The tooltip's note centres in the viewport, and floats as a bottom sheet below 30rem, lifted clear of the screen edge and the home indicator. The filter menus land at the viewport's top start corner.
+**Below those versions there is no visible degradation.** The library places the popovers beside their invoker itself, drawing the same geometry the anchor css would: menus below their invoker and start-aligned, notes on the side their `placement` picks and centred on it, the select's dropdown stretched to its invoker's width. Each is clamped into the viewport and follows its invoker on scroll and resize while open.
 
-**The label and description wiring** uses ARIA element reflection, Baseline since April 2025. An older browser keeps the visible layout intact, but assistive technology silently loses the label and description associations.
+The fallback is chosen once by asking `CSS.supports` for the exact properties the stylesheet uses, so where the platform carries them it never runs at all and the stylesheet does the work alone. A test forces it on, so all three engines cover the hand placement on every run.
 
-On iOS every browser runs the system WebKit, so the floor reads in iOS versions. iOS 17.5 (May 2024) or newer is the hard floor, which every iPhone from the XS and XR onward can reach. The anchored-popover tier is iOS 26 (September 2025), iPhone 11 onward; older devices keep the centred fallback.
+**The label and description wiring** is the one that degrades. It uses ARIA element reflection, Baseline since April 2025, and an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations.
+
+On iOS every browser runs the system WebKit, so the floor reads in iOS versions. iOS 17.5 (May 2024) or newer is the hard floor, which every iPhone from the XS and XR onward can reach. The anchored-popover tier is iOS 26 (September 2025), iPhone 11 onward; below it the hand placement keeps the popovers where the css would have put them.
 
 The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
 

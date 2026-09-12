@@ -32,7 +32,50 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 - **`dropzone`**: a fully custom drop area. Slot content replaces the default; the host still receives a `dragover` attribute while a drag hovers, as the styling hook, and drops anywhere on it land in the field.
 
+- **`items`**: a template replacing the stock row of the `ful-item-list`, the same way `ful-select` takes one.
+
 Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzonelabel`, clicking it opens the native picker.
+
+### The items template
+
+The template renders once over the whole selection, with `files` bound to the live `FileList`, so each iteration carries a real `File`:
+
+```html
+<ful-input-file multiple itemlist accept="image/*,.pdf">
+    Attachments
+    <template slot="items">
+        <ful-item data-tpl-each="files" data-tpl-var="file" data-tpl-data-name="file.name">
+            <img data-tpl-if="file.type.startsWith('image/')" data-tpl-src="#blob:url(file)" alt="">
+            <ful-icon data-tpl-if="!file.type.startsWith('image/')" name="inbox"></ful-icon>
+            <span>{{ file.name }}</span>
+            <small>{{ #l10n:bytes(file.size) }}</small>
+            <button type="button" data-tpl-aria-label="#l10n:t('files.remove')">
+                <ful-icon name="x-lg" aria-hidden="true"></ful-icon>
+            </button>
+        </ful-item>
+    </template>
+</ful-input-file>
+```
+
+![the file field's item list with an authored template: a thumbnail for the image, a fallback icon for the pdf, name and size, and a remove button](images/files-items.png)
+
+Two things your template must keep, and one it gets for free:
+
+- **`data-tpl-data-name="file.name"`**, since the field matches an item back to its file by that attribute.
+- **a `<button>` per item**, which the field's own click handler treats as the remove control. You do not wire it.
+- the registry's modules resolve inside the template, so `#l10n:bytes` and `#l10n:t` work exactly as in the stock row.
+
+Because the whole `File` is in scope, anything a `File` carries is reachable, `type` and `size` included, and `file.type.startsWith('image/')` evaluates because the expression language allows method calls on data.
+
+**Thumbnails need an object URL, and nothing revokes it.** There is no built-in blob helper: register one module and it is available to the template.
+
+```js
+ftl.registry.defineModule('blob', { url: (f) => URL.createObjectURL(f) });
+```
+
+The item list re-renders on every selection change, so each add or removal mints a fresh URL for every image and the old ones stay alive for the life of the document. That is acceptable for a short-lived form with a handful of files, and it is not acceptable for a long-lived page, where the preview belongs in a subclass that can revoke what it created.
+
+A last styling note: the stock `ful-item` paints on `--ful-active-bg`, so secondary text in a muted colour disappears inside it. A richer item wants its own colours. See [Theming](20-Theming).
 
 ## Selection and properties
 
