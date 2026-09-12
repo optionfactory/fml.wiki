@@ -19,7 +19,7 @@ Every factory accepts `(source, modules?, ...data)`. Templates bound to the regi
 
 ## Data and rendering
 
-A template carries a **data stack**: `withOverlay(...data)` appends, `withData(data)` replaces. Symbol resolution scans the stack top-down — the most recent overlay wins. Modules (expression functions) travel separately: `withModule(name, value)` merges one, `withModules(modules)` replaces.
+A template renders in a **scope**: the modules an expression calls into, and a data stack a bare identifier resolves against, innermost first. `withOverlay(...data)` pushes a layer, `withModule(name, value)` merges one module, and `withEvaluator(evaluator)` replaces the scope wholesale, which is how a registry binds a compiled template to its own modules and data. Every one of them returns a **new** `Template`: nothing is mutated, so one compiled markup can be rendered against any number of scopes.
 
 ```mermaid
 flowchart BT
@@ -27,7 +27,7 @@ flowchart BT
     withv --- item["data-tpl-each item (self)"]
 ```
 
-Symbols resolve from the top down: `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
+Symbols resolve from the top down: `self` is exactly the top overlay, so inside `data-tpl-each="items"` with no var, `{{ self }}` is the current item.
 
 ```js
 const out = ftl.Template
@@ -55,7 +55,7 @@ Inside text nodes:
 |---|---|
 | `{{ expression }}` | a text node (safe by default) |
 | `{{{ expression }}}` | raw html, the trusted-markup opt-in |
-| `{{{{ expression }}}` | a DOM node as-is (e.g. a rendered fragment) |
+| `{{{{ expression }}}}` | a DOM node as-is (e.g. a rendered fragment) |
 
 ```html
 <p>Hello {{ name }}, legal: {{{ legalHtml }}}, signed {{{{ signatureNode }}}}</p>
@@ -69,19 +69,19 @@ Commands are `data-tpl-*` attributes, evaluated in this order on each element:
 
 ```mermaid
 flowchart TD
-    A["1. data-tpl-if — outer scope"] --> B["2. data-tpl-with — pushes its value"]
-    B --> C["3. data-tpl-each — pushes each item"]
-    C --> D["4. data-tpl-when — overlaid scope"]
+    A["1. data-tpl-if, on the outer scope"] --> B["2. data-tpl-with, pushing its value"]
+    B --> C["3. data-tpl-each, pushing each item"]
+    C --> D["4. data-tpl-when, on the overlaid scope"]
     D --> E["5-8. class-append, attr-append, remove,<br/>verbatim"]
     E --> F["9. generic data-tpl-attribute"]
 ```
 
-Everything after `with`/`each` runs **inside** the pushed overlay; everything before it runs against the outer scope — that is the whole `if`/`when` distinction. Once a command removes the element, the remaining commands are skipped.
+Everything after `with`/`each` runs **inside** the pushed overlay; everything before it runs against the outer scope. That is the whole `if`/`when` distinction. Once a command removes the element, the remaining commands are skipped.
 
 
 ### `data-tpl-if` / `data-tpl-when`
 
-Both remove the element when the expression is falsy. They differ in **when** they run: `if` runs *before* `with`/`each`, evaluated against the outer scope — it can cancel the iteration; `when` runs *after*, on each rendered copy, against the overlaid item:
+Both remove the element when the expression is falsy. They differ in **when** they run: `if` runs *before* `with`/`each`, evaluated against the outer scope, so it can cancel the iteration; `when` runs *after*, on each rendered copy, against the overlaid item:
 
 ```html
 data = { items: [{ v: 1, on: true }, { v: 2, on: false }] }
@@ -148,10 +148,10 @@ Text and html land through the interpolations alone: `data-tpl-text="x"` becomes
 Append classes or attributes without overwriting:
 
 ```html
-<li data-tpl-class-append="done ? 'strike muted'" data-tpl-attr-append="[['data-ref', id]]">
+<li data-tpl-class-append="done ? 'strike muted' : null" data-tpl-attr-append="[['data-ref', id]]">
 ```
 
-`class-append` accepts a string (split on spaces) or an array; `attr-append` accepts a `[name, value]` tuple or a list of tuples.
+`class-append` accepts a string (split on spaces) or an array; `attr-append` accepts a `[name, value]` tuple or a list of tuples. A nullish result appends nothing, which is what the ternary's else branch is for: the expression language has no one-armed ternary, and `a ? b` alone is a parse error.
 
 ### `data-tpl-remove`
 
@@ -189,7 +189,7 @@ Special values:
 
 ## Errors
 
-A failing expression throws `ftl.RenderError` chaining the cause: the thrown error wraps the whole template, and the offending node's snapshot sits one `cause` down, at `e.cause.node` — one render never fails silently:
+A failing expression throws `ftl.RenderError` chaining the cause: the thrown error wraps the whole template, and the offending node's snapshot sits one `cause` down, at `e.cause.node`. One render never fails silently:
 
 ```js
 try {

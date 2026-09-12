@@ -1,6 +1,6 @@
 # Expressions
 
-Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`. The callable functions are the methods on your data (`obj.method()`) and the functions you register as modules — nothing else.
+Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`. The callable functions are the methods on your data (`obj.method()`) and the functions you register as modules. Nothing else is reachable.
 
 ## Identifiers and navigation
 
@@ -19,7 +19,7 @@ data = {
 | `carToPick[today]` | `"Lambo"` (computed access) |
 | `self` | the current context (top of the data stack) |
 
-Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. An identifier is taken whole: `nullable`, `falseFlag` or `truex` are plain names, the keywords counting only as exact words, so a data field may carry any name. `self` is exactly the top overlay — inside `data-tpl-each="items"` (no var), `{{ self }}` is the current item.
+Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. An identifier is taken whole: `nullable`, `falseFlag` or `truex` are plain names, the keywords counting only as exact words, so a data field may carry any name. `self` is exactly the top overlay, so inside `data-tpl-each="items"` with no var, `{{ self }}` is the current item.
 
 ## Operators
 
@@ -32,7 +32,7 @@ Plain identifiers resolve by scanning the data stack top-down: the most recently
 | equality | `a == b`, `a != b` |
 | relational | `a < b`, `a > b`, `a <= b`, `a >= b` |
 | ternary | `a ? b : c` |
-| elvis | `a ?: b` — `a` if truthy, else `b` |
+| elvis | `a ?: b`, which is `a` if truthy and `b` otherwise |
 | grouping | `(a \|\| b) && c` |
 
 The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds a `k`-named entry):
@@ -60,13 +60,13 @@ ftl.registry.defineModule('math', {
 <p>{{ #math:sum(1, 5, 3, 65) }}</p>   <!-- 74 -->
 ```
 
-A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this` — that is how `Localization` reads the active messages.
+A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this`, which is how `Localization` reads the active messages.
 
 ## Where expressions run
 
-- `data-tpl-*="expr"` — the whole attribute value is one expression.
-- `{{ expr }}` inside text — `MODE_TEMPLATED`: text and expressions can mix, with the three interpolation forms (`{{ }}`, `{{{ }}}`, `{{{{ }}}}`).
-- `Template.evaluate(expression, mode?, ...extraData)` — mind the optional mode argument, it comes before the data — or an `ExpressionEvaluator`, the same language from javascript, e.g. inside a component:
+- `data-tpl-*="expr"`: the whole attribute value is one expression.
+- `{{ expr }}` inside text, in `MODE_TEMPLATED`: text and expressions can mix, with the three interpolation forms (`{{ }}`, `{{{ }}}`, `{{{{ }}}}`).
+- `Template.evaluate(expression, mode?, ...extraData)`, minding that the optional mode argument comes before the data. An `ExpressionEvaluator` gives the same language from javascript, for instance inside a component:
 
 ```js
 const value = this.template().evaluate('config.fields.length');

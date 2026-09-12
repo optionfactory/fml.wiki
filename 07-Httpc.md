@@ -17,7 +17,7 @@ const client = httpc.HttpClient.builder()
     .build();
 ```
 
-There are no client-level headers or base url: requests are self-contained. The 401 interceptor never settles its promise after navigating — callers should not await a session that expired.
+There are no client-level headers or base url: requests are self-contained. The 401 interceptor never settles its promise after navigating, so callers should not await a session that expired.
 
 ```mermaid
 flowchart LR
@@ -85,7 +85,7 @@ Builder methods (all chainable): `headers(hs)`, `header(k, v)`, `params(ps)`, `p
 | `fetch()` | the `Response` when `response.ok` | non-2xx → `HttpClientError` |
 | `fetchText()` / `fetchJson()` / `fetchBlob()` / `fetchArrayBuffer()` | decoded body; `fetchJson()` yields `null` on a 204 | non-2xx → `HttpClientError`; malformed body → `UNMARSHALING_PROBLEM` |
 
-`null`/`undefined` values in `headers`/`params` **remove** the key rather than stringifying — this is how ful omits empty `sort`/`filters` parameters. Credentials follow fetch defaults (same-origin).
+`null`/`undefined` values in `headers`/`params` **remove** the key rather than stringifying, which is how ful omits empty `sort` and `filters` parameters. Credentials follow fetch defaults (same-origin).
 
 ## Failures
 
@@ -103,7 +103,7 @@ try {
 }
 ```
 
-The `Problem` shape — `{ type, context, reason, details }` — is the contract ful forms consume: `context` addresses a field by its dotted name, `reason` is the human message (see [forms](09-Ful-Forms#error-mapping)).
+The `Problem` shape, `{ type, context, reason, details }`, is the contract ful forms consume: `context` addresses a field by its dotted name, `reason` is the human message (see [forms](10-Ful-forms#error-mapping)).
 
 The response branch is chosen by content type:
 
@@ -113,7 +113,17 @@ The response branch is chosen by content type:
 | `application/problem+json` | `body.problems` if present, else one `GENERIC_PROBLEM` from `title`/`detail` |
 | anything else | one `GENERIC_PROBLEM` whose reason embeds status and body text (a body that cannot be read says so, keeping the status) |
 
-Client-side failures get `status: 0` and the types `CONNECTION_PROBLEM` (fetch threw) and `UNMARSHALING_PROBLEM` (body decode threw). A `Failure` thrown by an interceptor reaches the caller untouched.
+Failures that never reached a status get `status: 0` and a type that says where they came from:
+
+| type | raised when |
+|---|---|
+| `CONNECTION_PROBLEM` | the transport itself refused to deliver, meaning `fetch` rejected. This is the only place it is raised, at the bottom of the chain |
+| `UNMARSHALING_PROBLEM` | the response arrived and its body could not be decoded as the type asked for |
+| `UNEXPECTED_PROBLEM` | anything else thrown inside the chain: an interceptor's own bug, a mapper that blew up |
+
+The reason the last two are distinct from the first is diagnosis: a `CONNECTION_PROBLEM` is the network, an `UNEXPECTED_PROBLEM` is your code, and telling them apart in a report matters. A `Failure` thrown by an interceptor deliberately, to short-circuit the call, reaches the caller untouched with the type it was given.
+
+Whatever happens, the `fetch*` family rejects with a `Failure`, so a caller reading `problems` never has to check the shape first.
 
 `Failure.dropping(prefix)` returns a copy with the prefix stripped from problem contexts (original chained as `cause`), and `httpc.Failure.dropProblemsContext(problems, prefix)` works on plain arrays.
 

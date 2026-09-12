@@ -41,7 +41,7 @@ import { HttpClient } from '@optionfactory/fml/httpc';
 import * as ful from '@optionfactory/fml/ful';
 ```
 
-Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone). ful's components need their stylesheet; see [ful getting started](07-Ful-Getting-started).
+Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone). ful's components need their stylesheet; see [ful getting started](08-Ful-getting-started).
 
 ## A first template
 
@@ -61,7 +61,7 @@ Templates are html with `data-tpl-*` attributes; expressions in `{{ }}` are eval
 </script>
 ```
 
-`withOverlay(...)` pushes data on the template's data stack; `renderToSelector` renders into the first match. The full command reference lives in [Templates](02-Templates), the expression language in [Expressions](03-Expressions).
+`withOverlay(...)` pushes data on the template's data stack; `renderToSelector` renders into the first match. The full command reference lives in [Templates](03-Templates), the expression language in [Expressions](04-Expressions).
 
 ## A first component
 
@@ -91,7 +91,7 @@ Components extend `ftl.ParsedElement` and are registered on the `ftl.registry`. 
 </script>
 ```
 
-`render()` receives `{ slots, observed }` and is the single authoring hook; statics declare the element's attributes, templates and slots. The authoring guide is [Web components](04-Web-Components).
+`render()` receives `{ slots }` and is the single authoring hook; statics declare the element's attributes, templates and slots. [Concepts](02-Concepts) explains the model, [Web components](05-Web-components) is the reference, and [Extending elements](21-Extending-elements) is the practical guide.
 
 ## Expressions call modules
 
@@ -107,24 +107,36 @@ ftl.registry
 <p>{{ #text:concat(' ', 'Hello', 'world') }}</p>
 ```
 
-There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {count: 3})` comes from — see [Localization](05-Localization).
+There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {count: 3})` comes from. See [Localization](06-Localization).
 
 ## Browser support
 
 fml targets evergreen browsers from spring 2024. The hard floor is Chrome/Edge 123 (March 2024), Firefox 125 (April 2024) and Safari 17.5 (May 2024), set by the newest platform features the library leans on everywhere: `light-dark()`, the Popover API, `Promise.withResolvers`, `:has()` and native CSS nesting. Below the floor, script or styling fail outright.
 
-Two features degrade instead of breaking, under newer floors of their own:
+Two features degrade instead of breaking, under newer floors of their own.
 
-- anchored popovers (the tooltip's note, the filter and boolean-value menus) need CSS anchor positioning: Chrome/Edge 129 (September 2024), Safari 26 (September 2025), Firefox 147 (January 2026; Firefox's support is partial against the full specification, but covers the subset fml uses, `anchor-name`, `position-anchor` and `position-area`, the last being Baseline since January 2026). Below these the popovers still open, toggle and light-dismiss, unanchored: the tooltip's note centers in the viewport, and floats as a bottom sheet on phones (below 30rem), lifted clear of the screen edge and the home indicator; the filter menus land at the viewport's top start corner
-- the fields' label and description wiring uses aria element reflection, Baseline since April 2025: an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations
+**Anchored popovers**, meaning the tooltip's note and the filter and boolean-value menus, need CSS anchor positioning:
 
-On iOS every browser runs the system WebKit, so the floor reads in iOS versions: iOS 17.5 (May 2024) or newer, which every iPhone from the XS/XR (2018) onward can reach; the anchored-popover tier is iOS 26 (September 2025), iPhone 11 (2019) onward, older devices keeping the centered fallback.
+| engine | version | released |
+|---|---|---|
+| Chrome / Edge | 129 | September 2024 |
+| Safari | 26 | September 2025 |
+| Firefox | 147 | January 2026 |
+
+Firefox's support is partial against the full specification, but it covers the subset fml uses: `anchor-name`, `position-anchor` and `position-area`, the last Baseline since January 2026.
+
+Below these versions the popovers still open, toggle and light-dismiss; they are simply not anchored. The tooltip's note centres in the viewport, and floats as a bottom sheet below 30rem, lifted clear of the screen edge and the home indicator. The filter menus land at the viewport's top start corner.
+
+**The label and description wiring** uses ARIA element reflection, Baseline since April 2025. An older browser keeps the visible layout intact, but assistive technology silently loses the label and description associations.
+
+On iOS every browser runs the system WebKit, so the floor reads in iOS versions. iOS 17.5 (May 2024) or newer is the hard floor, which every iPhone from the XS and XR onward can reach. The anchored-popover tier is iOS 26 (September 2025), iPhone 11 onward; older devices keep the centred fallback.
 
 The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
 
 ## Where to go next
 
-- [Templates](02-Templates) and [Expressions](03-Expressions) for the ftl core.
-- [Web components](04-Web-Components) to author your own elements.
-- [Http client](06-Httpc) for httpc on its own.
-- [ful getting started](07-Ful-Getting-started) for the component library.
+- [Concepts](02-Concepts) for the model behind all of it. Read this one first if you intend to build on the library rather than just use it.
+- [Templates](03-Templates) and [Expressions](04-Expressions) for the ftl core.
+- [Web components](05-Web-components) for the element reference.
+- [Http client](07-Httpc) for httpc on its own.
+- [ful getting started](08-Ful-getting-started) for the component library.

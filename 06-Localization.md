@@ -12,11 +12,11 @@ Localization is a plain template module: one flat translations map per page, nam
 }
 ```
 
-- flat, dotted keys — no nesting
-- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones
+- flat, dotted keys, with no nesting.
+- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones.
 - a plural leaf is an object keyed by CLDR plural category (`zero`, `one`, `two`, `few`, `many`, `other`); `other` is required, the rest fall back to it. The category is selected with `Intl.PluralRules` over a numeric `{count}` argument.
 
-Failures are loud but forgiving: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other` — each warned once per session on the console.
+Failures are loud but forgiving: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per session on the console.
 
 ## In templates
 
@@ -66,24 +66,24 @@ ftl.registry
     .configure();
 ```
 
-The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay plus `language` and the full-tag `locale`. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message (pagination, table states, select, files, filters — the full list in [core concepts](08-Ful-Core-concepts#built-in-message-keys)).
+The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay plus `language` and the full-tag `locale`. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message (pagination, table states, select, files and filters), the full list being in [ful fields](09-Ful-fields#built-in-message-keys).
 
 External components ship their translations the same way: the page slices the active language out of the component's dictionary and hands it over next to its own keys.
 
 ## Remote translations
 
-Remote translations are the app's concern — fetch them *before* `configure()`:
+Remote translations are the app's concern. Fetch them *before* `configure()`:
 
 ```js
 const translations = await (await fetch(`/l10n/${language}/overrides.json`)).json();
 ftl.registry.plugin(new ful.Plugin({ language, translations })).configure();
 ```
 
-Elements are not even defined until `configure()` runs, so nothing upgrades — or renders — ahead of its translations. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
+Elements are not even defined until `configure()` runs, so nothing upgrades, or renders, ahead of its translations. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
 
 Bare ftl pages that fetch remotely follow the same rule: await the fetch, then `defineOverlay({ l10n, locale })`, then `configure()`.
 
 ## See also
 
-- [ful getting started](07-Ful-Getting-started) for the plugin in context.
+- [ful getting started](08-Ful-getting-started) for the plugin in context.
 - `examples/ftl/l10n.html` and `examples/ful/l10n.html` in the repo.

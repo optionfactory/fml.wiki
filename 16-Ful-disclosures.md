@@ -1,0 +1,105 @@
+# Disclosures: tooltips, dialogs, drawers, toasts
+
+The four overlay components. Each sits on a platform feature rather than reimplementing it: tooltips on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
+
+All four theme through `--ful-*`, localize their own chrome, and anchor their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
+
+## ful-tooltip
+
+![a field label carrying an info button, its note open beside it](images/tooltip.png)
+
+An icon button that toggles a short explanation. Its usual home is a field's `info` slot, where it rides the label's line.
+
+```html
+<ful-input name="vat">
+    VAT number
+    <ful-tooltip slot="info">the Italian VAT identifier: eleven digits, IT-prefixed.</ful-tooltip>
+</ful-input>
+```
+
+The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `bottom` being the default and `top`, `left` and `right` the alternatives, with the note anchored to its trigger through CSS anchor positioning.
+
+Where anchor positioning is unavailable the note still opens, dismisses and toggles; it simply centres in the viewport instead, and floats as a bottom sheet on narrow screens. [Getting started](01-Getting-started#browser-support) has the version floors.
+
+For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, or nothing at all, since the chrome also matches the button that precedes a note.
+
+## ful-dialog
+
+![a centered modal over a dimmed page: a question, an explanation, and two answer buttons](images/dialog.png)
+
+A centred modal that asks a question: a header, a body, and buttons that answer it.
+
+```html
+<ful-dialog id="confirm" header="Publish the ledger?">
+    Once published, the entries are immutable.
+    <template slot="buttons">
+        <button type="button" data-result="published">Publish</button>
+        <button type="button" data-result="cancelled">Cancel</button>
+    </template>
+</ful-dialog>
+```
+
+`ask()` and `open()` both return a promise that resolves with the `data-result` of the button that closed the dialog, or `null` when it was dismissed with Escape.
+
+```js
+if ('published' === await document.querySelector('#confirm').ask()) {
+    await publish();
+}
+```
+
+Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly.
+
+Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same result the promise resolves with.
+
+A dialog that leaves the document while open answers its waiters with `null` rather than leaving them pending forever.
+
+Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`. The width is declared on the dialog itself rather than on `:root`, so see [Theming](20-Theming#the-overlay-geometry-is-not-on-root) for where to override it.
+
+Opening fires [`section:requested`](18-Async-sections) on the body, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
+
+## ful-drawer
+
+![a panel filling the inline end side of the viewport, titled, with a close button and delivered content](images/drawer.png)
+
+The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state.
+
+`update(title, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
+
+```js
+const content = await drawer.update('The counterpart', async () => {
+    const response = await http.get('/counterparts/42').fetchJson();
+    return renderCounterpart(response);
+});
+```
+
+It resolves with the content section, already in the document, which is where you wire up whatever you just rendered. A rejection instead renders the problems' reasons in the drawer's alert section.
+
+Overlapping updates race nothing: a superseded delivery paints nothing at all, and a superseded rejection still reaches its own caller without touching the drawer.
+
+`update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the content section instead, so the two ways of filling a drawer never both fire.
+
+`placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
+
+## ful-toasts
+
+![three stacked toasts: a success, a warning and an error, each with a dismiss button](images/toasts.png)
+
+One transient feedback region per page. `show()` stacks a toast that retires on its own timer or its dismiss button, so concurrent messages never cut each other short.
+
+```js
+document.querySelector('ful-toasts').show('Saved.', { severity: 'success' });
+```
+
+Anything on the page can raise one without holding a reference, through a document event:
+
+```js
+document.dispatchEvent(new CustomEvent('show-toast', {
+    detail: { message: 'Saved.', severity: 'success' },
+}));
+```
+
+That event is wired once per document and forwarded to every live region, so a second region shows each toast once rather than twice, and a region removed from the page stops answering.
+
+`severity` picks both the theme and the announcement: `info` is the default, `success` and `warning` announce politely as a status, and `error` announces as an alert. A `Failure` passed as the message shows its problems' reasons.
+
+`timeout` sets the timer, as an attribute on the region or an option on a single toast; five seconds is the default. The region announces itself through a localized label, each toast item is the `ful-toast` tag, and the width is `--ful-toasts-max-width`.

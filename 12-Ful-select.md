@@ -1,0 +1,174 @@
+# ful-select
+
+A combobox-style select: a searchable single field or a chip-based multiple, fed by slotted options or a remote loader, keyboard-complete, and form-associated like every ful field.
+
+![a single select with a picked value](images/select.png)
+
+```html
+<ful-select name="country" required>
+    Country
+    <select slot="options">
+        <option value="it">Italy</option>
+        <option value="fr">France</option>
+        <option value="de">Germany</option>
+    </select>
+</ful-select>
+```
+
+## Options: the loader system
+
+Where options come from is the `loader` attribute (registry component key, default `loaders:select`). The built-in loader picks its strategy from the element's attributes:
+
+| Setup | Strategy |
+|---|---|
+| `<select slot="options">` slotted | **in-memory**: the options *are* the data, `[value, label]` per row |
+| `src` (+ `method`, default `POST`) | **remote**: fetched once through the `http-client` component, kept in memory |
+| `src` + `mode="chunked"` | **partial remote**: queried per search (`load(needle)`), keys resolved individually (`exact`) |
+
+Remote-specific attributes:
+
+| Attribute | Description |
+|---|---|
+| `preload` | fetch at render instead of first open |
+| `revision` | cache the fetch in `VersionedLocalStorage` keyed `method@url`, evicted when the revision changes |
+| `k-expr` / `l-expr` / `m-expr` | expressions picking key / label / metadata out of each row; `m-expr` defaults to `self`, so metadata is the whole row unless you narrow it. `d-expr` picks the rows array out of the response (default: the response itself) |
+| `response-mapper` | registry component, `(response) => entries`: the no-expression alternative |
+
+**Two shapes, do not confuse them.** What a *loader* answers is always an **entry object**, `{ key, label, metadata }`, which is the vocabulary the element, the templates and the `change` detail all speak. What a *server* sends is up to the endpoint; the stock remote loader assumes the positional row `[key, label, metadata]` and maps it to an entry for you.
+
+That default is what the three mapping knobs replace:
+
+- `k-expr` **and** `l-expr` together: each row of `d-expr`'s result is evaluated into an entry, so `k-expr="id" l-expr="description"` reads a json array of objects directly. The expression mapping engages only when both are present.
+- otherwise `response-mapper`, a registry component taking the whole response and answering entries.
+- otherwise the positional default above.
+
+### Typed keys: `k-type`
+
+`k-type="number"` or `"boolean"` coerces keys at every boundary (attribute, assignment, loader answers, dropdown picks), so the value, the `change` detail and the submitted payload all carry real numbers or booleans. Undecodable keys are kept as they are; the default is strings.
+
+### Custom loaders
+
+```js
+ftl.registry.defineComponent('loaders:countries', {
+    create: (el, { options }) => ({
+        // every method answers { key, label, metadata } entries
+        async prefetch() {},                     // optional warm-up, awaited at render
+        async load(needle) { return entries; },  // nullish needle: the whole vocabulary
+        async exact(...keys) { return entries; },// label keys assigned without opening the list
+    }),
+});
+```
+
+```html
+<ful-select loader="loaders:countries" name="country">Country</ful-select>
+```
+
+`exact` is the one that is easy to forget and the one that shows: a form populated with `form.values = { country: 'IT' }` hands the select a key and nothing else, and without `exact` the field would display the raw key until someone opened the list. [Extending loaders](23-Extending-loaders#the-select-loader) works a complete remote one through.
+
+Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The built-in in-memory loader also exposes `update(data)` and the remote one `reconfigureUrl(url)`.
+
+## Selection
+
+### Single
+
+`value` is the key (or `null`); the field mirrors the label at rest, selected-on-focus so typing replaces it whole. Clicking anywhere on the field toggles the dropdown; opening from rest offers every option, and the displayed label is never the search needle.
+
+### Multiple
+
+![a multiple select carrying two chips](images/select-multiple.png)
+
+`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `itemlist` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
+
+A `<template slot="items">` reshapes each item-list entry over the `entries` overlay the stock chip renders from: each entry is a `{ key, label, metadata }` object, the same vocabulary the `change` detail speaks, and the remove button keeps its wiring.
+
+```html
+<template slot="items">
+    <ful-item data-tpl-each="entries" data-tpl-var="entry" data-tpl-data-key="entry.key">
+        <div><em>{{ entry.label }}</em><button type="button" data-tpl-aria-label="#l10n:t('select.remove')"><ful-icon name="x-lg" aria-hidden="true"></ful-icon></button></div>
+    </ful-item>
+</template>
+```
+
+`entry` reads back the resolved selection as `{ key, label, metadata }` (an array of them when multiple): the same vocabulary the `change` detail and the items overlay speak.
+
+```html
+<ful-select multiple name="tags" value="a,b">
+    Tags
+    <select slot="options">...</select>
+</ful-select>
+```
+
+## Keyboard
+
+![the select's dropdown open, highlight on the selection](images/select-open.png)
+
+| Key | Behavior |
+|---|---|
+| click on field | toggle; opening clears the label and searches |
+| `ArrowDown`/`ArrowUp` | open and move the highlight (move when open) |
+| `Alt+ArrowDown` / `Alt+ArrowUp` | open / close without moving |
+| `Home` / `End` | first / last option |
+| `PageUp` / `PageDown` | page through, one visible page at a time |
+| `Enter` | open: accept the highlighted option; closed: submit the form |
+| `Escape` | close and restore the current selection's label (aborts a pending search) |
+| `Tab` | close without picking |
+| typing | the needle, throttled 400 ms into `load(needle)` |
+| `Backspace` (caret at 0) | remove the last chip (multiple) / clear the selection (single) |
+| `ArrowLeft` (caret at 0) | focus the last chip; arrows walk the chips, `Enter`/`Space`/`Backspace`/`Delete` remove the focused one, `Escape` returns to the field |
+
+The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
+
+## Attributes and slots
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string / csv / array | `null` | keys; with `multiple`, csv of keys |
+| `multiple` | presence |  | multiple selection |
+| `itemlist` | presence |  | render the `ful-item-list` |
+| `k-type` | `string`\|`number`\|`boolean` | `string` | key coercion |
+| `loader` | string | `loaders:select` | registry loader key |
+| `src` / `method` / `mode` / `preload` / `revision` |  |  | remote loader setup |
+| `k-expr` / `l-expr` / `m-expr` / `d-expr` / `response-mapper` |  |  | response mapping |
+| `readonly` / `required` | presence |  | core protocols |
+| `input-*` | any |  | forwarded to the combobox input |
+
+Slots: `default` (label), `info`, `before`/`after` (inside `ful-affix`), `options` (the data), `dropdown` (a custom option template).
+
+### The dropdown template
+
+The `dropdown` slot replaces the built-in option row. The template is rendered **once per open, over the whole result list**: `self` is the array of entries, each one `{ index, key, label, metadata }`, so the template iterates it itself:
+
+```html
+<template slot="dropdown">
+    <li data-tpl-each="self" data-tpl-value="index" role="option">
+        <ful-icon name="star"></ful-icon> {{ label }}
+    </li>
+</template>
+```
+
+Two things your template must keep:
+
+- **`data-tpl-value="index"`**, because the click handler reads the option's `value` attribute to find which entry was picked. Without it nothing selects.
+- **`role="option"`** on the row, inside the listbox the dropdown owns, so the highlight can be announced through `aria-activedescendant`.
+
+The dropdown supplies the rest: it toggles `selected` on the highlighted row, `picked` and `aria-selected` on the rows already in the selection, and hides the whole listbox when there are no results in favour of the localized empty state. Style `[picked]` and `[selected]` to match your row.
+
+Since the entry's `metadata` is in scope, this is how a row carries more than a label. See [Extending loaders](23-Extending-loaders#the-select-loader) for a loader that fills it.
+
+## Events
+
+`change` bubbles on every pick or removal. Its detail carries two views of the same selection:
+
+| detail | single | multiple |
+|---|---|---|
+| `value` | the key, or `null` | the array of keys, `[]` when empty |
+| `entry` | `{ key, label, metadata }`, or `null` | an array of those, `[]` when empty |
+
+`value` is the key, exactly what `select.value` answers and exactly what the form extracts. Every ful field's `change` detail carries `value`, so `el.value === evt.detail.value` holds here too. `entry` is the select's own addition, the labelled selection beside the keys, and it is also readable at any time as `select.entry`.
+
+```js
+select.addEventListener('change', (e) => {
+    console.log(e.detail.value);        // 'it'
+    console.log(e.detail.entry.label);  // 'Italy'
+});
+```

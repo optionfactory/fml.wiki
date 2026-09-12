@@ -1,0 +1,90 @@
+# Navigation: tabs, accordion, wizard
+
+Three ways to show one section at a time. All three take their structure from the markup you write, keep the platform's own keyboard behaviour, and can fill their sections on demand through the [async section](18-Async-sections) protocol.
+
+## ful-tabs
+
+![three tabs with the second one active and its panel below](images/tabs.png)
+
+Tabs are declared as `<tab>` elements in the `tabs` slot, pairing with the slotless panels in order.
+
+```html
+<ful-tabs active="0">
+    <template slot="tabs"><tab>Shipping</tab><tab>Invoices</tab></template>
+    <section>…</section>
+    <section>…</section>
+</ful-tabs>
+```
+
+The rendered tabs are real buttons with a roving tabindex and automatic activation. Arrow keys move and wrap, `Home` and `End` jump to the ends. The visible panel joins the tab order immediately after its tab; hidden panels stay out of it.
+
+`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `change` event carrying `detail.active` and `detail.previous`. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
+
+Entering a panel fires [`section:requested`](18-Async-sections) on it, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
+
+The chrome anchors on the `ful-tablist` tag, so a subclass or foreign markup built from the same structure keeps the look.
+
+## ful-accordion
+
+![three accordion cards, the first open with its chevron turned](images/accordion.png)
+
+Chrome over the native `<details>`/`<summary>` platform. The semantics, the keyboard and the toggling are the browser's; the library adds the card styling and the chevron that turns on open.
+
+```html
+<ful-accordion exclusive>
+    <details><summary>What is covered</summary><p>…</p></details>
+    <details><summary>What is not</summary><p>…</p></details>
+</ful-accordion>
+```
+
+`exclusive` is a live claim, as an attribute or a property. It names the group the platform's own way, so opening one panel closes the others without any script of the library's own.
+
+The card rings when its summary holds the focus, and the group is the `ful-accordion-group` tag.
+
+## ful-wizard
+
+![a three-step timeline with the second step current, its section showing a field and a continue button](images/wizard.png)
+
+A progress of steps over one-of-N sections.
+
+```html
+<ful-wizard>
+    <template slot="steps"><step>Verify</step><step>Edit</step><step>Confirm</step></template>
+    <section data-step="verify">…</section>
+    <section data-step="edit">…</section>
+    <section data-step="confirm">…</section>
+</ful-wizard>
+```
+
+The current step is the `aria-current="step"` claim, carried in lockstep by a step and its section. Which section shows follows that claim alone, so a section that already carries it when the page arrives keeps it: server-rendered state wins. Done steps carry the accent, future ones stay muted but legible.
+
+### Moving
+
+`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `change` event carrying `detail.index` and `detail.step`.
+
+The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name.
+
+### Progress shapes
+
+By default the progress shows the current step alone; a counter or any other dressing is the page's own. `progress` picks another shape over the same claims:
+
+| value | shape |
+|---|---|
+| *(unset)* | the current step alone |
+| `timeline` | the full done / current / future timeline |
+| `dots` | one dot per step |
+| `none` | no progress chrome |
+
+The moves, the focus handling and the `change` events are identical in every shape. The progress announces itself through the localized `wizard.progress`, and the chrome anchors on the `ful-steps` tag.
+
+### The form-driven step
+
+This is the shape the wizards in the wild run: each step hosts a `ful-form`, failures pin to their own step, and successes move where the response says.
+
+```js
+for (const form of wizard.querySelectorAll('ful-form')) {
+    form.addEventListener('submit:success', (e) => wizard.move(e.detail.response.next));
+}
+```
+
+Three things make it work. A rejected submit pins its `FIELD_ERROR`s to the step's own fields and nothing moves, which is the wizard's default behaviour on failure rather than something you arrange. A `Back` button inside a `ful-form` must carry `type="button"`, or it submits the step instead of leaving it. And Enter submits the step's form through the field base, so Continue-by-Enter works per step without any wiring.

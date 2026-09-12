@@ -1,6 +1,6 @@
 # ful: getting started
 
-ful is the component library: form fields, selects, files, temporals, filters and tables, on top of ftl and httpc. It ships its own css, themed through `--ful-*` custom properties — no bootstrap, no icon fonts.
+ful is the component library: form fields, selects, files, temporals, filters and tables, on top of ftl and httpc. It ships its own css, themed through `--ful-*` custom properties. No bootstrap, no icon fonts.
 
 ## Installing
 
@@ -13,7 +13,7 @@ The single-bundle flavor:
     integrity="{INTEGRITY}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 ```
 
-Or the individual scripts (`ftl` first, `httpc` second, `ful` last — ful resolves them from the globals):
+Or the individual scripts (`ftl` first, `httpc` second, `ful` last, since ful resolves them from the globals):
 
 ```html
 <script src=".../dist/ftl.iife.min.js" ...></script>
@@ -46,7 +46,7 @@ ful installs itself through a plugin: it registers every element, the built-in l
 </script>
 ```
 
-`defineElement`/`defineModule` calls can chain after `plugin(...)` and before `configure()` — everything upgrades together when `configure()` runs.
+`defineElement`/`defineModule` calls can chain after `plugin(...)` and before `configure()`, and everything upgrades together when `configure()` runs.
 
 ## A first form
 
@@ -62,20 +62,23 @@ ful installs itself through a plugin: it registers every element, the built-in l
 </ful-form>
 ```
 
-- fields are form-associated custom elements: they participate in the inner form, expose `value`, `required`, `readonly`, `disabled`, `setCustomValidity`
-- submission is hijacked and routed through an async pipeline with typed failures — see [forms](09-Ful-Forms)
-- `input-*` attributes are forwarded to the inner native control, on every input-based field (`ful-filter-boolean`'s control is a button, and forwards nothing)
+- fields are form-associated custom elements: they participate in the inner form, expose `value`, `required`, `readonly`, `disabled`, `setCustomValidity`.
+- submission is hijacked and routed through an async pipeline with typed failures. See [forms](10-Ful-forms).
+- `input-*` attributes are forwarded to the inner native control, on every input-based field (`ful-filter-boolean`'s control is a button, and forwards nothing).
 
 ## What you get
 
-| Area | Elements |
-|---|---|
-| fields | `ful-input` (text, textarea, any input type), `ful-checkbox`, `ful-radio-group`, `ful-select`, `ful-input-file`, `ful-input-local-date`, `ful-input-local-time`, `ful-input-instant` |
-| tables | `ful-table`, `ful-pagination`, `ful-sorter`, `ful-filter-*` |
-| displays | `ful-local-date`, `ful-instant` |
-| support | `ful-spinner`, `ful-dropdown` |
+Twenty-seven elements, in five families:
 
-Their contracts live in the dedicated pages: [inputs](10-Ful-Inputs), [select](11-Ful-Select), [files](12-Ful-Files), [temporals](13-Ful-Temporal-inputs), [tables](14-Ful-Tables). The protocols they all share — disabled claims, readonly, validation, the `change` event, the structural tags and theming — are in [core concepts](08-Ful-Core-concepts).
+| Area | Elements | Page |
+|---|---|---|
+| forms | `ful-form` | [forms](10-Ful-forms) |
+| fields | `ful-input` (text, textarea, any input type), `ful-checkbox`, `ful-radio-group`, `ful-select`, `ful-input-file`, `ful-input-local-date`, `ful-input-local-time`, `ful-input-instant` | [inputs](11-Ful-inputs), [select](12-Ful-select), [files](13-Ful-files), [temporals](14-Ful-temporal-inputs) |
+| tables | `ful-table`, `ful-pagination`, `ful-sorter`, `ful-filter-text`, `ful-filter-number`, `ful-filter-boolean`, `ful-filter-local-date`, `ful-filter-instant` | [tables](15-Ful-tables) |
+| disclosures and navigation | `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard` | [disclosures](16-Ful-disclosures) |
+| displays and support | `ful-local-date`, `ful-instant`, `ful-dropdown` | [temporals](14-Ful-temporal-inputs), [select](12-Ful-select) |
+
+Every attribute, slot and event of every one of them is in the generated [Element reference](24-Element-reference). The protocols they all share, being the disabled and readonly claims, validation, the `change` event, the structural tags and theming, are in [fields and shared protocols](09-Ful-fields). The reasoning behind them is in [Concepts](02-Concepts).
 
 ## A full example
 
