@@ -20,7 +20,7 @@ const client = httpc.HttpClient.builder()
 There are no client-level headers or base url: requests are self-contained. The 401 interceptor never settles its promise after navigating, so callers should not await a session that expired.
 
 ```mermaid
-flowchart LR
+flowchart TD
     B["request builder<br/>(params, headers, body)"] --> I1["client interceptors"]
     I1 --> I2["request interceptors"]
     I2 --> F["fetch"]

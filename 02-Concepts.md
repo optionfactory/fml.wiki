@@ -196,14 +196,16 @@ Every `ful-*` field is a **form-associated custom element** wrapping a native co
 
 ```mermaid
 flowchart TD
-    subgraph host["&lt;ful-input name='email'&gt;: the form citizen"]
-        label["&lt;label&gt;"]
-        group["ful-control-group"]
-        inner["&lt;input form=''&gt;: detached from the form"]
-        err["ful-field-error: the live region"]
-        group --- inner
-    end
     form["&lt;form&gt;"] -->|"form.elements"| host
+    subgraph host["&lt;ful-input name='email'&gt;: the form citizen"]
+        direction TB
+        label["&lt;label&gt;"]
+        subgraph group["ful-control-group"]
+            inner["&lt;input form=''&gt;<br/>detached from the form"]
+        end
+        err["ful-field-error<br/>the live region"]
+        label ~~~ group ~~~ err
+    end
     host -->|"name + value"| values["extracted values"]
 ```
 
@@ -233,10 +235,10 @@ The base does the wiring, the mounting and the application of the declared state
 
 ```mermaid
 flowchart LR
-    claim["disabled attribute<br/>(the author's claim)"] --> eff{"effective state"}
+    claim["disabled attribute<br/>(the author's claim)"] --> eff(["claim <b>or</b> ancestry"])
     anc["disabled &lt;fieldset&gt; ancestry<br/>(the platform's)"] --> eff
     eff --> dis["matches :disabled, dimmed,<br/>left out of the values"]
-    prop[".disabled property"] -.->|reflects the claim only| claim
+    claim -.->|"reflected by"| prop[".disabled property<br/>the claim alone"]
 ```
 
 The effective state is the platform's composition of claim **or** ancestry, readable as `el.matches(':disabled')`. The property reflects the claim alone, exactly like a native input.

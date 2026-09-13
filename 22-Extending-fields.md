@@ -14,7 +14,7 @@ Start with [Extending elements](21-Extending-elements) for the element machinery
 
 ## Extending ful.Input
 
-When the field is a native `<input>` with a different type, `ful.Input` already renders the label, the affix slots, the control group, the error region, the Enter-submits behaviour and the keystroke filtering. Say which type, and add what you need:
+When the field is a native `<input>` with a different type, `ful.Input` already renders the label, the affix slots, the control group, the error region and the keystroke filtering, and `ful.Field` under it submits the form on Enter for any control the platform would submit from. Say which type, and add what you need:
 
 ```js
 class InputMonth extends ful.Input {

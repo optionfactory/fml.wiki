@@ -10,10 +10,10 @@ The conventions every `ful-*` field follows: the disabled and readonly claims, f
 
 ```mermaid
 flowchart LR
-    A["disabled attribute on the field<br/>(the author's claim)"] --> C{"effective state<br/>matches :disabled ?"}
-    B["disabled fieldset ancestry<br/>(the platform's word)"] --> C
-    C -- "claim or ancestry" --> D["control disabled, dimmed styling,<br/>absent from form.values"]
-    E[".disabled property"] -.->|reflects the claim only| A
+    A["disabled attribute on the field<br/>(the author's claim)"] --> C(["claim <b>or</b> ancestry"])
+    B["disabled &lt;fieldset&gt; ancestry<br/>(the platform's word)"] --> C
+    C --> D["matches :disabled<br/>control disabled, dimmed styling,<br/>absent from form.values"]
+    A -.->|"reflected by"| E[".disabled property<br/>the claim alone, never the ancestry"]
 ```
 
 - the attribute on the field is the author's **claim**, and nothing but the author ever writes it.
@@ -43,6 +43,22 @@ Every field is a form-associated custom element wrapping a native control. The *
 ```html
 <ful-input input-placeholder="MM/DD" input-inputmode="numeric" input-maxlength="10">
 ```
+
+## Enter submits the form
+
+The inner control carries `form=""`, so the platform has nothing to implicitly submit: the base stands in for it, and every field gets the behaviour without writing a line of it. What Enter reaches is what a native form would submit from, which was measured on Chromium, Firefox and WebKit rather than read off a specification:
+
+| Enter in | what happens |
+|---|---|
+| `ful-input`, the temporal inputs, `ful-select` with its list closed, `ful-checkbox`, `ful-radio-group`, either operand of a compare filter | the form submits |
+| `ful-input type="textarea"` | a newline is inserted |
+| `ful-input-file` | the file picker opens |
+| a filter's operator button, `ful-filter-boolean` | the button's menu opens |
+| `ful-select` with its list open | the highlighted entry is accepted |
+
+The form is submitted through its first enabled submit control, so a `submit` listener sees the same `submitter` it would have seen from a click. The numpad's Enter counts as Enter everywhere.
+
+Two cases are deliberately left to the platform. A control you slot into a field yourself is still associated with the form, so the platform submits it and the base does not, which is what keeps it from submitting twice. A field that consumes the key, by calling `preventDefault()` on the `keydown`, owns it: nothing is submitted after that, which is how `ful-select` accepts an entry instead.
 
 ## Validation
 

@@ -214,31 +214,32 @@ There is no `eval` anywhere: expressions are parsed by a grammar and interpreted
 
 ## Browser support
 
-fml targets evergreen browsers from spring 2024. The hard floor is Chrome/Edge 123 (March 2024), Firefox 125 (April 2024) and Safari 17.5 (May 2024), set by the newest platform features the library leans on everywhere: `light-dark()`, the Popover API, `Promise.withResolvers`, `:has()` and native CSS nesting. Below the floor, script or styling fail outright.
+fml targets evergreen browsers from spring 2024.
 
-One feature carries a fallback, and two degrade.
-
-**The anchored popovers**, being the tooltip's note, the select's dropdown and the filter and boolean-value menus, are placed by CSS anchor positioning where the platform has it:
-
-| engine | version | released |
+| engine | minimum | released |
 |---|---|---|
-| Chrome / Edge | 129 | September 2024 |
-| Safari | 26 | September 2025 |
-| Firefox | 147 | January 2026 |
+| Chrome / Edge | **123** | March 2024 |
+| Firefox | **125** | April 2024 |
+| Safari | **17.5** | May 2024 |
+| Safari on iOS | **17.5** | May 2024 |
 
-Firefox's support is partial against the full specification, but it covers the subset fml uses: `anchor-name`, `position-anchor` and `position-area`, the last Baseline since January 2026.
+That floor is set by the newest platform features the library leans on everywhere: `light-dark()`, the Popover API, `Promise.withResolvers`, `:has()` and native CSS nesting. Below it, script or styling fail outright. Above it, everything works.
 
-**Below those versions there is no visible degradation.** The library places the popovers beside their invoker itself, drawing the same geometry the anchor css would: menus below their invoker and start-aligned, notes on the side their `placement` picks and centred on it, the select's dropdown stretched to its invoker's width. Each is clamped into the viewport and follows its invoker on scroll and resize while open.
-
-The fallback is chosen once by asking `CSS.supports` for the exact properties the stylesheet uses, so where the platform carries them it never runs at all and the stylesheet does the work alone. A test forces it on, so all three engines cover the hand placement on every run.
-
-**The flash guard** keeps a field invisible until it has rendered, through a custom state matched with `:state()`, Baseline since May 2024: Chrome and Edge 125, Firefox 126, Safari and iOS 17.4. Safari is already below the hard floor, so only Chrome 123 and 124 and Firefox 125 are affected. There the selector is not understood, the rule is dropped, and a field is visible for the moment between its markup being parsed and its render finishing. Nothing else changes.
-
-**The label and description wiring** is the one that degrades invisibly. It uses ARIA element reflection, Baseline since April 2025, and an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations.
-
-On iOS every browser runs the system WebKit, so the floor reads in iOS versions. iOS 17.5 (May 2024) or newer is the hard floor, which every iPhone from the XS and XR onward can reach. The anchored-popover tier is iOS 26 (September 2025), iPhone 11 onward; below it the hand placement keeps the popovers where the css would have put them.
+On iOS every browser runs the system WebKit, so the floor reads in iOS versions there: iOS 17.5 or newer, which every iPhone from the XS and XR onward can reach.
 
 The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
+
+### Three things improve above the floor
+
+None of these is required, and none of them breaks anything by being absent.
+
+**Anchored popovers** place the tooltip's note, the select's dropdown and the filter menus with CSS anchor positioning, from Chrome and Edge 129, Safari 26 and Firefox 147. Firefox's support is partial against the full specification but covers the subset fml uses: `anchor-name`, `position-anchor` and `position-area`.
+
+Below those versions **there is no visible difference**. The library places the popovers itself, drawing the same geometry the css would: menus below their invoker and start-aligned, notes on the side their `placement` picks and centred on it, the dropdown stretched to its invoker's width, each clamped into the viewport and following its invoker on scroll and resize. The choice is made once by asking `CSS.supports` for the exact properties the stylesheet uses, so it never runs where the platform works, and a test forces it on so all three engines exercise it every run.
+
+**The flash guard** keeps a field invisible until it has rendered, through a custom state matched with `:state()`, from Chrome and Edge 125, Firefox 126, Safari and iOS 17.4. Safari is already below the floor, so only Chrome 123 and 124 and Firefox 125 are affected: there the rule is dropped and a field shows for the moment between being parsed and being rendered.
+
+**The label and description wiring** is the one that degrades invisibly. It uses ARIA element reflection, Baseline since April 2025, and an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations.
 
 ## Where to go next
 
