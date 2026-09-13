@@ -44,7 +44,7 @@ A single-line input of any native type, or a textarea. It is form-associated, wi
 
 Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, and it is the shape that made the `mask` attribute it replaces read backwards.
 
-`keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are read on every keystroke, so changing the attribute later applies immediately, and a pattern that does not compile is warned once and then behaves as no filter at all. Declaring both warns once and applies `keep`.
+`keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
 
 ### Slots
 

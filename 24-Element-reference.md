@@ -23,6 +23,18 @@ IDE pointed at the package completes these attributes for you.
 ### `<ful-form>`
 Wraps its content in a form, collects the values of the fields it contains and hands them to the loader named by loader (loaders:form by default) on submit: with action the values travel as json (method, POST by default) through the request-mapper and response-mapper components when declared, without it the submit:requested listeners deliver the response themselves. Validation errors are announced politely without focus, or exactly once through focus management with scroll-on-error, and clear-invalid-on-change drops a field's problem as soon as the field changes again; global errors land in an author-provided ful-errors element, announced as an alert.
 
+**Attributes**
+
+| attribute | type | meaning |
+|---|---|---|
+| `action` | `string` | The endpoint the values are submitted to. With it the form posts json through a RemoteJsonFormLoader; without it a LocalFormLoader hands the outcome to whatever a submit:requested listener resolves with. |
+| `method` | `string` | The http method of the remote loader, POST by default. |
+| `loader` | `string` | The registry component key of the form loader, loaders:form by default. A loader of your own implements prepare, submit and transform. |
+| `request-mapper` | `string` | A registry component key, (values, form) => request, applied to the extracted values before they are sent. |
+| `response-mapper` | `string` | A registry component key, (response, form) => mapped, applied to a successful response before it reaches submit:success. |
+| `clear-invalid-on-change` | `boolean` | Clears a field's custom validity as soon as that field changes again, so a server problem stops being shown the moment the user addresses it. |
+| `scroll-on-error` | `boolean` | Moves focus, and the viewport with it, to the topmost invalid field when errors land. The error live region is muted while focus moves, so each problem is announced once through the focused field rather than twice. |
+
 **Events**
 
 | event | detail |
@@ -41,6 +53,12 @@ A labelled text input. Use type to pick any native input type, or textarea; keep
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -182,6 +200,12 @@ A file input with an optional dropzone and a list of the selected files, enforci
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -220,6 +244,12 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -251,6 +281,12 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -282,6 +318,12 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -309,8 +351,22 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 ### `<ful-local-date>`
 Formats the date in its content, written as yyyy-mm-dd, in the locale of the page or the one its locale attribute names; default is shown when the content is empty.
 
+**Attributes**
+
+| attribute | type | meaning |
+|---|---|---|
+| `locale` | `string` | The locale the date is formatted in, taking precedence over the page's. The platform default applies when neither names one. |
+| `default` | `string` | The text rendered when the content is blank or does not parse as a date. |
+
 ### `<ful-instant>`
 Formats the ISO instant in its content in the locale and timezone of the page or the one its locale attribute names; default is shown when the content is empty.
+
+**Attributes**
+
+| attribute | type | meaning |
+|---|---|---|
+| `locale` | `string` | The locale the instant is formatted in, taking precedence over the page's. The platform default applies when neither names one. |
+| `default` | `string` | The text rendered when the content is blank or does not parse as an instant. |
 
 ## Tables
 
@@ -323,6 +379,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 |---|---|---|
 | `loader` | `string` | The registered component name the table loads its rows through; loaders:table when absent. |
 | `autoload` | `boolean` | Loads the first page while upgrading, instead of waiting for a reload(). The load is not awaited, so a slow or failing loader cannot hold up the page. |
+| `page-size` | `number` | How many rows a page asks the loader for, 10 by default. |
 
 **Slots**
 
@@ -339,6 +396,7 @@ The pager of a ful-table, its window rendering at most pages links (5 by default
 
 | attribute | type | meaning |
 |---|---|---|
+| `pages` | `number` | How many page buttons are rendered around the current one, 5 by default. |
 | `total` | `number` | Number of pages. |
 | `current` | `number` | Zero based index of the page being shown. |
 
@@ -373,6 +431,12 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -403,6 +467,12 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -460,6 +530,12 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -489,6 +565,12 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 
 | attribute | type | meaning |
 |---|---|---|
+| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
+| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
+| `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
+| `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
