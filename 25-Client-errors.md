@@ -2,6 +2,8 @@
 
 One script tag that posts every uncaught error and unhandled promise rejection on the page to an endpoint of yours. It is the fourth library in the package and the only one that depends on nothing: not ftl, not httpc, not ful. It is a hundred-odd lines of plain script with no imports and no module graph, so it can be the **first** tag in `<head>` and catch failures that happen before anything else loads.
 
+There is deliberately **no module build of it**. A module script is deferred by the platform, so it would start listening after the document had parsed, which is exactly the window this script exists to cover. A page that loads the rest of fml as modules still loads this one as a plain blocking script.
+
 ```html
 <script
     src="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/client-errors.iife.min.js"

@@ -21,7 +21,9 @@ Or the individual scripts (`ftl` first, `httpc` second, `ful` last, since ful re
 <script src=".../dist/ful.iife.min.js" ...></script>
 ```
 
-ES modules: `import * as ful from '@optionfactory/fml/ful'` (plus the css, `@optionfactory/fml/ful.css`).
+ES modules, through a bundler: `import * as ful from '@optionfactory/fml/ful'`, plus the css at `@optionfactory/fml/ful.css`.
+
+ES modules with no build step: name the `.min.mjs` builds in an import map and import by name. [Getting started](01-Getting-started#es-modules-with-no-build-step) has the full shape, with subresource integrity, and [which flavour to pick](01-Getting-started#which-flavour-to-pick) measures what each costs.
 
 Optionally, error reporting:
 

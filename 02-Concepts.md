@@ -124,6 +124,44 @@ Three consequences worth holding on to:
 - **Properties become writable only after the render.** Writing a property before the upgrade is not supported; writing an *attribute* before it is, and lands in the snapshot the base applies.
 - **A render that throws leaves the element half-built and shut.** The properties never go live, so a later attribute write cannot reach setters that assume pieces the failed render never created.
 
+### Knowing when the parser is past an element
+
+`connectedCallback` fires as soon as the opening tag is seen, which is too early: the element's children are its input, and they do not exist yet. So the queue has to know when the **closing** tag has been parsed, and the platform offers no event for that.
+
+The test it uses instead follows from how the parser works. Nodes are appended in document order, so an element is complete once it, or any of its ancestors, has a next sibling: something after it exists, therefore the parser has already moved past its closing tag.
+
+```
+<section>
+    <div>
+        <my-el></my-el>   ← complete once anything follows it, its div, or its section
+    </div>
+</section>
+```
+
+The test is **one-directional**, which is the part worth understanding. A `true` is reliable. A `false` only means "not known yet", because an element that is genuinely the last node in the document never gains a following sibling at all. That is why the wait carries `DOMContentLoaded` as a deadline rather than trusting the test alone.
+
+In practice it settles immediately for almost everything. Formatted markup puts a whitespace text node between an element and its parent's closing tag, and that node is itself a following sibling, so the element is complete the moment its own markup ends. Whitespace-free markup has no such node, and those elements fall through to the deadline and upgrade when the document does. Nothing breaks either way; the difference is whether an element upgrades during the parse or at the end of it.
+
+An element inserted into an already-parsed page usually passes the test on the spot, since something already follows one of its ancestors, so dynamic insertion costs nothing extra.
+
+### A queue that grows while it drains
+
+`connectedCallback` does not render. It puts the element on the registry's queue, and the queue does the rest.
+
+It has to be a queue rather than a list, because a component's render can connect further components: a table renders rows holding fields, and those fields call `connectedCallback` while the table is still rendering. They enqueue into a queue that is already being drained.
+
+So draining is a fixed point rather than a pass. Take everything currently queued, wait for all of it, then look again, and stop only when nothing is left.
+
+```mermaid
+flowchart LR
+    A["take what is queued"] --> B["await all of it"]
+    B --> C{"anything new?"}
+    C -- yes --> A
+    C -- "no" --> D["settled"]
+```
+
+Two things follow. **`ftl:ready` is that fixed point being reached** after `DOMContentLoaded`, not merely the first batch finishing. And **a component that fails does not hold readiness back**: its rejection belongs to whoever awaited that element, while the page still becomes ready.
+
 ### Reflection
 
 A property writes its attribute back through `reflectTo(name, value)`, which marshals through the declared mapper, skips the write when the attribute already carries that value, and mutes the observer for that one attribute. A setter never has to know how its own type serializes.
@@ -239,7 +277,7 @@ Everything it ships is inside a cascade layer, and the order is declared first i
 
 The consequence is the whole override contract: **any rule your page writes outside a layer beats all of ful's, whatever it selects.** A bare `ful-badge { padding: 0 }` wins over the library's `ful-control > ful-badge` without an arms race over specificity. A page that layers its own styles decides instead by declaring its layer after ful's.
 
-Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `ful-field-error`, rather than class names, so a component that renders the same structure is themed for free. Colours, spacing and density come from `--ful-*` custom properties, with `light-dark()` handling the dark scheme.
+Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `ful-field-error`, rather than class names, so a component that renders the same structure is themed for free. They also hook one custom state: the base marks an element `rendered` when its render completes, and the stylesheet keeps an element invisible until then, so nothing flashes unstyled and nothing appears empty. Colours, spacing and density come from `--ful-*` custom properties, with `light-dark()` handling the dark scheme.
 
 ## Design choices and what they mean for you
 

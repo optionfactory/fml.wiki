@@ -203,7 +203,7 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 
 | convention | how |
 |---|---|
-| form participation | `Field` attaches the internals; your inner control carries `form=""` so the host is the only form citizen |
+| form participation | `ParsedElement` attaches the internals and `Field` uses them; your inner control carries `form=""` so the host is the only form citizen |
 | label | the `default` slot rendered as a real `<label>` or `<legend>`, returned as the `label` piece |
 | slots | `default` for the label, `info`, and `before`/`after` inside a `ful-affix` |
 | addressing | `Attributes.forward('input-', …)` |
@@ -218,6 +218,8 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 ## Styling
 
 Reuse the structural tags `ful-control-group`, `ful-affix`, `ful-control`, `ful-field-error` and `ful-icon`, and your field is themed, focus-ringed, disabled-dimmed and dark-mode aware with no css of your own.
+
+One thing the structural tags do not bring is the pre-render guard, which is a tag list: add `class="ful-input"` to your host, or one rule of your own, so your field stays invisible until it has rendered rather than showing a bare label. See [Theming](20-Theming#guarding-a-field-of-your-own).
 
 When you do write css: build on the `--ful-*` tokens rather than literal colours, namespace your own under `--ful-<yourfield>-*`, mark internal parts with `data-ref`, and put your rules in a layer after ful's (or outside any layer, which beats all of them). See [Theming](20-Theming).
 

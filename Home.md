@@ -7,7 +7,7 @@ A frontend library with no build step and no dependencies: plain ES modules and 
 - **ful**: 27 web components for forms and flows, built on ftl and httpc. Inputs, selects, files, temporals, filters, tables with pagination and sorting, plus disclosures (tooltips, dialogs, drawers), toasts and navigation (tabs, accordion, wizard). Self-contained css, themed through custom properties, localized in en/it/es/fr.
 - **client-errors**: a one-tag script that reports uncaught errors and unhandled rejections to your endpoint, cause chain included.
 
-Since version 9 the three libraries ship as one package, `@optionfactory/fml`, and load as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES module subpath exports.
+Since version 9 the three libraries ship as one package, `@optionfactory/fml`. A page loads them as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES modules, either through a bundler's subpath exports or straight into the page through an import map. [Getting started](01-Getting-started#installing) shows each, and what each costs.
 
 ![a ful form: an input with affixes, a select, a switch, a submit button](images/form.png)
 

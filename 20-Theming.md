@@ -6,11 +6,42 @@ Two ideas carry all of it. Every visual decision hangs off a `--ful-*` custom pr
 
 What matters about the second idea is that the chrome matches the **rendered structure**, not a list of host tags. A component's css anchors on whatever hosts its pieces, as `*:has(> ful-control-group)` and `*:has(> ful-toast)` do. A subclass under any tag of your own therefore keeps the look, and so does foreign markup built from the same tags. Only the pre-render flash guards stay tag-based.
 
-Those guards keep an element invisible until it upgrades, rather than letting it flash unstyled:
+Those guards keep an element invisible until it has rendered, rather than letting it show markup the author never meant to be seen:
 
 ```css
-*:has(> ful-control-group):not(:defined) { visibility: hidden }
+ful-select:not(:state(rendered)),
+ful-dialog:not(:state(rendered)),
+/* … one entry per guarded tag … */ {
+    visibility: hidden;
+}
 ```
+
+`rendered` is a custom state the base adds when a render completes, and it is deliberately not `:defined`. `:defined` is true from the constructor, which runs before the element has built anything, so a guard written against it reveals an empty element and hides only the wait for the class to arrive. The state marks the moment the dom exists.
+
+### What is guarded, and what is not
+
+The guard is for an element whose **own markup is misleading** before it renders. A `ful-select` paints its slotted `<select>` as a native dropdown. A `ful-dialog` shows its modal body inline in the page flow. A `ful-tabs` shows every panel at once and then collapses to one.
+
+An element whose markup already reads correctly is left alone, and the two that matter are worth knowing:
+
+- **`ful-form` is not guarded.** Its fields guard themselves, so hiding the host would additionally hide the submit button and any plain markup around them, trading a partly drawn form for a completely blank one, for longer.
+- **`ful-accordion` is not guarded.** It is `<details>` and `<summary>`, which the platform renders correctly on their own.
+
+### Guarding a field of your own
+
+The list is tags, so a field you register under your own tag is not in it. Two ways in:
+
+```html
+<x-rating class="ful-input" name="score">How did it go?</x-rating>
+```
+
+```css
+x-rating:not(:state(rendered)) { visibility: hidden }
+```
+
+The class is the same hook the library uses for a field rendered under a foreign tag; the rule is the explicit form. Either works, since both key on the state the base sets for every `ParsedElement`.
+
+An element whose render threw never gets the state, so it stays hidden rather than showing chrome it never built. The failure still reaches the console, `Rendering.waitFor` and your error reporter.
 
 ## The tokens
 

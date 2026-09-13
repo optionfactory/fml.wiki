@@ -142,6 +142,17 @@ ftl.registry
 
 Definitions made before `configure()` are deferred, so the order of your imports never matters.
 
+## The element internals
+
+The base attaches the platform's `ElementInternals` for every element and exposes them as `this.internals`, so your component never calls `attachInternals()` itself. The platform allows exactly one call per element and throws on a second, and form association follows the element **definition** rather than whoever attached, so declaring `static formAssociated = true` still gives you the form apis on the base's object.
+
+Two rules follow, and both fail quietly if you break them:
+
+- **Never call `attachInternals()`.** It throws `NotSupportedError`, because the base already did.
+- **Never declare an `internals` member.** A class field with no initializer assigns `undefined`, and derived fields initialize *after* `super()` returns, so the declaration would wipe what the base assigned. The symptom appears later, wherever something reads it.
+
+The base uses the internals for one thing of its own: it adds a `rendered` custom state when the render completes. That is a fact about any element, so you can style on it, and it is what ful's stylesheet hides its own elements until. A component of your own is not in that list, so see [Theming](20-Theming#guarding-a-field-of-your-own) for the two ways to join it.
+
 ## Resolving collaborators
 
 Do not reach for the singleton. An element resolves through **the registry that defined it**:
@@ -166,12 +177,42 @@ const endpoint = el.getAttribute('my-endpoint');
 ## Waiting for elements
 
 ```js
-await ftl.registry.ready();             // the whole page, never rejects
-await ftl.Rendering.waitFor(el);        // this element, rejects if its upgrade threw
-await ftl.Rendering.waitForChildren(el);// its children, nested components included
+await ftl.registry.ready();              // the whole page, never rejects
+await ftl.Rendering.waitFor(el);         // el and its descendants, rejects if an upgrade threw
+await ftl.Rendering.waitForChildren(el); // its descendants only, nested components included
+ftl.registry.whenUpgraded(el);           // el alone, or undefined when it is not queued
 ```
 
 `el.rendered` answers whether the render completed, which is the moment the properties became live.
+
+| call | waits for | on failure |
+|---|---|---|
+| `registry.ready()` | the whole page, once the queue reaches its fixed point after `DOMContentLoaded` | never rejects: it means the queue drained, and a failed component is left to its own report |
+| `Rendering.waitFor(el)` | every queued upgrade inside `el`, `el` included | rejects with the first upgrade that threw |
+| `Rendering.waitForChildren(el)` | the same, excluding `el` itself | the same |
+| `registry.whenUpgraded(el)` | that one element | rejects with its own failure, and answers `undefined` when the element is not queued |
+
+All of them follow components that appear during a render, because the queue drains to a fixed point rather than in one pass. Waiting on a table waits for the fields its rows create, without naming them.
+
+### Connect first, then wait
+
+The waits are over **what is queued**, and an element is queued by its `connectedCallback`. A subtree with nothing queued has nothing to wait for, so the wait resolves at once:
+
+```js
+const el = document.createElement('my-widget');
+const waited = ftl.Rendering.waitFor(el);   // nothing is queued yet
+host.append(el);                            // this is what queues it
+await waited;                               // resolved already, el.rendered is false
+```
+
+Swapping the two middle lines is all it takes, and it is the natural way to write it anyway:
+
+```js
+host.append(el);
+await ftl.Rendering.waitFor(el);            // el.rendered is true
+```
+
+This works because a defined custom element's `connectedCallback` runs **synchronously** during insertion. By the time `append` returns, the element is queued, so appending and then waiting in the same turn is reliable, `innerHTML` included.
 
 ## When a render fails
 
