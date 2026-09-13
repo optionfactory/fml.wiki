@@ -108,9 +108,9 @@ The `l10n` overlay the plugin bakes, overridable through `translations`:
 | Key | Used by |
 |---|---|
 | `pagination.showing`, `pagination.previous`, `pagination.next`, `pagination.reload`, `pagination.navigation` | `ful-pagination` |
-| `table.initial`, `table.error`, `table.nodata` | `ful-table` states |
+| `table.initial`, `table.error`, `table.no-data` | `ful-table` states |
 | `dropdown.empty`, `select.remove` | `ful-select` |
-| `files.dropzonelabel`, `files.remove`, `files.unacceptablefiletype`, `files.maxfilesizeexceeded`, `files.maxtotalsizeexceeded`, `files.maxfilesexceeded` | `ful-input-file` |
+| `files.dropzone-label`, `files.remove`, `files.unacceptable-file-type`, `files.max-file-size-exceeded`, `files.max-total-size-exceeded`, `files.max-files-exceeded` | `ful-input-file` |
 | `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |
 | `info.tooltip`, `dialog.acknowledge`, `drawer.close` | `ful-tooltip`, `ful-dialog`, `ful-drawer` |
 | `toast.region`, `toast.dismiss` | `ful-toasts` |

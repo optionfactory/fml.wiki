@@ -159,7 +159,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. |
 | `multiple` | `boolean` | Selects any number of options rather than one: the value is a comma separated list of keys and the selection renders as ful-badge chips. |
-| `itemlist` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
 
 **Slots**
 
@@ -213,11 +213,11 @@ A file input with an optional dropzone and a list of the selected files, enforci
 | `placeholder` | `string` | Placeholder shown while the field is empty. |
 | `accept` | `string` | Comma separated list of accepted tokens: an extension (.pdf), a mime type (application/pdf) or a wildcard (image/*). Files that do not match are dropped with a warning. |
 | `multiple` | `boolean` | Allows selecting more than one file. |
-| `itemlist` | `boolean` | Shows the list of selected files. |
+| `item-list` | `boolean` | Shows the list of selected files. |
 | `dropzone` | `boolean` | Shows the dropzone. |
-| `maxfiles` | `number` | Maximum number of files. Exceeding it clears the selection. |
-| `maxfilesize` | `number` | Maximum size of a single file, in bytes. Larger files are dropped. |
-| `maxtotalsize` | `number` | Maximum size of all the selected files, in bytes. Exceeding it clears the selection. |
+| `max-files` | `number` | Maximum number of files. Exceeding it clears the selection. |
+| `max-file-size` | `number` | Maximum size of a single file, in bytes. Larger files are dropped. |
+| `max-total-size` | `number` | Maximum size of all the selected files, in bytes. Exceeding it clears the selection. |
 
 **Slots**
 
@@ -379,7 +379,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 |---|---|---|
 | `loader` | `string` | The registered component name the table loads its rows through; loaders:table when absent. |
 | `autoload` | `boolean` | Loads the first page while upgrading, instead of waiting for a reload(). The load is not awaited, so a slow or failing loader cannot hold up the page. |
-| `page-size` | `number` | How many rows a page asks the loader for, 10 by default. |
+| `page-size` | `number` | How many rows a page asks the loader for, 10 by default. Stays live: writing it reloads from the first page, a table that has not been asked to load yet only recording it. |
 
 **Slots**
 

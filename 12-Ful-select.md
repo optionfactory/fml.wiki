@@ -109,7 +109,7 @@ This matters most where the value is text somebody typed rather than a key from 
 
 ![a multiple select carrying two chips](images/select-multiple.png)
 
-`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `itemlist` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
+`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `item-list` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
 
 A `<template slot="items">` reshapes each item-list entry over the `entries` overlay the stock chip renders from: each entry is a `{ key, label, metadata }` object, the same vocabulary the `change` detail speaks, and the remove button keeps its wiring.
 
@@ -156,7 +156,7 @@ The highlighted option is announced through `aria-activedescendant`; opening hig
 |---|---|---|---|
 | `value` | csv | `null` | the selected keys, comma separated, whether or not `multiple` is set |
 | `multiple` | presence |  | multiple selection |
-| `itemlist` | presence |  | render the `ful-item-list` |
+| `item-list` | presence |  | render the `ful-item-list` |
 | `k-type` | `string`\|`number`\|`boolean` | `string` | key coercion |
 | `loader` | string | `loaders:select` | registry loader key |
 | `src` / `method` / `mode` / `preload` / `revision` |  |  | remote loader setup |

@@ -27,10 +27,18 @@
 |---|---|---|
 | `src` |  | endpoint url; absent → an in-memory loader fed through `withLoader` |
 | `method` | `GET` | http method of the remote loader |
-| `page-size` | `10` | items per page |
+| `page-size` | `10` | items per page; stays live, see below |
 | `autoload` |  | fire the first load at render (un-awaited: it never blocks `ftl:ready`) |
 | `loader` | `loaders:table` | registry component key of the loader |
 | `table-*` |  | forwarded, stripped, onto the inner `<table>` (`table-class` merges) |
+
+`page-size` is the one attribute that stays live after the upgrade: writing it, as an attribute or as the `pageSize` property, reloads from the first page, since the page index means nothing under a new size. That is what a rows-per-page control is:
+
+```js
+picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
+```
+
+A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
 
 Slots: `schema` (required: a `<template slot="schema">` holding one `<schema>`), `filters` (any content, wrapped in a generated `ful-form`), `caption`, `footer`.
 

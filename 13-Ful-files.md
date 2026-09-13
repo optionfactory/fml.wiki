@@ -5,7 +5,7 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 ![file inputs: dropzone, affixes, disabled state](images/files.png)
 
 ```html
-<ful-input-file name="attachments" multiple accept=".pdf,.png" maxfiles="5" maxfilesize="5242880">
+<ful-input-file name="attachments" multiple accept=".pdf,.png" max-files="5" max-file-size="5242880">
     Attachments
     <template slot="info">pdf or png, up to 5 files, 5MiB each</template>
 </ful-input-file>
@@ -18,10 +18,10 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 | `value` | string |  | the file name(s); read-only in effect, since only a falsy assignment clears and filenames cannot select files |
 | `accept` | csv |  | the native picker's vocabulary: extensions matched case-insensitively against file names, mime types and `image/*`-style families matched against the file's type |
 | `multiple` | presence |  | multiple files |
-| `maxfiles` | number |  | inclusive cap on the count |
-| `maxfilesize` | number |  | inclusive per-file byte cap |
-| `maxtotalsize` | number |  | inclusive byte cap across the selection |
-| `itemlist` | presence |  | render the chosen files as a `ful-item-list` |
+| `max-files` | number |  | inclusive cap on the count |
+| `max-file-size` | number |  | inclusive per-file byte cap |
+| `max-total-size` | number |  | inclusive byte cap across the selection |
+| `item-list` | presence |  | render the chosen files as a `ful-item-list` |
 | `dropzone` | presence |  | render the default dropzone |
 | `readonly` / `required` | presence |  | core protocols |
 | `placeholder` | string |  | like `ful-input` |
@@ -34,14 +34,14 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 - **`items`**: a template replacing the stock row of the `ful-item-list`, the same way `ful-select` takes one.
 
-Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzonelabel`, clicking it opens the native picker.
+Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzone-label`, clicking it opens the native picker.
 
 ### The items template
 
 The template renders once over the whole selection, with `files` bound to the live `FileList`, so each iteration carries a real `File`:
 
 ```html
-<ful-input-file multiple itemlist accept="image/*,.pdf">
+<ful-input-file multiple item-list accept="image/*,.pdf">
     Attachments
     <template slot="items">
         <ful-item data-tpl-each="files" data-tpl-var="file" data-tpl-data-name="file.name">
@@ -98,10 +98,10 @@ On every selection change (picker, drop, programmatic), violations are enforced 
 
 | Violation | Enforcement | Warning key |
 |---|---|---|
-| extension outside `accept` | offending files dropped | `files.unacceptablefiletype` (`{types}`) |
-| one file over `maxfilesize` | offending files dropped | `files.maxfilesizeexceeded` (`{size}`) |
-| total over `maxtotalsize` | whole selection cleared | `files.maxtotalsizeexceeded` (`{size}`) |
-| count over `maxfiles` | whole selection cleared | `files.maxfilesexceeded` (plural `{count}`) |
+| extension outside `accept` | offending files dropped | `files.unacceptable-file-type` (`{types}`) |
+| one file over `max-file-size` | offending files dropped | `files.max-file-size-exceeded` (`{size}`) |
+| total over `max-total-size` | whole selection cleared | `files.max-total-size-exceeded` (`{size}`) |
+| count over `max-files` | whole selection cleared | `files.max-files-exceeded` (plural `{count}`) |
 
 Sizes render localized through `#l10n:bytes` (`1,5MiB` in Italian). Warnings appear in `ful-field-warnings` and dismiss themselves; they do not block submission, since the invalid files are already gone. `setCustomValidity` still applies, as on every field.
 
