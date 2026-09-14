@@ -602,7 +602,7 @@ An info affordance: a themed icon button toggling a small popover with a short e
 
 | attribute | type | meaning |
 |---|---|---|
-| `placement` | `string` | Which side of the trigger the note opens on: bottom (the default), top, start or end. Where the platform lacks css anchor positioning the fallback places it on the same side. |
+| `placement` | `string` | Which side of the trigger the note opens on: bottom (the default), top, start or end. The library places the note itself on every platform, so the side is the same everywhere. |
 
 **Slots**
 

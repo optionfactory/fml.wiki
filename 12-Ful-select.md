@@ -111,6 +111,8 @@ This matters most where the value is text somebody typed rather than a key from 
 
 `multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `item-list` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
 
+With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either claim, both refusing the gesture behind it.
+
 A `<template slot="items">` reshapes each item-list entry over the `entries` overlay the stock chip renders from: each entry is a `{ key, label, metadata }` object, the same vocabulary the `change` detail speaks, and the remove button keeps its wiring.
 
 ```html

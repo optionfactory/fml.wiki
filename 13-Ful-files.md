@@ -34,7 +34,9 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 - **`items`**: a template replacing the stock row of the `ful-item-list`, the same way `ful-select` takes one.
 
-Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzone-label`, clicking it opens the native picker.
+Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzone-label`. Clicking anywhere in either kind opens the native picker, so both carry a pointer cursor.
+
+A field that is `readonly` or `disabled` shows no dropzone at all: it is an affordance for a gesture the field refuses, and unlike the input beside it holds nothing to read. The picker button parts with the two claims: `readonly` drops it, the value being fixed, and `disabled` keeps it dimmed, the way the platform dims its own. The remove button on each row goes with them. With `item-list` the two claims part company: a **readonly** field is its list, the control group going because the value is fixed and the rows already carry the names, the way `ful-select` behaves. A **disabled** one keeps its control, dimmed, since disabled says the control is unavailable rather than absent. Without an item list the input stays under either claim, being then the only place a name appears.
 
 ### The items template
 

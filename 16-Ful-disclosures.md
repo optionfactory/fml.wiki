@@ -17,11 +17,13 @@ An icon button that toggles a short explanation. Its usual home is a field's `in
 </ful-input>
 ```
 
-The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `bottom` being the default and `top`, `left` and `right` the alternatives, with the note anchored to its trigger through CSS anchor positioning.
+The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `bottom` being the default and `top`, `left` and `right` the alternatives.
 
-Where the platform lacks anchor positioning the library places the note itself, on the same side and centred on the same trigger, clamped into the viewport and following the trigger on scroll. There is no visible difference. [Getting started](01-Getting-started#browser-support) has the version floors.
+The library places the note itself on every platform, rather than leaving it to CSS anchor positioning as the select's dropdown and the filter menus do. The reason is the callout below: it has to point at the trigger wherever the viewport left room for the note, and a pseudo-element cannot read an anchor outside its own containing block, so the position is measured rather than declared. The note is placed on the side `placement` picks, centred on the trigger, clamped into the viewport and following the trigger on scroll and resize.
 
 For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, or nothing at all, since the chrome also matches the button that precedes a note.
+
+An open note carries a small callout pointing back at its trigger, on whichever edge faces it, drawn from the note's own border and background so a retheme takes it along. Where the viewport pushes the note off its trigger, the callout stays on the trigger and slides along the note's edge, stopping short of the rounded corners. Two properties size it: `--ful-note-gap` is the space the callout points across, `--ful-note-callout-size` the square it is cut from. A callout larger than the gap would reach the trigger, so raise the gap with it.
 
 ## ful-dialog
 
