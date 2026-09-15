@@ -83,7 +83,7 @@ if (!dismissed && 'published' === result) {
 
 Three facts do not fit in one slot, which is why the answer is an object rather than a bare result. A save that answers with no body at all, a 204, is a `null` response, and a `null` that also had to mean "cancelled" could not tell the two apart.
 
-Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly.
+Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
 
 Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same object the promise resolves with.
 
@@ -112,12 +112,15 @@ It resolves with the body, already in the document, which is where you wire what
 <ful-dialog id="edit" header="Edit the entry" close-on-submit>
     <ful-form action="/entries/42" method="PUT">
         <ful-input name="label">Label</ful-input>
-        <footer><button type="submit">Save</button></footer>
+        <footer class="ful-dialog-footer">
+            <button type="button" data-result="">Annulla</button>
+            <button type="submit">Save</button>
+        </footer>
     </ful-form>
 </ful-dialog>
 ```
 
-The dialog closes when that form succeeds, answering with its response. Success alone closes it: `submit` is cancelable and fires before the work happens, and a failure leaves the dialog open, the form having just pinned the problems onto its own fields, where a closed dialog would throw them away. So refusing to close is refusing to succeed, either by preventing the `submit` or by throwing from a `submit:requested` listener.
+The dialog closes when that form succeeds, answering with its response. Its buttons live inside the form, because the `buttons` slot renders into the dialog's own footer, outside the body: a submit button put there owns no form and submits nothing. Such a dialog renders no acknowledge button either, its answer coming from the form, so the footer you write is the only one. A cancel is a button carrying `data-result=""`, which closes with a dismissal. Give that footer the `ful-dialog-footer` class and it is dressed like the dialog's own, the body holding the side padding for it so its buttons line up with the header above them. Success alone closes it: `submit` is cancelable and fires before the work happens, and a failure leaves the dialog open, the form having just pinned the problems onto its own fields, where a closed dialog would throw them away. So refusing to close is refusing to succeed, either by preventing the `submit` or by throwing from a `submit:requested` listener.
 
 The form is the body's own. A `ful-table` wraps its filter slot in a `ful-form` of its own and those events bubble, so a dialog holding a table is not answered by someone searching it.
 
@@ -152,7 +155,7 @@ Overlapping updates race nothing: a superseded delivery paints nothing at all, a
 
 `update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the content section instead, so the two ways of filling a drawer never both fire.
 
-`close-on-submit` works here too, on the same terms as the dialog's: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
+`close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
 
 ```html
 <ful-drawer id="edit" title="Edit the entry" close-on-submit>

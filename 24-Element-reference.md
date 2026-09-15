@@ -630,14 +630,14 @@ A modal dialog on the native platform: header, body and buttons, the header attr
 | attribute | type | meaning |
 |---|---|---|
 | `header` | `string` | The dialog's title, shown in its header. Text only; slot content into the body instead for anything richer. |
-| `close-on-submit` | `presence` | For the dialog whose answer is a form succeeding rather than a button being pressed: its own form submitting successfully closes it and answers with the response. Opt in, and its own form only, a ful-form the body holds directly, since a ful-table wraps its filters in a form of its own and searching one is not the dialog being answered. |
+| `close-on-submit` | `presence` | For the dialog whose answer is a form succeeding rather than a button being pressed: its own form submitting successfully closes it and answers with the response. Opt in, and its own form only, a ful-form the body holds directly, since a ful-table wraps its filters in a form of its own and searching one is not the dialog being answered. Such a dialog renders no acknowledge button of its own, the form's submit being its answer. |
 
 **Slots**
 
 | slot | content |
 |---|---|
 | *(default)* | The dialog body. |
-| `buttons` | Buttons closing the dialog; each carries a data-result that the answer carries back. Without this slot a localized acknowledge button is shown. |
+| `buttons` | Buttons closing the dialog; each carries a data-result that the answer carries back. Without this slot a localized acknowledge button is shown. A dialog closing on its form renders none either way, so the slot is for buttons beside the form, not for suppressing one. |
 
 **Events**
 
