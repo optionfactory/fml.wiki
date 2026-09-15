@@ -17,7 +17,30 @@ An icon button that toggles a short explanation. Its usual home is a field's `in
 </ful-input>
 ```
 
-The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `bottom` being the default and `top`, `left` and `right` the alternatives.
+The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `top` being the default, since a note opening downwards covers the control the marker explains, and `bottom`, `left` and `right` the alternatives.
+
+The marker is an info circle, which `Tooltip.config.icon` changes for the whole page. A single tooltip that means something else takes `icon`, naming a `ful-icon`:
+
+```html
+<ful-tooltip slot="info" icon="exclamation-circle">prefilled from the quote, check it before submitting.</ful-tooltip>
+```
+
+`describes` is for the tooltip in a field's `info` slot, which is where nearly all of them live:
+
+```html
+<ful-input name="vat">
+    VAT number
+    <ful-tooltip slot="info" describes>eleven digits, IT-prefixed.</ful-tooltip>
+</ful-input>
+```
+
+The note joins the accessible description of the field's control, so a screen reader reads it on arriving at the field instead of only on opening the marker, and the marker leaves the tab order, so walking a form whose fields carry hints costs no extra keystrokes. Without `describes` a field does nothing at all with its `info` slot: the content is placed and never announced.
+
+The marker stays clickable, so the explanation is a click away for everyone, and it keeps its tab stop wherever the note was not taken, a `describes` tooltip standing outside a field among them, which warns. The stop only goes where something else delivers the content. What this does cost is the keyboard user who is not running a screen reader, who can no longer open the note at all, so `describes` suits a short hint rather than something the user has to read to fill the field in; that belongs in visible text.
+
+A field takes descriptions through `describedBy(el)`, and `describable(el)` answers the nearest ancestor that accepts one, so an element of your own can offer itself the same way.
+
+The library paints a small set of names, listed under [theming](20-Theming). A name outside it is yours to declare, which is one rule: `ful-icon[name='exclamation-circle'] { mask-image: url("..."); }`. The library deliberately does not grow its icon set on a page's behalf, so an application's own iconography stays in the application's stylesheet.
 
 The library places the note itself on every platform, rather than leaving it to CSS anchor positioning as the select's dropdown and the filter menus do. The reason is the callout below: it has to point at the trigger wherever the viewport left room for the note, and a pseudo-element cannot read an anchor outside its own containing block, so the position is measured rather than declared. The note is placed on the side `placement` picks, centred on the trigger, clamped into the viewport and following the trigger on scroll and resize.
 
@@ -67,6 +90,14 @@ The same `<dialog>` platform, shaped as a side panel: a header with a title and 
 
 `update(title, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
 
+The `header` slot puts content beside the title, before it: an icon, a badge, a status. It sits outside the heading rather than inside it, because `update()` sets the title through `textContent` and would take anything nested there with it.
+
+```html
+<ful-drawer title="Dati nave">
+    <i slot="header" class="bi bi-water" aria-hidden="true"></i>
+</ful-drawer>
+```
+
 ```js
 const content = await drawer.update('The counterpart', async () => {
     const response = await http.get('/counterparts/42').fetchJson();
@@ -81,6 +112,39 @@ Overlapping updates race nothing: a superseded delivery paints nothing at all, a
 `update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the content section instead, so the two ways of filling a drawer never both fire.
 
 `placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
+
+## Your own anchored popover
+
+There is no menu element. A button revealing a list of links or actions is a disclosure, not a value picker, and the platform already toggles and light-dismisses one for you:
+
+```html
+<button popovertarget="downloads">Scarica</button>
+<ul popover id="downloads">
+    <li><a href="/reports/summary.pdf">Riepilogo</a></li>
+    <li><a href="/reports/detail.pdf">Dettaglio</a></li>
+</ul>
+```
+
+Tab walks the links, Escape closes, clicking outside closes. Do not reach for `role="menu"` here: it takes the links out of the tab order and puts them behind the arrow keys, which is what a compact select wants and a list of links does not.
+
+What the platform does not give you is placement. `Anchors.wire` is the piece the library uses for its own popovers:
+
+```js
+ful.Anchors.wire(button, menu, { prefix: 'app-downloads', invoke: true, expanded: true });
+```
+
+It names the invoker as an anchor and points the popover at it, sets `popovertarget` under `invoke`, keeps `aria-expanded` in step under `expanded`, and where the platform has no css anchor positioning it places the popover beside its invoker itself, clamped into the viewport and following it on scroll and resize.
+
+**Writing the css is your half.** Where anchor positioning works the library sets the names and your stylesheet does the placing, the way ful's own menus do:
+
+```css
+#downloads {
+    top: anchor(bottom);
+    left: anchor(left);
+}
+```
+
+Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true` widens the popover to its invoker, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
 
 ## ful-toasts
 

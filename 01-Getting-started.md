@@ -229,7 +229,7 @@ On iOS every browser runs the system WebKit, so the floor reads in iOS versions 
 
 The test suite runs on current Chromium, Firefox and WebKit on every `npm run verify`.
 
-### Three things improve above the floor
+### Two things improve above the floor
 
 None of these is required, and none of them breaks anything by being absent.
 
@@ -238,8 +238,6 @@ None of these is required, and none of them breaks anything by being absent.
 Below those versions **there is no visible difference**. The library places those popovers itself, drawing the same geometry the css would: menus below their invoker and start-aligned, the dropdown stretched to its invoker's width, each clamped into the viewport and following its invoker on scroll and resize. The choice is made once by asking `CSS.supports` for the exact properties the stylesheet uses, so it never runs where the platform works, and a test forces it on so all three engines exercise it every run.
 
 **The flash guard** keeps a field invisible until it has rendered, through a custom state matched with `:state()`, from Chrome and Edge 125, Firefox 126, Safari and iOS 17.4. Safari is already below the floor, so only Chrome 123 and 124 and Firefox 125 are affected: there the rule is dropped and a field shows for the moment between being parsed and being rendered.
-
-**The label and description wiring** is the one that degrades invisibly. It uses ARIA element reflection, Baseline since April 2025, and an older browser keeps the visible layout intact while assistive technology silently loses the label and description associations.
 
 ## Where to go next
 

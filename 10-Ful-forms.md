@@ -20,6 +20,7 @@ On upgrade the component:
 | `response-mapper` |  | registry component key, `(response, form) => mapped`, applied to successful responses |
 | `clear-invalid-on-change` |  | on any bubbled `change`, clear the target field's custom validity |
 | `scroll-on-error` |  | when errors land, move focus (and the viewport) to the topmost invalid field |
+| `autocomplete` |  | the autofill token every field inside takes unless it declares one of its own. It reaches them through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill) |
 
 ## values
 

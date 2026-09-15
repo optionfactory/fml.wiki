@@ -220,7 +220,7 @@ A concrete field implements one method, `_build(conf)`, which creates its dom an
 | `fragment` | mounted on the host |
 | `control` | the focus target; the claims and the aria reach it |
 | `error` | the field's live region |
-| `label` | names the control, and focuses it on click |
+| `label` | names the control, natively with `for`/`id` where it can and with `aria-labelledby` where it cannot |
 | `described` | moves the error's description elsewhere, for a field with no single control |
 | `claims` | a wrapper the claims act on instead of the control |
 | `announces` | the element whose role accepts `aria-readonly` / `aria-required`; `null` for none |

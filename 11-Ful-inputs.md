@@ -24,6 +24,7 @@ A single-line input of any native type, or a textarea. It is form-associated, wi
 | `uppercase` | presence |  | value getter upper-cases |
 | `trim` | presence |  | value getter trims |
 | `v-type` | string |  | `number`: the value getter decodes to a number, an explicit opt in like the select's `k-type`. Blank stays `null`, and a value that does not decode is kept as it is; an undeclared `type` defaults to `number` (a declared one wins) |
+| `autocomplete` | string |  | the autofill token the browser classifies the control by; read once at the upgrade |
 | `input-*` | any |  | forwarded to the inner control |
 
 ```html
@@ -46,9 +47,41 @@ Reach for `keep` when you are naming what is allowed, which is most of the time,
 
 `keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
 
+#### Autofill
+
+Every field renders its control with `form=""` so that the host is the only thing that submits, and a control with no form owner cannot inherit `autocomplete` the way the platform resolves it. The library closes that itself: a field reads the token off the nearest form when it declares none of its own, so `<ful-form autocomplete="off">` and a plain `<form autocomplete="off">` both reach the fields inside them. A field that names its own token keeps it.
+
+```html
+<ful-form autocomplete="off">
+    <ful-input name="reference">Reference</ful-input>
+    <ful-input name="note">Note</ful-input>
+</ful-form>
+```
+
+Per field:
+
+```html
+<ful-input name="address.street" autocomplete="street-address">Street</ful-input>
+<ful-input name="address.postalCode" autocomplete="postal-code">Postal code</ful-input>
+<ful-input name="otp" autocomplete="one-time-code">Code</ful-input>
+<ful-input name="search" autocomplete="off">Search</ful-input>
+```
+
+The library declares no default. A correct token is a statement only the page can make, and neither of the defaults that suggest themselves works. `off` everywhere would take a real convenience away from everyone, and it is not even dependable: Chrome does not honour `autocomplete="off"` on a control it has classified into an address or payment section, so it goes unread on exactly the fields an author reaches for it on. A token derived from the field's `name` is worse than useless: the attribute takes a closed vocabulary, and a value outside it reads as `on`, so `autocomplete="customer.taxCode"` asks for autofill rather than declining it.
+
+Give the address and identity fields their real tokens rather than reaching for `off`. A completely typed section is what stops the browser guessing at the fields around it, which is usually what the stray suggestions are.
+
+Which is the general shape of it. `off` is a request, not a switch: it is honoured on a control the browser has not classified, and overruled on one it has. `chrome://autofill-internals` says which of the two a given field is, and is the only way to be sure rather than guessing.
+
+`ful-select` is the exception: its combobox is fixed at `autocomplete="off"` and takes no token, a filled combobox showing text that matches no key.
+
+`input-autocomplete` still works and wins over `autocomplete`, the prefix being the escape hatch underneath the named attribute.
+
 ### Slots
 
 `default` (the label), `info` (label-adjacent hint area), `before`/`after` (inside `ful-affix` cells, for icons, buttons and `@` signs).
+
+The `info` slot is placed, not announced: content there is read by anyone who can see it, and reaches a screen reader only if something adds it to the control's description. A [`ful-tooltip`](16-Ful-disclosures) does that under its `describes` attribute, and anything of your own can through [`describedBy`](22-Extending-fields).
 
 ### Events
 
@@ -105,4 +138,4 @@ An absent `name` is auto-generated (a unique id): groups never leak into each ot
 
 ## A note on labels
 
-The `default` slot is the label, rendered as a real `<label>` or `<legend>` wired to the control. Screen readers get the association for free, and clicking the text toggles or focuses the control.
+The `default` slot is the label, rendered as a real `<label>` wired to the control with `for` and `id`, or as the `<legend>` of the radio group's `<fieldset>`. The association is in the markup, so assistive technology, an accessibility audit and the browser's autofill all see it, and clicking the text toggles or focuses the control the way it does in a plain form.

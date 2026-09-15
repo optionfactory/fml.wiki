@@ -140,8 +140,8 @@ ful-rating [data-star].picked {
 | `fragment` | ✔ | mounted on the host |
 | `control` | ✔ | the focus target; `focus()` forwards to it, and the aria and the claims reach it |
 | `error` | ✔ | the field's live region; `setCustomValidity` renders into it |
-| `label` | | names the control through `ariaLabelledByElements`, and focuses it on click |
-| `described` | | carries `aria-describedby` for the error, where no single control should |
+| `label` | | names the control, with `for` and `id` where it can and `aria-labelledby` where it cannot |
+| `described` | | carries `aria-describedby`, where no single control should |
 | `claims` | | a wrapper the claims act on, instead of the control |
 | `announces` | | the element whose role accepts `aria-readonly` and `aria-required`; `null` for a field whose control has no such role |
 | `freeze` | | for a field with no usable native `readOnly`: the base refuses gestures inside it while the claim holds |
@@ -153,9 +153,34 @@ Only `fragment`, `control` and `error` are structural. The rest say how *this* f
 
 **`freeze`** exists because `readOnly` is only meaningful on a text control. A rating, a checkbox, a file field or a filter menu has nothing to make read-only. The base installs one capturing click handler on the frozen piece and cancels the gesture while the claim holds, which leaves the control focusable and readable. That is deliberate and it is why this is not `inert`: a readonly field must still be reachable by a screen reader.
 
-**`described`** exists for fields with no single control worth pointing `aria-describedby` at. A radio group describes the host instead.
+**`label`** is wired the way a plain form wires one wherever the platform allows it: the base gives your `control` an id and points the label's `for` at it. That needs `control` to be a labelable element, which means `button`, `input`, `meter`, `output`, `progress`, `select` or `textarea`. A composite control, a `ful-control` carrying `role="radiogroup"` for instance, cannot be the target of a `for`, so the base gives the *label* an id and sets `aria-labelledby` on the control instead, and adds a click handler that focuses it, `aria-labelledby` carrying the name but not the label's click.
+
+Either way the association is a real attribute in the dom rather than an ARIA element property. That is deliberate: a property reflects to nothing, so an audit tool, the browser's autofill and anything else reading the markup sees an unlabelled control, and on a browser without ARIA element reflection the assignment is a silent expando and the field has no accessible name at all.
+
+**`described`** exists for fields with no single control worth pointing `aria-describedby` at. A radio group describes the host instead. Everything the field is ever described by lands there: its error region, and whatever `describedBy` is handed.
 
 `_build` may be `async`: `ful-select` awaits its prefetch. The base wires the pieces when the promise settles.
+
+## Descriptions
+
+A field owns the `aria-describedby` of its control, and `describedBy(el)` is how anything else adds to it:
+
+```js
+field.describedBy(note);   //true once the field has taken it
+```
+
+The field mints an id for the element if it has none, and reads the error region last, the standing explanations being what the field always says and the problem being the news. It takes a description before its own render as readily as after, so a caller never has to know whether it upgraded first: content slotted into a field is a custom element of its own and may render on either side of the field, which happens in both directions in practice.
+
+Content standing *inside* a field finds it with `describable(el)`, which answers the nearest ancestor that accepts a description, so neither end has to name the other:
+
+```js
+const field = ful.describable(this);
+if (field?.describedBy(this.note)) {
+    //the content is delivered: this marker need not be reachable on its own
+}
+```
+
+`ful-tooltip` is the library's own user of this, under its `describes` attribute. Point the reference at the element carrying the words, not at a wrapper around it: a hidden element joins a description only where it is named directly, and a popover closed until someone opens it is exactly that.
 
 ## Value, change, validity
 
@@ -214,6 +239,7 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 | reset | inherited `formResetCallback` |
 | gesture guards | every chrome handler asks `_interactive()` |
 | focus | inherited: `focus()` forwards to the `control` piece |
+| descriptions | inherited: `describedBy(el)` adds to the control's `aria-describedby`, the error region reading last |
 
 ## Styling
 

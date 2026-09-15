@@ -34,6 +34,7 @@ Wraps its content in a form, collects the values of the fields it contains and h
 | `response-mapper` | `string` | A registry component key, (response, form) => mapped, applied to a successful response before it reaches submit:success. |
 | `clear-invalid-on-change` | `boolean` | Clears a field's custom validity as soon as that field changes again, so a server problem stops being shown the moment the user addresses it. |
 | `scroll-on-error` | `boolean` | Moves focus, and the viewport with it, to the topmost invalid field when errors land. The error live region is muted while focus moves, so each problem is announced once through the focused field rather than twice. |
+| `autocomplete` | `string` | The autofill token every field in the form takes unless it declares one of its own, copied onto the form element the host renders. A form cannot pass it down the way the platform would: each control carries form="" so that the host is the only thing that submits, which leaves it with no form owner to inherit through, so the fields read it off the form instead. |
 
 **Events**
 
@@ -59,6 +60,7 @@ A labelled text input. Use type to pick any native input type, or textarea; keep
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -206,6 +208,7 @@ A file input with an optional dropzone and a list of the selected files, enforci
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -250,6 +253,7 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -287,6 +291,7 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -324,6 +329,7 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -437,6 +443,7 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -473,6 +480,7 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -536,6 +544,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -571,6 +580,7 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
+| `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -596,13 +606,15 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 ## Disclosures
 
 ### `<ful-tooltip>`
-An info affordance: a themed icon button toggling a small popover with a short explanation, opened by click and by keyboard like a button, dismissed by Escape or an outside click. placement picks the side the note sits on: bottom (default), top, left or right.
+An info affordance: a themed icon button toggling a small popover with a short explanation, opened by click and by keyboard like a button, dismissed by Escape or an outside click. placement picks the side the note sits on: top (default), bottom, left or right.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
-| `placement` | `string` | Which side of the trigger the note opens on: bottom (the default), top, start or end. The library places the note itself on every platform, so the side is the same everywhere. |
+| `placement` | `string` | Which side of the trigger the note opens on: top (the default), bottom, left or right. Above by default because a note opening downwards covers the control the marker explains. The library places the note itself on every platform, so the side is the same everywhere. |
+| `icon` | `string` | The ful-icon the marker shows, for a tooltip meaning something other than plain information. Defaults to the page's Tooltip.config.icon; a name the library does not paint is declared by the page as ful-icon[name='...'] { mask-image: ... }. |
+| `describes` | `boolean` | For a tooltip standing in a field: the note joins the accessible description of that field's control, announced on reaching the field rather than only on opening the marker, and the marker leaves the tab order so a form of hinted fields costs no extra keystrokes to walk. The marker stays clickable, and keeps its tab stop wherever nothing took the note. |
 
 **Slots**
 
@@ -647,6 +659,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 
 | slot | content |
 |---|---|
+| `header` | Content beside the title and before it: an icon, a badge, a status. It sits outside the heading rather than in it, update() setting the title through textContent and taking anything nested there with it. |
 | *(default)* | The drawer body, shown when update() never replaced it. |
 
 **Events**

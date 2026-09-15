@@ -83,7 +83,7 @@ Not custom elements, but style-only hooks the templates render and your css can 
 | Tag | Role |
 |---|---|
 | `ful-control-group` | the row wrapping a control and its affixes |
-| `ful-affix` | an affix cell (icons, buttons, operator menus) |
+| `ful-affix` | an affix cell (icons, buttons, operator menus). A button inside one fills it: the cell drops its padding and the button stretches, so it needs no css of yours. Give it `.ful-button` for the accent fill, or leave it bare to take the affix's own colours |
 | `ful-control` | a plain layout wrapper |
 | `ful-icon` | an inline svg-mask icon (`<ful-icon name="search">`) |
 | `ful-badge` | a removable value chip (multiple selects) |
