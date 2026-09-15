@@ -64,23 +64,64 @@ A centred modal that asks a question: a header, a body, and buttons that answer 
 </ful-dialog>
 ```
 
-`ask()` and `open()` both return a promise that resolves with the `data-result` of the button that closed the dialog, or `null` when it was dismissed with Escape.
+`ask()` and `open()` both return a promise that resolves with how the dialog ended, one object for every ending:
 
 ```js
-if ('published' === await document.querySelector('#confirm').ask()) {
+{ dismissed: true,  result: null,        response: null }   // Escape, or the close button
+{ dismissed: false, result: 'published', response: null }   // the data-result of the button pressed
+{ dismissed: false, result: null,        response: {…} }    // a submit, under close-on-submit
+```
+
+`dismissed` is the question to ask first, and often the only one:
+
+```js
+const { dismissed, result } = await document.querySelector('#confirm').ask();
+if (!dismissed && 'published' === result) {
     await publish();
 }
 ```
 
+Three facts do not fit in one slot, which is why the answer is an object rather than a bare result. A save that answers with no body at all, a 204, is a `null` response, and a `null` that also had to mean "cancelled" could not tell the two apart.
+
 Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly.
 
-Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same result the promise resolves with.
+Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same object the promise resolves with.
 
-A dialog that leaves the document while open answers its waiters with `null` rather than leaving them pending forever.
+A dialog that leaves the document while open answers its waiters with a dismissal rather than leaving them pending forever.
 
 Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`. The width is declared on the dialog itself rather than on `:root`, so see [Theming](20-Theming#the-overlay-geometry-is-not-on-root) for where to override it.
 
 Opening fires [`section:requested`](18-Async-sections) on the body, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
+
+`update(callback)` is the imperative half of the same thing, and the drawer's method on this surface. It opens the dialog on a loading ring, awaits your callback and shows what it returns, or the problems of a rejection, which still reaches you.
+
+```js
+const body = await dialog.update(async () => {
+    const response = await http.get('/ledgers/42').fetchJson();
+    return renderLedger(response);
+});
+```
+
+It resolves with the body, already in the document, which is where you wire what you just rendered. Overlapping updates claim the opening, so a superseded delivery paints nothing. The title stays the `header` attribute, so what the call owns is the body.
+
+### Closing on a save
+
+`close-on-submit` is for the dialog whose answer is a form succeeding rather than a button being pressed:
+
+```html
+<ful-dialog id="edit" header="Edit the entry" close-on-submit>
+    <ful-form action="/entries/42" method="PUT">
+        <ful-input name="label">Label</ful-input>
+        <footer><button type="submit">Save</button></footer>
+    </ful-form>
+</ful-dialog>
+```
+
+The dialog closes when that form succeeds, answering with its response. Success alone closes it: `submit` is cancelable and fires before the work happens, and a failure leaves the dialog open, the form having just pinned the problems onto its own fields, where a closed dialog would throw them away. So refusing to close is refusing to succeed, either by preventing the `submit` or by throwing from a `submit:requested` listener.
+
+The form is the body's own. A `ful-table` wraps its filter slot in a `ful-form` of its own and those events bubble, so a dialog holding a table is not answered by someone searching it.
+
+One platform detail worth knowing when you place a dialog. Form ownership follows the DOM, and a modal `<dialog>` stays where it sits in the tree, so bare fields inside a dialog declared within another form join **that** form's values. Give the dialog its own `ful-form`, as above, or declare it outside the page's form.
 
 ## ful-drawer
 
@@ -110,6 +151,17 @@ It resolves with the content section, already in the document, which is where yo
 Overlapping updates race nothing: a superseded delivery paints nothing at all, and a superseded rejection still reaches its own caller without touching the drawer.
 
 `update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the content section instead, so the two ways of filling a drawer never both fire.
+
+`close-on-submit` works here too, on the same terms as the dialog's: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
+
+```html
+<ful-drawer id="edit" title="Edit the entry" close-on-submit>
+    <ful-form action="/entries/42" method="PUT">
+        <ful-input name="label">Label</ful-input>
+        <footer><button type="submit">Save</button></footer>
+    </ful-form>
+</ful-drawer>
+```
 
 `placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
 

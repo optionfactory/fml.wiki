@@ -623,26 +623,27 @@ An info affordance: a themed icon button toggling a small popover with a short e
 | *(default)* | The short explanation shown in the popover. |
 
 ### `<ful-dialog>`
-A modal dialog on the native platform: header, body and buttons, the header attribute naming its heading, opened by any element carrying dialog-target set to its id, or programmatically through open()/ask(), which resolve with the data-result of the button that closed the dialog (null on Escape). Longer explanations belong here, shorter ones in ful-tooltip.
+A modal dialog on the native platform: header, body and buttons, the header attribute naming its heading, opened by any element carrying dialog-target set to its id, or programmatically through open()/ask(), which answer with how the dialog ended, or through update(callback), which opens it on a loading state and then shows either what the callback delivered or the problems of a rejection. Longer explanations belong here, shorter ones in ful-tooltip.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
 | `header` | `string` | The dialog's title, shown in its header. Text only; slot content into the body instead for anything richer. |
+| `close-on-submit` | `presence` | For the dialog whose answer is a form succeeding rather than a button being pressed: its own form submitting successfully closes it and answers with the response. Opt in, and its own form only, a ful-form the body holds directly, since a ful-table wraps its filters in a form of its own and searching one is not the dialog being answered. |
 
 **Slots**
 
 | slot | content |
 |---|---|
 | *(default)* | The dialog body. |
-| `buttons` | Buttons closing the dialog; each carries a data-result that ask() resolves with. Without this slot a localized acknowledge button is shown. |
+| `buttons` | Buttons closing the dialog; each carries a data-result that the answer carries back. Without this slot a localized acknowledge button is shown. |
 
 **Events**
 
 | event | detail |
 |---|---|
-| `close` | Fired when the dialog closes, carrying the data-result of the button that closed it, or null on Escape; ask() and open() resolve with the same answer, and a dialog leaving the document while open answers its waiters with null. |
+| `close` | Fired when the dialog closes, carrying how it ended: dismissed tells a cancel from an answer, result the data-result of the button that closed it, response what a submit answered with. ask() and open() resolve with the same object, and a dialog leaving the document while open answers its waiters with a dismissal. |
 | `section:requested` | Fired by the disclosure when it opens (bubbling): answer through AsyncEvents.asyncOn with the body's delivery; the open awaits the answers under the loading chrome, and a failed delivery paints the body's problems. |
 
 ### `<ful-drawer>`
@@ -654,6 +655,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 |---|---|---|
 | `title` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. |
 | `placement` | `string` | Which edge the panel slides in from: end (the default) or start, following the page's writing direction. |
+| `close-on-submit` | `presence` | For the drawer whose ending is a form succeeding rather than its close button being pressed: the form its content holds directly submitting successfully closes it, the close event carrying the response. Opt in, and its own form only, since a ful-table wraps its filters in a form of its own and searching one is not the drawer finishing. |
 
 **Slots**
 
@@ -666,7 +668,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 
 | event | detail |
 |---|---|
-| `close` | Fired when the drawer closes, by its close button or Escape. |
+| `close` | Fired when the drawer closes, carrying how it ended: dismissed tells the close button and Escape from a form that closed it under close-on-submit, and response what that submit answered with, a save answering with no body at all being a save all the same. |
 | `section:requested` | Fired by the disclosure when it opens (bubbling): answer through AsyncEvents.asyncOn with the body's delivery; the open awaits the answers under the loading chrome, and a failed delivery paints the body's problems. |
 
 ### `<ful-toasts>`
