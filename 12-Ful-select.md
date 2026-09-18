@@ -162,17 +162,27 @@ A `<template slot="items">` reshapes each item-list entry over the `entries` ove
 
 | Key | Behavior |
 |---|---|
-| click on field | toggle; opening clears the label and searches |
+| click on field | toggle; the label stays and is selected, so typing replaces it |
 | `ArrowDown`/`ArrowUp` | open and move the highlight (move when open) |
 | `Alt+ArrowDown` / `Alt+ArrowUp` | open / close without moving |
 | `Home` / `End` | first / last option |
 | `PageUp` / `PageDown` | page through, one visible page at a time |
 | `Enter` | open: accept the highlighted option; closed: submit the form |
 | `Escape` | close and restore the current selection's label (aborts a pending search) |
-| `Tab` | close without picking |
+| `Tab` | leave the field, committing an emptied box as a clear |
 | typing | the needle, throttled 400 ms into `load(needle)` |
 | `Backspace` (caret at 0) | remove the last chip (multiple) / clear the selection (single) |
 | `ArrowLeft` (caret at 0) | focus the last chip; arrows walk the chips, `Enter`/`Space`/`Backspace`/`Delete` remove the focused one, `Escape` returns to the field |
+
+Clearing a single select is emptying its box. The label stays on screen while
+the dropdown is open, selected rather than blanked, so the control never shows
+nothing while holding a value and the first `Backspace` is the one that does
+something. Leaving the field with the box empty commits that as a clear;
+`Escape` reverts instead, and any other text is a search that matched nothing
+and reverts too, since a label is the only thing the field can commit. Browsing
+is unaffected: the query the loader is asked for is empty until you type, which
+is a separate thing from the text on screen. A multiple select keeps its box
+empty by design, so leaving one never clears its chips.
 
 The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
 
