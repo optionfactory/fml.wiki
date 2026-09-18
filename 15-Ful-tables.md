@@ -103,6 +103,30 @@ In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. S
 
 Loading states are built in: a localized "start searching" row until the first load, a spinner, an error row (the problems' reasons, one per line, when the loader throws a `Failure`) and a "no data" row. A load failure renders and **rethrows**, so client-errors hears about it.
 
+## Events
+
+| Event | Fired | Detail |
+|---|---|---|
+| `load:success` | a load settled: the rows are in place and `aria-busy` is gone | `{ pageRequest, sortRequest, filterRequest, response }` |
+| `load:failure` | a load rejected, after the error row is shown and before the rethrow | `{ pageRequest, sortRequest, filterRequest, exception }` |
+
+Both bubble and neither is cancelable. A load a newer one superseded fires
+nothing: it owns neither the table nor the outcome, which is the same rule that
+leaves its `aria-busy` alone.
+
+Listen to these rather than watching `aria-busy`. The attribute says a load is
+running and nothing more, so an empty result, a failure and a superseded request
+all look the same once it goes: a page hiding an empty table by counting rows
+after the attribute clears will hide the error row too, the table having emptied
+the body to show it. The event says which of the three happened, and the detail
+carries the response, so the row count comes without reading the dom.
+
+```js
+table.addEventListener('load:success', (e) => {
+    card.toggleAttribute('hidden', e.detail.response.data.length === 0);
+});
+```
+
 ## Pagination and sorting
 
 `ful-pagination` and `ful-sorter` are ordinary elements the table composes, usable alone by listening to their events:
