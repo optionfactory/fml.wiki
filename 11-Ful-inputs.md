@@ -66,7 +66,7 @@ A `decimal` answers its value with a dot whatever separator was typed. An operat
 
 `type="number"` is untouched. It still renders the native widget, and it is the only one of the three that enforces `min`, `max` and `step`, which a text input leaves to the server. What the two new types trade that for is the rest of the native widget's behaviour: it changes its value when the wheel turns over a focused field, it hides what was actually typed behind a value that reads empty, and it takes only a dot. On iOS neither of the two keypads reliably offers a minus sign, so a field that genuinely takes negative values is another reason to stay on `type="number"`.
 
-Neither type localises the display. A value of `1.5` arriving from the server renders as `1.5` with a dot, while an operator typing the same number types `1,5` and sees a comma until the page reloads. Both are correct on the wire. Localising the display would mean formatting in the value setter and parsing in the getter, kept exactly symmetric, and deciding what the box shows in the middle of an edit; that is a separate decision and it has not been made.
+Neither type localises the display. A value of `1.5` arriving from the server renders as `1.5` with a dot, while an operator typing the same number types `1,5` and sees a comma until the page reloads. Both are correct on the wire. Localising the display is a separate decision and has not been made.
 
 #### Autofill
 

@@ -123,7 +123,7 @@ async render(c) {
 | `defineMapper(k, v)` | register a custom attribute mapper type |
 | `plugin(p)` | `p.configure(registry)`, which is how ful installs itself |
 | `configure()` | define every parked element; later `defineElement` calls define immediately |
-| `context()` / `evaluator()` | `{ modules, data }` / a bound `ExpressionEvaluator` |
+| `evaluator()` | a bound `ExpressionEvaluator` |
 
 ## Fragments, attributes, slots, nodes and rendering
 
