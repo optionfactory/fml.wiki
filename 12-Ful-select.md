@@ -30,7 +30,7 @@ Remote-specific attributes:
 | Attribute | Description |
 |---|---|
 | `preload` | fetch at render instead of first open |
-| `revision` | cache the fetch in `VersionedLocalStorage` keyed `method@url`, evicted when the revision changes |
+| `revision` | cache the fetch in `VersionedLocalStorage` keyed `method@url`, evicted when the revision changes; left valueless, the registry answers it |
 | `k-expr` / `l-expr` / `m-expr` | expressions picking key / label / metadata out of each row; `m-expr` defaults to `self`, so metadata is the whole row unless you narrow it. `d-expr` picks the rows array out of the response (default: the response itself) |
 | `response-mapper` | registry component, `(response) => entries`: the no-expression alternative |
 
@@ -41,6 +41,30 @@ That default is what the three mapping knobs replace:
 - `k-expr` **and** `l-expr` together: each row of `d-expr`'s result is evaluated into an entry, so `k-expr="id" l-expr="description"` reads a json array of objects directly. The expression mapping engages only when both are present.
 - otherwise `response-mapper`, a registry component taking the whole response and answering entries.
 - otherwise the positional default above.
+
+### Caching the vocabulary: `revision`
+
+A remote vocabulary is cached in `VersionedLocalStorage` under the key `method@url` together with the revision, and a load under a different revision is a miss that evicts what was stored. The attribute has three states:
+
+| Markup | Effect |
+|---|---|
+| no `revision` | nothing is cached |
+| `revision="r7"` | cached under `r7` |
+| `revision` with no value | cached under what the registry's `revision` component answers |
+
+A page has one build to key its caches on, and every element naming that build by hand is another place to forget it or to spell it differently. State it once:
+
+```js
+ftl.registry.defineComponent('revision', document.querySelector('meta[name="revision"]')?.content);
+```
+
+```html
+<ful-select src="/api/countries" revision name="country">Country</ful-select>
+```
+
+The component is a string, or a function answering one. A function is called every time a loader is built, so the identifier can be decided when the select upgrades rather than when the component is registered. Either way it is read from the registry that defined the element, not from a global.
+
+A valueless `revision` with no `revision` component defined logs a console warning and caches nothing. Markup asking for a cache while nothing is being cached is a failure nothing else would show, so it is reported rather than left silent.
 
 ### Typed keys: `k-type`
 

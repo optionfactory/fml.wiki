@@ -125,6 +125,7 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 | `ful-filter-local-date` | date | compare set | `EQ` | `[op, 'YYYY-MM-DD'(s)]` |
 | `ful-filter-instant` | datetime-local | compare set | `LTE` | `[op, ISO-UTC(s)]` |
 | `ful-filter-boolean` | button menu | `EQ NEQ` | `EQ` | `[op, 'true'|'false']` |
+| `ful-filter-in` | multi select | none | | `[key(s)]` |
 
 The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand; an unfilled filter yields `undefined` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
 
@@ -136,9 +137,37 @@ The operator is a menu on the field (glyph + localized name, keyboard-navigable 
 
 ### Whitelisting and pinning
 
-`operators="CONTAINS,EQ"` narrows the menu to a comma-separated subset of the filter's vocabulary (unknown names drop; an empty result keeps the full set). A single entry **pins** it: the button keeps its glyph, documents the choice, and every emitted tuple carries the pinned operator regardless of assignments. This mirrors the optionfactory data-jpa filter annotations (`TextCompare`, `NumberCompare`, `BooleanCompare`, `operators()`, `caseSensitivity()`), which these tuples match one-to-one. `sensitivities="CASE_SENSITIVE"` does the same on the text filter. Both are live: re-assigning rebuilds the menu.
+`operators="CONTAINS,EQ"` narrows the menu to a comma-separated subset of the filter's vocabulary (unknown names drop; an empty result keeps the full set). A single entry **pins** it: the button keeps its glyph, documents the choice, and every emitted tuple carries the pinned operator regardless of assignments. This mirrors the optionfactory data-jpa filter annotations (`TextCompare`, `NumberCompare`, `BooleanCompare`, `operators()`, `caseSensitivity()`), which these tuples match one-to-one. `sensitivities="CASE_SENSITIVE"` does the same on the text filter. Both are live: re-assigning rebuilds the menu. `ful-filter-in` has no operator, so neither attribute means anything on it.
 
-A `multiple` `ful-select` in a filter slot emits the bare value array the `InEnum`/`InList` annotations expect, with no operator wrapping.
+### Set membership
+
+`ful-filter-in` is the one filter that does not map onto a single annotation. `InEnum` and `InList` take the same bare array of values and no operator at all, differing only in what the server converts them to, enum constants for the first and the attribute's java type for the second, so one element answers for both and the client never has to know which the endpoint declared.
+
+It is a `ful-select` underneath, so its vocabulary comes from wherever a select's does, slotted `<option>` elements or a loader, with the same `src`, `method`, `mode`, `preload`, `revision`, `k-expr`, `l-expr`, `d-expr`, `m-expr`, `response-mapper`, `k-type`, `loader` and `item-list` attributes. See [select](12-Ful-select) for all of them.
+
+```html
+<ful-filter-in name="byKind" src="/api/kinds" value="DRAFT,SENT">Kind</ful-filter-in>
+```
+
+It is always multiple, forced before the declared attributes are read and whatever the markup says: a set of one is still a set, and a single selection would answer a bare key where the filter request wants an array. The `value` is a comma-separated list of keys in markup and an array of keys as a property, and an empty selection answers `null` rather than `[]`, since the remote loader drops a falsy filter from the request while an empty array would travel and match nothing. A null among the values reads as "or is null" on the server, where the annotation whitelists it; there is no control on the client for putting one there.
+
+### What a filter is filtering on
+
+Every filter answers a `description`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters, and otherwise `{ label, operator, operands }`.
+
+| Key | Value |
+|---|---|
+| `label` | the text of the filter's own `<label>`, `null` when it has none |
+| `operator` | the token in force (`'CONTAINS'`, `'EQ'`), `null` for `ful-filter-in`, which has no operator |
+| `operands` | the words the reader chose, not the keys the wire carries |
+
+`ful-filter-boolean` describes `'Yes'`, not `'true'`; `ful-filter-in` describes the chosen labels, not the chosen keys; an instant filter describes what is in its control rather than the ISO string it sends. This is for the summary drawn beside the table: a page painting a chip per active filter otherwise has to read the operands back out of the controls, which cannot work for the set filter, whose input is empty by design while the selection shows as badges.
+
+```js
+const chips = [...filters.children].map((f) => f.description).filter((d) => d);
+```
+
+Anything else in the slot, a submit button or a plain input, has no `description` and drops out of the same pass. The shape is structured rather than a finished sentence because which operators are worth showing, and how to join operands, are the page's decisions: a `CONTAINS` usually reads better left out.
 
 ## Theming
 

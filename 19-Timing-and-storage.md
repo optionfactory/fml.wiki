@@ -47,6 +47,6 @@ ful.VersionedLocalStorage.load('countries', 'v7');   // the entries
 ful.VersionedLocalStorage.load('countries', 'v8');   // undefined: evicted
 ```
 
-A `load` under a revision that does not match what was stored evicts the entry and answers `undefined`. That is the whole mechanism behind `ful-select`'s `revision` attribute: a remote vocabulary is cached across page loads, and changing the revision on the server invalidates every client's copy without anyone having to clear anything.
+A `load` under a revision that does not match what was stored evicts the entry and answers `undefined`. That is the whole mechanism behind `ful-select`'s `revision` attribute: a remote vocabulary is cached across page loads, and changing the revision on the server invalidates every client's copy without anyone having to clear anything. A select can also leave the attribute valueless and take the revision from the registry, so the page states its build once rather than in every element: see [ful-select](12-Ful-select#caching-the-vocabulary-revision).
 
 The revision is an opaque string, so a deployment id, a content hash or a date all work equally well.

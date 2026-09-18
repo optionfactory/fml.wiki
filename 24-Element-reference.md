@@ -10,7 +10,7 @@ Every element ful registers, with its attributes, slots and events.
 - **Fields**: [`ful-input`](#ful-input), [`ful-checkbox`](#ful-checkbox), [`ful-radio-group`](#ful-radio-group), [`ful-select`](#ful-select), [`ful-dropdown`](#ful-dropdown), [`ful-input-file`](#ful-input-file)
 - **Temporal**: [`ful-input-local-date`](#ful-input-local-date), [`ful-input-local-time`](#ful-input-local-time), [`ful-input-instant`](#ful-input-instant), [`ful-local-date`](#ful-local-date), [`ful-instant`](#ful-instant)
 - **Tables**: [`ful-table`](#ful-table), [`ful-pagination`](#ful-pagination), [`ful-sorter`](#ful-sorter)
-- **Filters**: [`ful-filter-text`](#ful-filter-text), [`ful-filter-number`](#ful-filter-number), [`ful-filter-boolean`](#ful-filter-boolean), [`ful-filter-local-date`](#ful-filter-local-date), [`ful-filter-instant`](#ful-filter-instant)
+- **Filters**: [`ful-filter-text`](#ful-filter-text), [`ful-filter-number`](#ful-filter-number), [`ful-filter-boolean`](#ful-filter-boolean), [`ful-filter-local-date`](#ful-filter-local-date), [`ful-filter-instant`](#ful-filter-instant), [`ful-filter-in`](#ful-filter-in)
 - **Disclosures**: [`ful-tooltip`](#ful-tooltip), [`ful-dialog`](#ful-dialog), [`ful-drawer`](#ful-drawer), [`ful-toasts`](#ful-toasts)
 - **Navigation**: [`ful-tabs`](#ful-tabs), [`ful-accordion`](#ful-accordion), [`ful-wizard`](#ful-wizard)
 
@@ -150,7 +150,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
 | `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
 | `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
-| `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. |
+| `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
 | `k-expr` | `string` | The expression yielding an option's key, evaluated against each row of the response. Set it together with l-expr to shape a response without a mapper component. |
 | `l-expr` | `string` | The expression yielding an option's label, evaluated against each row of the response. |
 | `d-expr` | `string` | The expression yielding the rows from the response body; the body itself when absent. |
@@ -602,6 +602,49 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 | event | detail |
 |---|---|
 | `change` | Fired with the whole tuple, or undefined when the filter is incomplete. |
+
+### `<ful-filter-in>`
+A ful-table filter over set membership, answering for both of data-jpa's set annotations: InEnum and InList take the same array of values and no operator, differing only in what the server converts them to. The vocabulary comes from wherever a select's does, slotted options or a loader, and the selection is always multiple, an empty one contributing nothing rather than an empty array.
+
+**Attributes**
+
+| attribute | type | meaning |
+|---|---|---|
+| `name` | `string` | The field name the surrounding form submits the selection under. |
+| `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
+| `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or bool. |
+| `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. |
+| `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
+| `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
+| `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
+| `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
+| `k-expr` | `string` | The expression yielding an option's key, evaluated against each row of the response. Set it together with l-expr to shape a response without a mapper component. |
+| `l-expr` | `string` | The expression yielding an option's label, evaluated against each row of the response. |
+| `d-expr` | `string` | The expression yielding the rows from the response body; the body itself when absent. |
+| `m-expr` | `string` | The expression yielding an option's metadata, evaluated against each row; the whole row when absent. |
+| `response-mapper` | `string` | The registered component name that turns a response into { key, label, metadata } entries. The k-expr/l-expr pair takes precedence; without either, the response is read as positional rows. |
+| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
+| `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
+| `value` | `string` | Comma separated list of the selected keys. Empty contributes nothing, so the table drops the filter rather than sending an empty set. |
+| `multiple` | `boolean` | Always on for this element: a set of one is still a set, and a single selection would answer a bare key where the filter request wants an array. |
+| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+
+**Slots**
+
+| slot | content |
+|---|---|
+| *(default)* | The label of the field. |
+| `info` | Extra content rendered next to the label, for a hint or a help icon. |
+| `before` | An addon rendered inside the input group, before the control. |
+| `after` | An addon rendered inside the input group, after the control. |
+| `dropdown` | Replaces the template used to render the options. |
+
+**Events**
+
+| event | detail |
+|---|---|
+| `change` | Fired with the selected keys, or undefined when nothing is picked. |
 
 ## Disclosures
 

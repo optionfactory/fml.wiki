@@ -70,13 +70,13 @@ ful installs itself through a plugin: it registers every element, the built-in l
 
 ## What you get
 
-Twenty-seven elements, in five families:
+Twenty-eight elements, in five families:
 
 | Area | Elements | Page |
 |---|---|---|
 | forms | `ful-form` | [forms](10-Ful-forms) |
 | fields | `ful-input` (text, textarea, any input type), `ful-checkbox`, `ful-radio-group`, `ful-select`, `ful-input-file`, `ful-input-local-date`, `ful-input-local-time`, `ful-input-instant` | [inputs](11-Ful-inputs), [select](12-Ful-select), [files](13-Ful-files), [temporals](14-Ful-temporal-inputs) |
-| tables | `ful-table`, `ful-pagination`, `ful-sorter`, `ful-filter-text`, `ful-filter-number`, `ful-filter-boolean`, `ful-filter-local-date`, `ful-filter-instant` | [tables](15-Ful-tables) |
+| tables | `ful-table`, `ful-pagination`, `ful-sorter`, `ful-filter-text`, `ful-filter-number`, `ful-filter-boolean`, `ful-filter-local-date`, `ful-filter-instant`, `ful-filter-in` | [tables](15-Ful-tables) |
 | disclosures and navigation | `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard` | [disclosures](16-Ful-disclosures) |
 | displays and support | `ful-local-date`, `ful-instant`, `ful-dropdown` | [temporals](14-Ful-temporal-inputs), [select](12-Ful-select) |
 

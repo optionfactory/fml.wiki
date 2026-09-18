@@ -118,7 +118,7 @@ async render(c) {
 | `defineElement(tag, klass)` | register an element (parked until `configure()`, immediate after) |
 | `defineModule(name, value)` | merge an expression module (`falsy` name merges `value` itself) |
 | `defineModules(modules)` | replace all modules |
-| `defineComponent(name, value)` | store a component for `registry.component(name)`: loaders, clients |
+| `defineComponent(name, value)` | store a component for `registry.component(name)`: loaders, clients, response mappers, the page's `revision` |
 | `defineData(...data)` / `defineOverlay(...data)` | replace / append the registry data overlays |
 | `defineMapper(k, v)` | register a custom attribute mapper type |
 | `plugin(p)` | `p.configure(registry)`, which is how ful installs itself |
