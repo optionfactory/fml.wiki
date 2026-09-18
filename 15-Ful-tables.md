@@ -164,8 +164,22 @@ Every filter answers a `criterion`: `null` while it contributes nothing, which i
 `ful-filter-boolean` gives `'Yes'`, not `'true'`; `ful-filter-in` gives the chosen labels, not the chosen keys; an instant filter gives what is in its control rather than the ISO string it sends. This is for the summary drawn beside the table: a page painting a chip per active filter otherwise has to read the operands back out of the controls, which cannot work for the set filter, whose input is empty by design while the selection shows as badges.
 
 ```js
-const chips = [...filters.children].map((f) => f.criterion).filter((c) => c);
+//the box holding the filters, not the ful-form around it: a form renders a real
+//<form> between itself and its children
+const paint = () => {
+    const chips = [...box.querySelectorAll('[name]')].map((f) => f.criterion).filter((c) => c);
+    …
+};
+//when the table applies them, not when they change: a filter submits on Enter,
+//and until it is submitted the table is still showing the rows it had
+form.addEventListener('submit:success', paint);
 ```
+
+Paint on `submit:success` rather than on `change` wherever the chips sit beside a
+table. A filter is an input, so Enter submits it, and the table reloads on that
+event and no other. Chips painted on `change` claim a filter the table has not
+applied yet.
+
 
 Anything else in the slot, a submit button or a plain input, has no `criterion` and drops out of the same pass. The shape is structured rather than a finished sentence because which operators are worth showing, and how to join operands, are the page's decisions: a `CONTAINS` usually reads better left out. It is a `criterion` and not a description because a field already carries an accessible description, through `describedBy`.
 
