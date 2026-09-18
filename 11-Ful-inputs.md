@@ -8,13 +8,13 @@ All three share the [protocols every field follows](09-Ful-fields): `disabled` c
 
 ![an input with affixes on both sides](images/input.png)
 
-A single-line input of any native type, or a textarea. It is form-associated, with its inner control detached from outer forms.
+A single-line input of any native type, a numeric keypad type, or a textarea. It is form-associated, with its inner control detached from outer forms.
 
 ### Attributes
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `type` | string | `text` | any native input type; the literal `textarea` renders a `<textarea>` |
+| `type` | string | `text` | any native input type; the literal `textarea` renders a `<textarea>`, and `numeric` or `decimal` a text input carrying that `inputmode` (see [number fields](#number-fields)) |
 | `value` | string | `null` | blank normalizes to `null` |
 | `placeholder` | string |  | hint inside the control |
 | `readonly` | presence |  | inner readOnly + host reflection |
@@ -46,6 +46,27 @@ A single-line input of any native type, or a textarea. It is form-associated, wi
 Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, and it is the shape that made the `mask` attribute it replaces read backwards.
 
 `keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
+
+#### Number fields
+
+`type="numeric"` and `type="decimal"` are fml's own type values, as `textarea` already is: they render an `<input type="text">` carrying `inputmode="numeric"` or `inputmode="decimal"`. The type names the keyboard rather than the control, so the rendered markup stays valid html.
+
+`inputmode="numeric"` asks for a keypad of the digits 0 to 9 with no decimal separator, and `inputmode="decimal"` asks for one with the separator the locale uses. So `numeric` is the integer field and `decimal` the one for money and measures.
+
+Each filters what can be typed, through the same per-keystroke mechanism `keep` and `reject` use, caret restored the same way. `numeric` keeps the digits and a leading minus. `decimal` keeps those and the first separator, dropping any that follow, a second separator being a slip while typing rather than a value. A `keep` or `reject` you declare yourself wins over the type's own filter.
+
+A `decimal` answers its value with a dot whatever separator was typed. An operator typing `1,5` goes on seeing `1,5` in the box and the value is `1.5`: the server wants one form and it is never the locale's.
+
+`v-type` stays orthogonal and decides string or number. `type="decimal"` on its own answers the string `"1.5"`, and with `v-type="number"` it answers the number `1.5`. The separator is a dot either way.
+
+```html
+<ful-input name="quantity" type="numeric" v-type="number">Quantity</ful-input>
+<ful-input name="price" type="decimal" v-type="number">Price</ful-input>
+```
+
+`type="number"` is untouched. It still renders the native widget, and it is the only one of the three that enforces `min`, `max` and `step`, which a text input leaves to the server. What the two new types trade that for is the rest of the native widget's behaviour: it changes its value when the wheel turns over a focused field, it hides what was actually typed behind a value that reads empty, and it takes only a dot. On iOS neither of the two keypads reliably offers a minus sign, so a field that genuinely takes negative values is another reason to stay on `type="number"`.
+
+Neither type localises the display. A value of `1.5` arriving from the server renders as `1.5` with a dot, while an operator typing the same number types `1,5` and sees a comma until the page reloads. Both are correct on the wire. Localising the display would mean formatting in the value setter and parsing in the getter, kept exactly symmetric, and deciding what the box shows in the middle of an edit; that is a separate decision and it has not been made.
 
 #### Autofill
 

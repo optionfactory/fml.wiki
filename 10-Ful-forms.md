@@ -37,6 +37,8 @@ Four conversions happen on the way:
 | a radio group with nothing checked | `null`, with the key kept |
 | any control carrying `data-ful-bind-type="boolean"` | `'true'` / `'false'` cast to a real boolean |
 
+Those four are the extraction's own. A field can also shape its value before the extraction reads it: `ful-input type="decimal"` answers a dot whatever separator was typed, and `v-type="number"` answers a number rather than a string (see [inputs](11-Ful-inputs#number-fields)).
+
 **Writing** reverses it. The object is flattened back to dotted keys and each value lands on its control: radios check by value, checkboxes by boolean, everything else by assignment.
 
 The flattening stops descending at any path that is itself a field name. That is what lets one component own a whole object: give a field the name `address` and it receives the entire address, rather than the form trying to find an `address.city` control that does not exist.

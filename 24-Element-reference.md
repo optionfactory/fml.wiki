@@ -54,7 +54,7 @@ A labelled text input. Use type to pick any native input type, or textarea; keep
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -202,7 +202,7 @@ A file input with an optional dropzone and a list of the selected files, enforci
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -247,7 +247,7 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -285,7 +285,7 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -323,7 +323,7 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -437,7 +437,7 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -474,7 +474,7 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -538,7 +538,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
@@ -574,7 +574,7 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 
 | attribute | type | meaning |
 |---|---|---|
-| `type` | `string` | Any native input type, or the literal textarea to render one. Defaults to number under v-type=number, and a declared type wins. |
+| `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
 | `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
