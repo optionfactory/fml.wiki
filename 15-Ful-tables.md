@@ -153,7 +153,7 @@ It is always multiple, forced before the declared attributes are read and whatev
 
 ### What a filter is filtering on
 
-Every filter answers a `description`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters, and otherwise `{ label, operator, operands }`.
+Every filter answers a `criterion`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters, and otherwise `{ label, operator, operands }`.
 
 | Key | Value |
 |---|---|
@@ -161,13 +161,13 @@ Every filter answers a `description`: `null` while it contributes nothing, which
 | `operator` | the token in force (`'CONTAINS'`, `'EQ'`), `null` for `ful-filter-in`, which has no operator |
 | `operands` | the words the reader chose, not the keys the wire carries |
 
-`ful-filter-boolean` describes `'Yes'`, not `'true'`; `ful-filter-in` describes the chosen labels, not the chosen keys; an instant filter describes what is in its control rather than the ISO string it sends. This is for the summary drawn beside the table: a page painting a chip per active filter otherwise has to read the operands back out of the controls, which cannot work for the set filter, whose input is empty by design while the selection shows as badges.
+`ful-filter-boolean` gives `'Yes'`, not `'true'`; `ful-filter-in` gives the chosen labels, not the chosen keys; an instant filter gives what is in its control rather than the ISO string it sends. This is for the summary drawn beside the table: a page painting a chip per active filter otherwise has to read the operands back out of the controls, which cannot work for the set filter, whose input is empty by design while the selection shows as badges.
 
 ```js
-const chips = [...filters.children].map((f) => f.description).filter((d) => d);
+const chips = [...filters.children].map((f) => f.criterion).filter((c) => c);
 ```
 
-Anything else in the slot, a submit button or a plain input, has no `description` and drops out of the same pass. The shape is structured rather than a finished sentence because which operators are worth showing, and how to join operands, are the page's decisions: a `CONTAINS` usually reads better left out.
+Anything else in the slot, a submit button or a plain input, has no `criterion` and drops out of the same pass. The shape is structured rather than a finished sentence because which operators are worth showing, and how to join operands, are the page's decisions: a `CONTAINS` usually reads better left out. It is a `criterion` and not a description because a field already carries an accessible description, through `describedBy`.
 
 ## Theming
 

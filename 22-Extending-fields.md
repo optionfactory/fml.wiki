@@ -240,6 +240,37 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 | gesture guards | every chrome handler asks `_interactive()` |
 | focus | inherited: `focus()` forwards to the `control` piece |
 | descriptions | inherited: `describedBy(el)` adds to the control's `aria-describedby`, the error region reading last |
+| `criterion`, for a filter only | not inherited: implement it, or extend one of the exported filter bases. See below |
+
+## A filter's criterion
+
+A field that is a table filter answers one thing more. `criterion` is what the
+filter is currently filtering on, so a page can draw a chip per active filter
+without reading the operands back out of the controls, which does not work for
+a field whose control is empty by design. It is `null` when the filter
+contributes nothing, and otherwise `{ label, operator, operands }`, the operands
+being the words the reader chose rather than the keys the request carries. It is
+called `criterion` and not `description` because a field already carries an
+accessible description, through `describedBy`.
+
+Nothing enforces it. `CompareFilter`, `BooleanFilter` and `InFilter` are all
+exported, so a filter extending one answers it already; a filter built on
+`ful.Field` or `ful.Select` directly answers `undefined`, and a page collecting
+criteria drops it silently, which looks exactly like a filter that is not set.
+Implement it where you write your own:
+
+```js
+class RatingFilter extends ful.Field {
+    get criterion() {
+        const stars = this.value;
+        return stars == null
+            ? null
+            : { label: this.querySelector(':scope > label')?.textContent.trim() ?? null,
+                operator: 'GTE',
+                operands: [`${stars} stars`] };
+    }
+}
+```
 
 ## Styling
 
