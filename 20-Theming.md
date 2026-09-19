@@ -165,7 +165,7 @@ A `ful-item-list` row is as tall as a control, so a readonly field showing nothi
 
 ### Buttons
 
-The one opt-in class chrome is `.ful-button`, with its `.ghost` and `.soft` mirrors:
+The opt-in class chrome is `.ful-button`, with its `.ghost` and `.soft` mirrors:
 
 | class | look |
 |---|---|
@@ -174,5 +174,11 @@ The one opt-in class chrome is `.ful-button`, with its `.ghost` and `.soft` mirr
 | `.soft` | a neutral fill that turns accent on intent, which is what the dialog's own answer buttons use |
 
 All three theme through `--ful-button-*` and carry the canonical focus halo and disabled dimming. Any `button` or `a` wears them. Anchors have no `:disabled`, so `aria-disabled="true"` is what dims those.
+
+The other one is `.ful-stacked`, on a `ful-checkbox`, which lays the choice out the way every other field is laid out: the label above and the control below it, a control tall, so a checkbox or a switch in a column of inputs lines up with them instead of sitting on one short line of its own. The control is drawn a little larger there, having no box around it to give it presence. Without the class the label stays beside the control, which is the right shape for a checkbox on a line of its own.
+
+```html
+<ful-checkbox class="ful-stacked" name="urgent" type="switch">Urgente</ful-checkbox>
+```
 
 When [building your own components](21-Extending-elements), reuse `ful-control-group` and `ful-affix` in your template: the chrome, focus and disabled styling arrive for free, and your control stays themeable by the same tokens.

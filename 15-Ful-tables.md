@@ -169,7 +169,7 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 | `ful-filter-local-date` | date | compare set | `EQ` | `[op, 'YYYY-MM-DD'(s)]` |
 | `ful-filter-instant` | datetime-local | compare set | `LTE` | `[op, ISO-UTC(s)]` |
 | `ful-filter-boolean` | button menu | `EQ NEQ` | `EQ` | `[op, 'true'|'false']` |
-| `ful-filter-in` | multi select | none | | `[key(s)]` |
+| `ful-filter-in` | select, `multiple` optional | fixed, optional | | `[key(s)]` or `[op, key(s)]` |
 
 The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand; an unfilled filter yields `null` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
 
@@ -181,7 +181,7 @@ The operator is a menu on the field (glyph + localized name, keyboard-navigable 
 
 ### Whitelisting and pinning
 
-`operators="CONTAINS,EQ"` narrows the menu to a comma-separated subset of the filter's vocabulary (unknown names drop; an empty result keeps the full set). A single entry **pins** it: the button keeps its glyph, documents the choice, and every emitted tuple carries the pinned operator regardless of assignments. This mirrors the optionfactory data-jpa filter annotations (`TextCompare`, `NumberCompare`, `BooleanCompare`, `operators()`, `caseSensitivity()`), which these tuples match one-to-one. `sensitivities="CASE_SENSITIVE"` does the same on the text filter. Both are live: re-assigning rebuilds the menu. `ful-filter-in` has no operator, so neither attribute means anything on it.
+`operators="CONTAINS,EQ"` narrows the menu to a comma-separated subset of the filter's vocabulary (unknown names drop; an empty result keeps the full set). A single entry **pins** it: the button keeps its glyph, documents the choice, and every emitted tuple carries the pinned operator regardless of assignments. This mirrors the optionfactory data-jpa filter annotations (`TextCompare`, `NumberCompare`, `BooleanCompare`, `operators()`, `caseSensitivity()`), which these tuples match one-to-one. `sensitivities="CASE_SENSITIVE"` does the same on the text filter. Both are live: re-assigning rebuilds the menu. `ful-filter-in` renders no operator menu, so neither attribute means anything on it; its `operator` attribute is a different thing, below.
 
 ### Set membership
 
@@ -193,7 +193,17 @@ It is a `ful-select` underneath, so its vocabulary comes from wherever a select'
 <ful-filter-in name="byKind" src="/api/kinds" value="DRAFT,SENT">Kind</ful-filter-in>
 ```
 
-It is always multiple, forced before the declared attributes are read and whatever the markup says: a set of one is still a set, and a single selection would answer a bare key where the filter request wants an array. The `value` is a comma-separated list of keys in markup and an array of keys as a property, and an empty selection answers `null` rather than `[]`, since the remote loader drops a falsy filter from the request while an empty array would travel and match nothing. A null among the values reads as "or is null" on the server, where the annotation whitelists it; there is no control on the client for putting one there.
+It picks one key unless `multiple` is declared, exactly as a `ful-select` does. The value is an array either way, a set of one still being a set, so a single filter answers `["DRAFT"]` and never a bare key. The `value` is a comma-separated list of keys in markup and an array of keys as a property, and an empty selection answers `null` rather than `[]`, since the remote loader drops a falsy filter from the request while an empty array would travel and match nothing. A null among the values reads as "or is null" on the server, where the annotation whitelists it; there is no control on the client for putting one there.
+
+#### Picking a value for a field that is not a set
+
+Some fields want a vocabulary picker but a comparison, an id chosen from a list of carriers where the server declares a `NumberCompare`. The `operator` attribute sends a fixed operator in front of the keys:
+
+```html
+<ful-filter-in name="byCarrierId" operator="EQ" src="/api/carriers">Vettore</ful-filter-in>
+```
+
+The value becomes `["EQ", "7"]` instead of `["7"]`, and assigning either shape back works, so what the getter answers is assignable. No menu appears: the operator is the author naming what the endpoint declared, not a choice offered to whoever is filtering, which is what separates the singular `operator` from the plural `operators` that narrows a menu on the compare filters. `criterion` reports it, so a chip shows it like any other. With `multiple` the operator still leads, `["EQ", "a", "b"]`, which most endpoints will not understand; the library does not stop you, since an endpoint taking `["IN", "a", "b"]` is perfectly reasonable.
 
 ### What a filter is filtering on
 
@@ -202,7 +212,7 @@ Every filter answers a `criterion`: `null` while it contributes nothing, which i
 | Key | Value |
 |---|---|
 | `label` | the text of the filter's own `<label>`, `null` when it has none |
-| `operator` | the token in force (`'CONTAINS'`, `'EQ'`), `null` for `ful-filter-in`, which has no operator |
+| `operator` | the token in force (`'CONTAINS'`, `'EQ'`), `null` where there is none, which is `ful-filter-in` unless it declares one |
 | `operands` | the words the reader chose, not the keys the wire carries |
 
 `ful-filter-boolean` gives `'Yes'`, not `'true'`; `ful-filter-in` gives the chosen labels, not the chosen keys; an instant filter gives what is in its control rather than the ISO string it sends. This is for the summary drawn beside the table: a page painting a chip per active filter otherwise has to read the operands back out of the controls, which cannot work for the set filter, whose input is empty by design while the selection shows as badges.

@@ -21,6 +21,7 @@ A single-line input of any native type, a numeric keypad type, or a textarea. It
 | `required` | presence |  | `aria-required` on the inner control |
 | `keep` | string |  | regex source; only what it **matches** survives a keystroke, the caret staying among the survivors. `keep="[0-9]"` is digits only |
 | `reject` | string |  | the same statement from the other side: what it matches is **stripped**. `reject="[^0-9]"` is also digits only |
+| `unsigned` | presence |  | on `numeric` and `decimal` only: the leading minus is refused too. Narrows the type's filter rather than replacing it |
 | `uppercase` | presence |  | value getter upper-cases |
 | `trim` | presence |  | value getter trims |
 | `v-type` | string |  | `number`: the value getter decodes to a number, an explicit opt in like the select's `k-type`. Blank stays `null`, and a value that does not decode is kept as it is; an undeclared `type` defaults to `number` (a declared one wins) |
@@ -54,6 +55,17 @@ Reach for `keep` when you are naming what is allowed, which is most of the time,
 `inputmode="numeric"` asks for a keypad of the digits 0 to 9 with no decimal separator, and `inputmode="decimal"` asks for one with the separator the locale uses. So `numeric` is the integer field and `decimal` the one for money and measures.
 
 Each filters what can be typed, through the same per-keystroke mechanism `keep` and `reject` use, caret restored the same way. `numeric` keeps the digits and a leading minus. `decimal` keeps those and the first separator, dropping any that follow, a second separator being a slip while typing rather than a value. A `keep` or `reject` you declare yourself wins over the type's own filter.
+
+`unsigned` refuses the minus as well, for the count or the amount that cannot be negative:
+
+```html
+<ful-input name="packages" type="numeric" unsigned>Colli</ful-input>
+<ful-input name="grossWeight" type="decimal" unsigned>Peso lordo</ful-input>
+```
+
+It narrows the type's own filter instead of standing in for it, which is what separates it from `keep`. A `keep` that spelled the same thing out, `keep="[0-9.,]"` on a decimal, would replace the filter and take the one-separator rule with it, so `1,2,3` would survive. `unsigned` leaves every other rule in place. A declared `keep` or `reject` still outranks both, which is the way to widen past a type rather than narrow it.
+
+On `type="number"` and the rest it does nothing: there the sign is the native control's business and `min` still works.
 
 A `decimal` answers its value with a dot whatever separator was typed. An operator typing `1,5` goes on seeing `1,5` in the box and the value is `1.5`: the server wants one form and it is never the locale's.
 
