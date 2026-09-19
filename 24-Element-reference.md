@@ -48,7 +48,7 @@ Wraps its content in a form, collects the values of the fields it contains and h
 ## Fields
 
 ### `<ful-input>`
-A labelled text input. Use type to pick any native input type, or textarea; keep names the characters that survive a keystroke and reject the ones that do not, the caret staying among the survivors, and the uppercase and trim claims shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A labelled text input. Use type to pick any native input type, the keypad types numeric and decimal, or textarea; keep names the characters that survive a keystroke and reject the ones that do not, the caret staying among the survivors, and the uppercase and trim claims shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
 
 **Attributes**
 
@@ -393,7 +393,15 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 |---|---|
 | `filters` | Fields wrapped in a ful-form, submitted to filter the table. |
 | `caption` | The caption of the table. |
+| `empty` | Shown in place of the rows when a load returns none, replacing the localized default message. |
 | `footer` | Content rendered in the table footer. |
+
+**Events**
+
+| event | detail |
+|---|---|
+| `load:success` | Fired once a load has settled, after the rows are in place and the busy state is gone, carrying the page response and the three requests that asked for it. Not fired for a load a newer one superseded, which owns nothing. |
+| `load:failure` | Fired when a load rejects, after the error row is shown, carrying the exception and the three requests. Telling this from an empty result is what the aria-busy attribute alone cannot do. |
 
 ### `<ful-pagination>`
 The pager of a ful-table, its window rendering at most pages links (5 by default). Rarely used on its own.
@@ -431,7 +439,7 @@ The sort control rendered in a ful-table header, focusable and activated by Ente
 ## Filters
 
 ### `<ful-filter-text>`
-A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH and a case sensitivity. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only. A multiple ful-select used as a filter emits the bare value array the in-list annotations expect.
+A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH and a case sensitivity. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
 
 **Attributes**
 
@@ -673,12 +681,14 @@ A modal dialog on the native platform: header, body and buttons, the header attr
 | attribute | type | meaning |
 |---|---|---|
 | `header` | `string` | The dialog's title, shown in its header. Text only; slot content into the body instead for anything richer. |
-| `close-on-submit` | `presence` | For the dialog whose answer is a form succeeding rather than a button being pressed: its own form submitting successfully closes it and answers with the response. Opt in, and its own form only, a ful-form the body holds directly, since a ful-table wraps its filters in a form of its own and searching one is not the dialog being answered. Such a dialog renders no acknowledge button of its own, the form's submit being its answer. |
+| `requires-answer` | `boolean` | For the dialog that must be answered: the close button is not rendered and Escape is refused, so the only way out is a button carrying a result. Both, since a close button withheld while Escape still worked would be decoration rather than a rule. |
+| `close-on-submit` | `boolean` | For the dialog whose answer is a form succeeding rather than a button being pressed: its own form submitting successfully closes it and answers with the response. Opt in, and its own form only, a ful-form the body holds directly, since a ful-table wraps its filters in a form of its own and searching one is not the dialog being answered. Such a dialog renders no acknowledge button of its own, the form's submit being its answer. |
 
 **Slots**
 
 | slot | content |
 |---|---|
+| `header` | Content beside the title and before it: an icon, a badge, a status. It sits outside the heading rather than in it, the header attribute setting the heading through text. |
 | *(default)* | The dialog body. |
 | `buttons` | Buttons closing the dialog; each carries a data-result that the answer carries back. Without this slot a localized acknowledge button is shown. A dialog closing on its form renders none either way, so the slot is for buttons beside the form, not for suppressing one. |
 
@@ -698,7 +708,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 |---|---|---|
 | `title` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. |
 | `placement` | `string` | Which edge the panel slides in from: end (the default) or start, following the page's writing direction. |
-| `close-on-submit` | `presence` | For the drawer whose ending is a form succeeding rather than its close button being pressed: the form its content holds directly submitting successfully closes it, the close event carrying the response. Opt in, and its own form only, since a ful-table wraps its filters in a form of its own and searching one is not the drawer finishing. |
+| `close-on-submit` | `boolean` | For the drawer whose ending is a form succeeding rather than its close button being pressed: the form its content holds directly submitting successfully closes it, the close event carrying the response. Opt in, and its own form only, since a ful-table wraps its filters in a form of its own and searching one is not the drawer finishing. |
 
 **Slots**
 
