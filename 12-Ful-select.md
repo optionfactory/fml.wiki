@@ -219,7 +219,7 @@ Two things your template must keep:
 - **`data-tpl-value="index"`**, because the click handler reads the option's `value` attribute to find which entry was picked. Without it nothing selects.
 - **`role="option"`** on the row, inside the listbox the dropdown owns, so the highlight can be announced through `aria-activedescendant`.
 
-The dropdown supplies the rest: it toggles `selected` on the highlighted row, `picked` and `aria-selected` on the rows already in the selection, and hides the whole listbox when there are no results in favour of the localized empty state. Style `[picked]` and `[selected]` to match your row.
+The dropdown supplies the rest: it toggles `selected` on the highlighted row, `picked` and `aria-selected` on the rows already in the selection, and hides the whole listbox when there are no results in favour of the localized empty state, which is a `ful-empty` and styles like the one an empty table raises. Style `[picked]` and `[selected]` to match your row.
 
 Since the entry's `metadata` is in scope, this is how a row carries more than a label. See [Extending loaders](23-Extending-loaders#the-select-loader) for a loader that fills it.
 

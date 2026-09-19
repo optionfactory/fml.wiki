@@ -46,6 +46,8 @@ The library places the note itself on every platform, rather than leaving it to 
 
 For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, or nothing at all, since the chrome also matches the button that precedes a note.
 
+A note holds more than a line where it needs to. Block content sits flush inside the padding, the leading margin of the first child and the trailing margin of the last being trimmed, while the spacing between them stays. Page css that sets margins on `p` or `ul` outside a cascade layer overrides that, as it overrides everything else the library paints.
+
 An open note carries a small callout pointing back at its trigger, on whichever edge faces it, drawn from the note's own border and background so a retheme takes it along. Where the viewport pushes the note off its trigger, the callout stays on the trigger and slides along the note's edge, stopping short of the rounded corners. Two properties size it: `--ful-note-gap` is the space the callout points across, `--ful-note-callout-size` the square it is cut from. A callout larger than the gap would reach the trigger, so raise the gap with it.
 
 ## ful-dialog

@@ -40,7 +40,7 @@ picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
 
 A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
 
-Slots: `schema` (required: a `<template slot="schema">` holding one `<schema>`), `filters` (any content, wrapped in a generated `ful-form`), `caption`, `footer`.
+Slots: `schema` (required: a `<template slot="schema">` holding one `<schema>`), `filters` (any content, wrapped in a generated `ful-form`), `caption`, `footer`, `empty`.
 
 ## The schema
 
@@ -127,11 +127,31 @@ table.addEventListener('load:success', (e) => {
 });
 ```
 
+## The empty state
+
+A load that comes back with no rows raises a panel in place of them, the same height as the loading and error panels so the table does not collapse and grow back between states. It carries a `ful-icon` and one localized line, `table.no-data`.
+
+That line is the same sentence on every table in the application. Where a table wants its own, the `empty` slot replaces it:
+
+```html
+<ful-table src="/api/customers/42/shipments" autoload>
+    <template slot="schema"><schema>...</schema></template>
+    <ful-icon slot="empty" name="inbox" aria-hidden="true"></ful-icon>
+    <p slot="empty">No shipments for this customer yet.</p>
+    <p slot="empty">They will appear here once the first booking is confirmed.</p>
+</ful-table>
+```
+
+Several elements may carry `slot="empty"` and they land together, as above: a wrapper around them is not needed and costs the icon its size, `ful-empty` sizing the one that is its own child. The content is rendered once, at the upgrade, and revealed and hidden as loads come and go, so it may hold anything, a button that clears the filters included. `ful-empty` centres and mutes it, so the markup above needs no css of its own.
+
+The panel is one of four states and only ever one shows: the initial panel before the first load, the spinner, this one, and the error. A load that fails empties the rows but shows the failure, not an absence of results.
+
 ## Pagination and sorting
 
 `ful-pagination` and `ful-sorter` are ordinary elements the table composes, usable alone by listening to their events:
 
 - `ful-pagination`: `total`, `current`, `pages` (max rendered page buttons, default 5). Emits **`page:requested`** (cancelable), with `{ value: <0-based page> }`, from page buttons, prev/next and the reload button.
+  The page being shown carries `aria-current="page"` and is filled with `--ful-active-bg`. It stays enabled: clicking it asks for nothing rather than being a dead control.
 - `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`** (cancelable), with `{ value: { sorter, order } }`.
 
 Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics.
@@ -209,4 +229,4 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 ## Theming
 
-The pagination icons and the initial search icon are `ful-icon` masks named by static config on the classes (`Table.config`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels are `ful-empty` inside a `tbody` named by `data-ref`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.

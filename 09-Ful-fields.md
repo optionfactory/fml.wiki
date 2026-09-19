@@ -91,6 +91,7 @@ Not custom elements, but style-only hooks the templates render and your css can 
 | `ful-field-error` / `ful-field-warning(s)` | per-field error/warning targets |
 | `ful-errors` | the global form error banner |
 | `ful-choice` | the checkbox/switch wrapper |
+| `ful-empty` | the panel standing in for content that is not there: a table with no rows, a dropdown with no options |
 | `ful-spinner` | the busy indicator. A style-only tag, not an element: the glyph is its own pseudo-element, the label its children |
 | `ful-note` | the tooltip's anchored popover bubble |
 | `ful-toast` | a toast item; whoever hosts toasts is the region |

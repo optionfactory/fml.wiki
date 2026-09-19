@@ -9,6 +9,14 @@ On upgrade the component:
 - creates an inner `<form novalidate>` and moves all its children into it (`form-*` attributes on the host are forwarded, stripped: `form-autocomplete`, `form-class`, …).
 - binds the form's submit: `preventDefault()` + `stopPropagation()`, routing to its own pipeline.
 
+That inner form is a dom node but not a layout box: it is `display: contents` and `ful-form` itself is `display: block`, so the host is what you lay the fields out on.
+
+```html
+<ful-form style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
+```
+
+Two things follow. Layout and the dom are different questions, so anything walking the children still meets the form: reach the fields through `ful-form.form.children`, or query for them. And nothing paints on a box that does not exist, so a background, a border or a scroll container belongs on `ful-form`.
+
 ## Attributes
 
 | Attribute | Default | Description |
@@ -170,6 +178,7 @@ The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exce
 | Member | Description |
 |---|---|
 | `values` | get/set, see above |
+| `form` | the inner `<form>` the children were moved into |
 | `errors` | setter, routes problems (no getter) |
 | `submit(submitter?)` | run the pipeline programmatically |
 | `reset()` | the inner form's native reset (fields restore their markup `value`) |
