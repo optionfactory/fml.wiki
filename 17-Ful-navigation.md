@@ -18,7 +18,7 @@ Tabs are declared as `<tab>` elements in the `tabs` slot, pairing with the slotl
 
 The rendered tabs are real buttons with a roving tabindex and automatic activation. Arrow keys move and wrap, `Home` and `End` jump to the ends. The visible panel joins the tab order immediately after its tab; hidden panels stay out of it.
 
-`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `change` event carrying `detail.active` and `detail.previous`. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
+`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `tabs:change` event carrying `detail.active` and `detail.previous`. The name is its own rather than the fields' `change`, because the panels are the host's children: every native `change` of an input inside them bubbles through the host under that name, and one listener told the two apart only by reaching for `e.target`. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
 
 Entering a panel fires [`section:requested`](18-Async-sections) on it, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
 

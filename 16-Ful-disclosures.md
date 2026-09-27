@@ -85,6 +85,24 @@ if (!dismissed && 'published' === result) {
 
 Three facts do not fit in one slot, which is why the answer is an object rather than a bare result. A save that answers with no body at all, a 204, is a `null` response, and a `null` that also had to mean "cancelled" could not tell the two apart.
 
+A dialog with a `header` names itself through its heading, which is what a reader announces on opening; one without a heading is yours to name, through `aria-label` of your own on the host.
+
+### Asking from a button
+
+The dialog above lives in the page. A question asked from code, with no markup of its own, is two static calls: `Dialog.ask` builds, shows, answers and removes a transient one, and `Dialog.confirm` asks a yes/no question where the cancel button, the close button and Escape all answer the negative.
+
+```js
+if (await ful.Dialog.confirm('Delete this page?', 'It is removed from client sites.', { confirm: 'Delete' })) {
+    await delete();
+}
+const answer = await ful.Dialog.ask('Publish?', 'The ledger becomes immutable.', [
+    ['later', 'Later'],
+    ['publish', 'Publish', 'ful-button'],
+]);
+```
+
+`ask` takes `[result, label, className?]` tuples and resolves the outcome object; `confirm` resolves a boolean, its labels defaulting to the localized `dialog.confirm` and `dialog.cancel`. A string body is text, never markup: render into a node and pass that when a question needs more than a sentence.
+
 Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
 
 Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same object the promise resolves with.
@@ -132,14 +150,14 @@ One platform detail worth knowing when you place a dialog. Form ownership follow
 
 ![a panel filling the inline end side of the viewport, titled, with a close button and delivered content](images/drawer.png)
 
-The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state.
+The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading; the release candidates knew it as `title`, which the upgrade still reads once, being the global html attribute whose advisory text would otherwise hover over the whole drawer as a tooltip.
 
-`update(title, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
+`update(header, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
 
 The `header` slot puts content beside the title, before it: an icon, a badge, a status. It sits outside the heading rather than inside it, because `update()` sets the title through `textContent` and would take anything nested there with it.
 
 ```html
-<ful-drawer title="Dati nave">
+<ful-drawer header="Dati nave">
     <i slot="header" class="bi bi-water" aria-hidden="true"></i>
 </ful-drawer>
 ```
@@ -160,7 +178,7 @@ Overlapping updates race nothing: a superseded delivery paints nothing at all, a
 `close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
 
 ```html
-<ful-drawer id="edit" title="Edit the entry" close-on-submit>
+<ful-drawer id="edit" header="Edit the entry" close-on-submit>
     <ful-form action="/entries/42" method="PUT">
         <ful-input name="label">Label</ful-input>
         <footer><button type="submit">Save</button></footer>
@@ -201,7 +219,16 @@ It names the invoker as an anchor and points the popover at it, sets `popovertar
 }
 ```
 
-Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true` widens the popover to its invoker, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
+Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true` widens the popover to at least its invoker, capped by its own `max-width`, and flips above where the viewport leaves no room below, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
+
+`wire` pairs a popover with one invoker for its lifetime. A popover shared by many invokers, each open handing over its own, wants the one-shot `Anchors.show` instead, and so does an anchor that is a rectangle rather than an element, one read out of an `iframe` being the case a paired invoker could never cover:
+
+```js
+ful.Anchors.show(menu, button, { flip: true, gap: 4 });
+ful.Anchors.show(picker, new DOMRect(x, y, w, h));
+```
+
+It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance, and shows it before placing it, so the first position anybody sees is the right one. Nothing else is wired: closing is yours, or the platform's for a light-dismissing popover.
 
 ## ful-toasts
 
@@ -225,4 +252,14 @@ That event is wired once per document and forwarded to every live region, so a s
 
 `severity` picks both the theme and the announcement: `info` is the default, `success` and `warning` announce politely as a status, and `error` announces as an alert. A `Failure` passed as the message shows its problems' reasons.
 
-`timeout` sets the timer, as an attribute on the region or an option on a single toast; five seconds is the default. The region announces itself through a localized label, each toast item is the `ful-toast` tag, and the width is `--ful-toasts-max-width`.
+`timeout` sets the timer, as an attribute on the region or an option on a single toast; five seconds is the default. The timer holds while the toast is hovered or holds the focus, so an actionable toast waits to be read instead of expiring under the pointer.
+
+`action` renders a button beside the message, whose click answers and retires the toast. The same option travels in the `show-toast` event's detail:
+
+```js
+document.dispatchEvent(new CustomEvent('show-toast', {
+    detail: { message: 'Block deleted.', action: { label: 'Undo', onClick: () => undo() } },
+}));
+```
+
+The region announces itself through a localized label, each toast item is the `ful-toast` tag, and the width is `--ful-toasts-max-width`.

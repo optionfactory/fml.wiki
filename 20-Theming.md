@@ -59,7 +59,7 @@ Base palette, defined on `:root`:
 | `--ful-muted-color` | `light-dark(#495057, #adb5bd)` | muted ink (resting tabs, quiet labels) |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
 | `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `#dc3545` + derived | the invalid ring and error text |
-| `--ful-error-*` / `--ful-warning-*` | red / amber triads | `ful-errors` banner, `ful-field-warning` |
+| `--ful-error-*` / `--ful-warning-*` | red / amber triads, `light-dark()` pairs like the rest | `ful-errors` banner, `ful-field-warning` |
 | `--ful-scrollbar-*` | width `12px`, track `--ful-disabled-bg`, thumb `--ful-active-bg` | dropdown scrollbar |
 | `--ful-controls-bg/-border-width/-border-radius/-border-color` | alias the base tokens | the control chrome |
 | `--ful-controls-height` | `calc(1.5em + 0.75rem + 2px)` | **density**: every control's height |

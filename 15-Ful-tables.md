@@ -142,7 +142,11 @@ That line is the same sentence on every table in the application. Where a table 
 </ful-table>
 ```
 
-Several elements may carry `slot="empty"` and they land together, as above: a wrapper around them is not needed and costs the icon its size, `ful-empty` sizing the one that is its own child. The content is rendered once, at the upgrade, and revealed and hidden as loads come and go, so it may hold anything, a button that clears the filters included. `ful-empty` centres and mutes it, so the markup above needs no css of its own.
+Several elements may carry `slot="empty"` and they land together, as above: a wrapper around them is not needed and costs the icon its size, `ful-empty` sizing the one that is its own child. The content is rendered **per load**, in the rows' own scope, so its expressions read `schema`, `pageRequest`, `filterRequest` and `pageResponse`: an empty state can tell nothing-there from a filter that matched nothing, which a static panel cannot. It may hold anything, a button that clears the filters included. `ful-empty` centres and mutes it, so the markup above needs no css of its own.
+
+```html
+<p slot="empty">{{ filterRequest.byName ?? 'No pages yet' }}</p>
+```
 
 The panel is one of four states and only ever one shows: the initial panel before the first load, the spinner, this one, and the error. A load that fails empties the rows but shows the failure, not an absence of results.
 
@@ -172,6 +176,8 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 | `ful-filter-in` | select, `multiple` optional | fixed, optional | | `[key(s)]` or `[op, key(s)]` |
 
 The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand; an unfilled filter yields `null` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
+
+A filter whose operator is not a choice takes the singular spelling: `operator="GTE"` fixes it for the element's life, no menu and no button render, and every tuple carries it, which is what makes `ful-filter-text operator="CONTAINS" sensitivity="IGNORE_CASE"` a bare search box. The plurals stay the menus' whitelists, a single entry among them still pinning the tuple while showing its glyph, which says what the field does; the singular beside its plural warns, the singular winning, and an unknown name warns and pins the filter's default.
 
 ![an operator menu open on a text filter](images/filter-menu.png)
 

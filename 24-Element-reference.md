@@ -160,7 +160,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
-| `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. |
+| `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. A single select reads a present but empty attribute as the empty key, the one an <option value=""> carries, where an absent attribute means no selection; a multiple select reads it as no keys. |
 | `multiple` | `boolean` | Selects any number of options rather than one: the value is a comma separated list of keys and the selection renders as ful-badge chips. |
 | `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
 
@@ -181,7 +181,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `change` | Fired with the selection, an array when multiple. |
 
 ### `<ful-dropdown>`
-The options popup of a ful-select, with a localized no-results message when the search matches nothing. Rarely used on its own.
+The options popup of a ful-select, with a localized no-results message when the search matches nothing. An entry whose metadata.disabled is truthy is refused: its row carries aria-disabled and metadata.reason as its title, the arrows and Home/End walk past it, and a click on it changes nothing. Rarely used on its own.
 
 **Attributes**
 
@@ -398,7 +398,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 |---|---|
 | `filters` | Fields wrapped in a ful-form, submitted to filter the table. |
 | `caption` | The caption of the table. |
-| `empty` | Shown in place of the rows when a load returns none, replacing the localized default message. |
+| `empty` | Shown in place of the rows when a load returns none, replacing the localized default message. Rendered per load in the rows' own scope, so its expressions read schema, pageRequest, filterRequest and pageResponse: an empty state can tell nothing-there from a filter that matched nothing. |
 | `footer` | Content rendered in the table footer. |
 
 **Events**
@@ -458,6 +458,8 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
+| `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
+| `sensitivity` | `string` | Fixes the case sensitivity for the element's life, on the operator's terms: the button leaves and every tuple carries it. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -496,6 +498,7 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
+| `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -561,6 +564,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
+| `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -598,6 +602,7 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
+| `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -684,7 +689,7 @@ An info affordance: a themed icon button toggling a small popover with a short e
 | *(default)* | The short explanation shown in the popover. |
 
 ### `<ful-dialog>`
-A modal dialog on the native platform: header, body and buttons, the header attribute naming its heading, opened by any element carrying dialog-target set to its id, or programmatically through open()/ask(), which answer with how the dialog ended, or through update(callback), which opens it on a loading state and then shows either what the callback delivered or the problems of a rejection. Longer explanations belong here, shorter ones in ful-tooltip.
+A modal dialog on the native platform: header, body and buttons, the header attribute naming its heading, opened by any element carrying dialog-target set to its id, or programmatically through open()/ask(), which answer with how the dialog ended, or through update(callback), which opens it on a loading state and then shows either what the callback delivered or the problems of a rejection. Longer explanations belong here, shorter ones in ful-tooltip. Dialog.ask(header, body, buttons) and Dialog.confirm(header, body, labels) ask a question in a transient one, building, showing, answering and removing the element themselves; a confirm's cancel, close and Escape all answer the negative.
 
 **Attributes**
 
@@ -710,13 +715,13 @@ A modal dialog on the native platform: header, body and buttons, the header attr
 | `section:requested` | Fired by the disclosure when it opens (bubbling): answer through AsyncEvents.asyncOn with the body's delivery; the open awaits the answers under the loading chrome, and a failed delivery paints the body's problems. |
 
 ### `<ful-drawer>`
-A side panel drawer on the native dialog platform: a header with its title (the title attribute, or update()'s own) and close button, and a body that opens in a loading state, then shows either the content delivered by update(title, callback) (or the slotted one, when it is never updated) or the error a rejecting callback carries. placement picks the side, end by default, start its mirror. Any element carrying dialog-target set to its id opens it too.
+A side panel drawer on the native dialog platform: a header with its title (the header attribute, or update()'s own) and close button, and a body that opens in a loading state, then shows either the content delivered by update(header, callback) (or the slotted one, when it is never updated) or the error a rejecting callback carries. placement picks the side, end by default, start its mirror. Any element carrying dialog-target set to its id opens it too.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
-| `title` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. |
+| `header` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. The title attribute is a deprecated alias, read once at the upgrade and removed from the host, it being the global html attribute whose advisory text would otherwise hover over the whole drawer. |
 | `placement` | `string` | Which edge the panel slides in from: end (the default) or start, following the page's writing direction. |
 | `close-on-submit` | `boolean` | For the drawer whose ending is a form succeeding rather than its close button being pressed: the form its content holds directly submitting successfully closes it, the close event carrying the response. Opt in, and its own form only, since a ful-table wraps its filters in a form of its own and searching one is not the drawer finishing. |
 
@@ -735,7 +740,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 | `section:requested` | Fired by the disclosure when it opens (bubbling): answer through AsyncEvents.asyncOn with the body's delivery; the open awaits the answers under the loading chrome, and a failed delivery paints the body's problems. |
 
 ### `<ful-toasts>`
-A transient feedback region, one per page: each show() (or a show-toast document event carrying the same detail) appends a toast that dismisses itself after its timeout, the element's timeout attribute or five seconds by default, and carries its own dismiss button. severity picks the theme and the announcement, info by default, success, warning and error, the error one announced as an alert; a Failure message shows its problems' reasons.
+A transient feedback region, one per page: each show() (or a show-toast document event carrying the same detail) appends a toast that dismisses itself after its timeout, the element's timeout attribute or five seconds by default, and carries its own dismiss button. severity picks the theme and the announcement, info by default, success, warning and error, the error one announced as an alert; a Failure message shows its problems' reasons. The timer holds while the toast is hovered or holds the focus, and action: { label, onClick } renders a button beside the message whose click answers and retires the toast, the same option travelling in the event detail.
 
 **Attributes**
 
@@ -752,7 +757,7 @@ A tab panel: one visible panel at a time, announced through the tab pattern (a t
 
 | attribute | type | meaning |
 |---|---|---|
-| `active` | `number` | The index of the visible panel, zero based, reflected as the active attribute. Clicks, the arrow keys and the property all move it, each move answering with a change event. |
+| `active` | `number` | The index of the visible panel, zero based, reflected as the active attribute. Clicks, the arrow keys and the property all move it, each move answering with a tabs:change event. |
 
 **Slots**
 
@@ -765,7 +770,7 @@ A tab panel: one visible panel at a time, announced through the tab pattern (a t
 
 | event | detail |
 |---|---|
-| `change` | Fired with the active index and the previous one whenever the visible panel moves. |
+| `tabs:change` | Fired with the active index and the previous one whenever the visible panel moves. A name of its own rather than the fields' change: the panels are the host's children, so every native change of a field inside them bubbles through the host under that name. |
 | `section:requested` | Fired by the component when one of its sections is entered (bubbling): the generic type of the family, joined by section:requested:#index and by section:requested:name when the section carries a data-step. Answer through AsyncEvents.asyncOn with the section's delivery; the component awaits the answers under its loading chrome, and a failed delivery paints the section's problems. |
 
 ### `<ful-accordion>`

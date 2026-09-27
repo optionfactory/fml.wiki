@@ -38,11 +38,21 @@ Where there is none, because the control has no editable text to protect, as on 
 
 Every field is a form-associated custom element wrapping a native control. The **inner** control carries `form=""`, detaching it from any outer form, so the host is the single form citizen: it appears in `form.elements`, answers `form.values` extraction, and submits its `name`. Fields inside a `ful-form` are picked up automatically; fields in a plain form work too.
 
+The host answers its owning form as `form`, like a native control, `null` outside one, where the platform leaves a form-associated custom element without the property:
+
+```js
+field.form;  // the <form> the field submits to, or null
+```
+
 `Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
 
 ```html
 <ful-input input-placeholder="MM/DD" input-inputmode="numeric" input-maxlength="10">
 ```
+
+## focus()
+
+`focus(options)` delegates to the field's control, and a focus asked before the field has rendered is remembered and lands once the control exists, so a panel that rebuilds its fields and puts the focus back in one needs no timing of its own.
 
 ## Enter submits the form
 

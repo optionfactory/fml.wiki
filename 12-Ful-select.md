@@ -121,6 +121,8 @@ The `value` **attribute** is always a comma separated list of keys, single or mu
 
 **A key never contains a comma.** The attribute is the list, so a comma in a key is a key that cannot be written back into markup, and a server-rendered page could never preselect it. `value="a,b"` is two keys, and keys are trimmed.
 
+The one key the trimming used to eat is the empty one. A single select reads a present but empty attribute as the key `''`, the one an `<option value="">` carries, where an absent attribute stays no selection; a multiple select reads it as no keys. A server-rendered "no category" needs no sentinel key mapped back on the client.
+
 The property does not split, since splitting there would quietly truncate a single select to its first key. It warns instead, once per element, so an illegal key is loud rather than silently unable to round-trip.
 
 This matters most where the value is text somebody typed rather than a key from a vocabulary. Strip or refuse the comma where the entry is built, which is the loader, and the label can still carry whatever they typed: an entry's key and label are separate fields.
@@ -185,6 +187,10 @@ is a separate thing from the text on screen. A multiple select keeps its box
 empty by design, so leaving one never clears its chips.
 
 The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
+
+An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
+
+The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (Firefox today), the flip alone degrades away, the growth working everywhere.
 
 ## Attributes and slots
 

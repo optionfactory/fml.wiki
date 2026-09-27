@@ -164,6 +164,8 @@ More than one is allowed and each gets the same text, which is how a long form r
 
 A fresh assignment first clears all custom validity and hides the banners. With `scroll-on-error`, all `:invalid` fields are sorted by viewport position and the topmost is focused.
 
+Everything the routing touches is the form's own: extraction, the validity reset, the problem pinning, `values`, the banners and the topmost invalid field all read `form.elements`, the platform's association list. A field in the subtree that belongs to another form, a `ful-table`'s filter form nested in a `ful-form`, a drawer form authored inside one, a `form` attribute pointing elsewhere, is not this form's to clear, pin or write, where a subtree query would have reached it; the same rule keeps a submit from holding another form's buttons off and `clear-invalid-on-change` from clearing another form's problems.
+
 ```js
 form.errors = [
     { type: 'FIELD_ERROR', context: 'user.email', reason: 'already taken' },
@@ -171,7 +173,7 @@ form.errors = [
 ];
 ```
 
-The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exception.problems` has exactly this shape, so a `RemoteJsonFormLoader` form wired to an endpoint speaking `application/failures+json` needs no mapping code at all.
+The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exception.problems` has exactly this shape, so a `RemoteJsonFormLoader` form wired to an endpoint speaking `application/failures+json` needs no mapping code at all. A `Failure` is also the expected outcome of a refused submit, so it is not warned about: the console stays quiet on a server 422 whose problems just landed on the fields, and speaks only when the failure was nobody's plan.
 
 ## Methods and properties
 
