@@ -41,7 +41,7 @@ ful installs itself through a plugin: it registers every element, the built-in l
 <script>
     ftl.registry
         .plugin(new ful.Plugin({
-            language: 'it',                    // optional: BCP-47 tag or primary subtag, default is the browser's language
+            language: 'it',                    // optional: BCP-47 tag or primary subtag, case carrying nothing, default is the browser's language
             translations: { /* optional: reword built-ins or add keys */ },
         }))
         .configure();

@@ -150,7 +150,7 @@ One platform detail worth knowing when you place a dialog. Form ownership follow
 
 ![a panel filling the inline end side of the viewport, titled, with a close button and delivered content](images/drawer.png)
 
-The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading; the release candidates knew it as `title`, which the upgrade still reads once, being the global html attribute whose advisory text would otherwise hover over the whole drawer as a tooltip.
+The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading. The release candidates knew it as `title`, which is the global html attribute whose advisory text would hover over the whole drawer as a tooltip: rename it, the changelog is the migration.
 
 `update(header, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
 

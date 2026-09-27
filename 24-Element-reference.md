@@ -721,7 +721,7 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 
 | attribute | type | meaning |
 |---|---|---|
-| `header` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. The title attribute is a deprecated alias, read once at the upgrade and removed from the host, it being the global html attribute whose advisory text would otherwise hover over the whole drawer. |
+| `header` | `string` | The drawer's title, shown in its header. Text only, and also what update() re-titles the panel with. |
 | `placement` | `string` | Which edge the panel slides in from: end (the default) or start, following the page's writing direction. |
 | `close-on-submit` | `boolean` | For the drawer whose ending is a form succeeding rather than its close button being pressed: the form its content holds directly submitting successfully closes it, the close event carrying the response. Opt in, and its own form only, since a ful-table wraps its filters in a form of its own and searching one is not the drawer finishing. |
 

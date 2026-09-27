@@ -50,7 +50,7 @@ Every field except `page` can be missing, so treat them all as optional on the s
 
 ### The message is the whole cause chain
 
-A thrown error carries its context on `cause`, and neither the message nor the stack includes it. Reporting only the outermost message tells you where a failure surfaced and never what caused it, so the chain is walked and joined:
+A thrown error carries its context on `cause`, and neither the message nor the stack includes it. Reporting only the outermost message tells you where a failure surfaced and never what caused it, so the chain is walked and joined, on both events the reporter hears, the thrown error and the rejection:
 
 ```
 could not load the ledger
