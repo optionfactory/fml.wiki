@@ -103,6 +103,18 @@ const answer = await ful.Dialog.ask('Publish?', 'The ledger becomes immutable.',
 
 `ask` takes `[result, label, className?]` tuples and resolves the outcome object; `confirm` resolves a boolean, its labels defaulting to the localized `dialog.confirm` and `dialog.cancel`. A string body is text, never markup: render into a node and pass that when a question needs more than a sentence.
 
+Both take an options object last, whose `className` dresses the transient dialog the way a declared one is dressed, which is how it is sized. A button can also be a node you built, beside the tuples, for anything a tuple cannot say:
+
+```js
+const answer = await ful.Dialog.ask('Pick a page', tree, [
+    ['cancel', 'Cancel'],
+    spacer,
+    pickButton,
+], { className: 'widest' });
+```
+
+The body is yours, so there is no hook to read it through: you still hold the node after the promise resolves, and a detached field keeps its value.
+
 Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
 
 Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same object the promise resolves with.
