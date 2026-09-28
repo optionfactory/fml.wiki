@@ -77,7 +77,7 @@ Twenty-eight elements, in five families:
 | forms | `ful-form` | [forms](10-Ful-forms) |
 | fields | `ful-input` (text, textarea, any input type), `ful-checkbox`, `ful-radio-group`, `ful-select`, `ful-input-file`, `ful-input-local-date`, `ful-input-local-time`, `ful-input-instant` | [inputs](11-Ful-inputs), [select](12-Ful-select), [files](13-Ful-files), [temporals](14-Ful-temporal-inputs) |
 | tables | `ful-table`, `ful-pagination`, `ful-sorter`, `ful-filter-text`, `ful-filter-number`, `ful-filter-boolean`, `ful-filter-local-date`, `ful-filter-instant`, `ful-filter-in` | [tables](15-Ful-tables) |
-| disclosures and navigation | `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard` | [disclosures](16-Ful-disclosures) |
+| disclosures and navigation | `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-menu`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard` | [disclosures](16-Ful-disclosures) |
 | displays and support | `ful-local-date`, `ful-instant`, `ful-dropdown` | [temporals](14-Ful-temporal-inputs), [select](12-Ful-select) |
 
 Every attribute, slot and event of every one of them is in the generated [Element reference](24-Element-reference). The protocols they all share, being the disabled and readonly claims, validation, the `change` event, the structural tags and theming, are in [fields and shared protocols](09-Ful-fields). The reasoning behind them is in [Concepts](02-Concepts).

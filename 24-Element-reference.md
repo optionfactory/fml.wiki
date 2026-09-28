@@ -11,7 +11,7 @@ Every element ful registers, with its attributes, slots and events.
 - **Temporal**: [`ful-input-local-date`](#ful-input-local-date), [`ful-input-local-time`](#ful-input-local-time), [`ful-input-instant`](#ful-input-instant), [`ful-local-date`](#ful-local-date), [`ful-instant`](#ful-instant)
 - **Tables**: [`ful-table`](#ful-table), [`ful-pagination`](#ful-pagination), [`ful-sorter`](#ful-sorter)
 - **Filters**: [`ful-filter-text`](#ful-filter-text), [`ful-filter-number`](#ful-filter-number), [`ful-filter-boolean`](#ful-filter-boolean), [`ful-filter-local-date`](#ful-filter-local-date), [`ful-filter-instant`](#ful-filter-instant), [`ful-filter-in`](#ful-filter-in)
-- **Disclosures**: [`ful-tooltip`](#ful-tooltip), [`ful-dialog`](#ful-dialog), [`ful-drawer`](#ful-drawer), [`ful-toasts`](#ful-toasts)
+- **Disclosures**: [`ful-tooltip`](#ful-tooltip), [`ful-dialog`](#ful-dialog), [`ful-drawer`](#ful-drawer), [`ful-menu`](#ful-menu), [`ful-toasts`](#ful-toasts)
 - **Navigation**: [`ful-tabs`](#ful-tabs), [`ful-accordion`](#ful-accordion), [`ful-wizard`](#ful-wizard)
 
 The same data ships to editors as `dist/custom-elements.json` (the community manifest),
@@ -738,6 +738,15 @@ A side panel drawer on the native dialog platform: a header with its title (the 
 |---|---|
 | `close` | Fired when the drawer closes, carrying how it ended: dismissed tells the close button and Escape from a form that closed it under close-on-submit, and response what that submit answered with, a save answering with no body at all being a save all the same. |
 | `section:requested` | Fired by the disclosure when it opens (bubbling): answer through AsyncEvents.asyncOn with the body's delivery; the open awaits the answers under the loading chrome, and a failed delivery paints the body's problems. |
+
+### `<ful-menu>`
+A menu of commands on the native popover platform: the invoker named by for toggles it, light dismiss and Escape come from the browser, and the element adds the menu semantics and the keyboard protocol (roving focus with the arrows, Home and End, type-ahead, Enter and Space to activate, Escape and every close handing the focus back to the invoker). The items are the buttons and links written inside it, kept as they are and given their menuitem role; activation is the item's own click, which the menu only follows by closing.
+
+**Attributes**
+
+| attribute | type | meaning |
+|---|---|---|
+| `for` | `string` | The id of the invoker the menu belongs to: it toggles the menu, carries aria-haspopup and aria-expanded, and takes the focus back when the menu closes. Read once at the upgrade, so the invoker must already be in the page by then. |
 
 ### `<ful-toasts>`
 A transient feedback region, one per page: each show() (or a show-toast document event carrying the same detail) appends a toast that dismisses itself after its timeout, the element's timeout attribute or five seconds by default, and carries its own dismiss button. severity picks the theme and the announcement, info by default, success, warning and error, the error one announced as an alert; a Failure message shows its problems' reasons. The timer holds while the toast is hovered or holds the focus, and action: { label, onClick } renders a button beside the message whose click answers and retires the toast, the same option travelling in the event detail.

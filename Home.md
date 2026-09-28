@@ -4,7 +4,7 @@ A frontend library with no build step and no dependencies: plain ES modules and 
 
 - **ftl**: templating and web components. `data-tpl-*` attributes, a small expression language over a PEG grammar, and a registry that upgrades your elements once the page is parsed.
 - **httpc**: an http client with a composable request builder, interceptors, and a `problems` error contract that maps error responses to typed failures.
-- **ful**: 28 web components for forms and flows, built on ftl and httpc. Inputs, selects, files, temporals, filters, tables with pagination and sorting, plus disclosures (tooltips, dialogs, drawers), toasts and navigation (tabs, accordion, wizard). Self-contained css, themed through custom properties, localized in en/it/es/fr.
+- **ful**: 29 web components for forms and flows, built on ftl and httpc. Inputs, selects, files, temporals, filters, tables with pagination and sorting, plus disclosures (tooltips, dialogs, drawers, menus), toasts and navigation (tabs, accordion, wizard). Self-contained css, themed through custom properties, localized in en/it/es/fr.
 - **client-errors**: a one-tag script that reports uncaught errors and unhandled rejections to your endpoint, cause chain included.
 
 Since version 9 the three libraries ship as one package, `@optionfactory/fml`. A page loads them as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES modules, either through a bundler's subpath exports or straight into the page through an import map. [Getting started](01-Getting-started#installing) shows each, and what each costs.
@@ -51,7 +51,7 @@ The wiki has three entry points, depending on what you are doing.
 - [Files](13-Ful-files): `ful-input-file`.
 - [Temporal inputs](14-Ful-temporal-inputs): local dates and times, instants, and the display elements.
 - [Tables](15-Ful-tables): `ful-table`, pagination, sorting, `ful-filter-*`.
-- [Disclosures](16-Ful-disclosures): tooltips, dialogs, drawers, toasts.
+- [Disclosures](16-Ful-disclosures): tooltips, dialogs, drawers, menus, toasts.
 - [Navigation](17-Ful-navigation): tabs, accordion, wizard.
 - [Async sections](18-Async-sections): the protocol those seven share for filling a section on demand.
 - [Timing and storage](19-Timing-and-storage): debouncing, throttling, and versioned browser storage.

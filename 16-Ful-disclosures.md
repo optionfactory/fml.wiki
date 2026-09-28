@@ -1,8 +1,8 @@
-# Disclosures: tooltips, dialogs, drawers, toasts
+# Disclosures: tooltips, dialogs, drawers, menus, toasts
 
-The four overlay components. Each sits on a platform feature rather than reimplementing it: tooltips on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
+The five overlay components. Each sits on a platform feature rather than reimplementing it: tooltips and menus on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
 
-All four theme through `--ful-*`, localize their own chrome, and anchor their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
+All five theme through `--ful-*`, localize their own chrome, and anchor their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
 
 ## ful-tooltip
 
@@ -192,7 +192,7 @@ The drawer slides out the way it came in, on every route out of it: the close bu
 
 ## Your own anchored popover
 
-There is no menu element. A button revealing a list of links or actions is a disclosure, not a value picker, and the platform already toggles and light-dismisses one for you:
+A button revealing a plain list of links needs no element at all: it is a disclosure, not a menu, and the platform already toggles and light-dismisses one for you:
 
 ```html
 <button popovertarget="downloads">Scarica</button>
@@ -202,7 +202,7 @@ There is no menu element. A button revealing a list of links or actions is a dis
 </ul>
 ```
 
-Tab walks the links, Escape closes, clicking outside closes. Do not reach for `role="menu"` here: it takes the links out of the tab order and puts them behind the arrow keys, which is what a compact select wants and a list of links does not.
+Tab walks the links, Escape closes, clicking outside closes. Do not reach for `role="menu"` here, and do not reach for `ful-menu`: the role takes the links out of the tab order and puts them behind the arrow keys, which is what a list of commands wants and a list of links does not.
 
 What the platform does not give you is placement. `Anchors.wire` is the piece the library uses for its own popovers:
 
@@ -230,9 +230,51 @@ ful.Anchors.show(menu, button, { flip: true, gap: 4 });
 ful.Anchors.show(picker, new DOMRect(x, y, w, h));
 ```
 
-It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance, and shows it before placing it, so the first position anybody sees is the right one. Nothing else is wired: closing is yours, or the platform's for a light-dismissing popover.
+It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance. The popover is shown and placed before the call returns, so the first position anybody sees is the right one and the next line can move the focus into it:
 
-A popover the library places in script is held back for the frame in which it opens: a popover is `display: none` until the platform shows it, and every measurement of it reads zero until then, so it is hidden through its own `visibility`, measured on the next frame and shown in place. A stylesheet of yours setting `visibility` on such a popover will fight that inline value.
+```js
+ful.Anchors.show(menu, button, { flip: true, gap: 4 });
+menu.querySelector('button').focus();
+```
+
+Nothing else is wired: closing is yours, or the platform's for a light-dismissing popover.
+
+A popover `Anchors.wire` places in script, on a platform with no css anchor positioning, is held back for a moment as it opens: a popover is `display: none` until the platform shows it, and every measurement of it reads zero until then, so it is hidden through its own `visibility`, measured once the platform has shown it and revealed in place, all before the `toggle` event. A stylesheet of yours setting `visibility` on such a popover will fight that inline value.
+
+## ful-menu
+
+![a More button with its menu open below it: two commands, a separator, and a refused one, the first command holding the focus](images/menu.png)
+
+A button and the list of commands it opens, with the keyboard navigation a menu owes its user. `for` names the invoker by id:
+
+```html
+<button id="more">More</button>
+<ful-menu for="more">
+    <button data-action="history">History</button>
+    <button data-action="shortcuts">Keyboard shortcuts</button>
+    <hr>
+    <button data-action="export">Export</button>
+</ful-menu>
+```
+
+The items are the buttons and links you write inside it, left as they are: the element gives each one the `menuitem` role and takes it out of the tab order, so the menu is one tab stop walked with the arrows. Activation is the item's own click, which the menu only follows by closing, so a page listens where it already listens:
+
+```js
+document.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    ...
+});
+```
+
+The keyboard is the ARIA menu protocol: the focus moves onto the first item as the menu opens, ArrowDown and ArrowUp walk the items and wrap at both ends, Home and End jump to the ends, typing walks to the item whose text starts with what you typed (one letter repeated cycles the items sharing it), Enter and Space activate the focused item, and Escape closes with the focus back on the invoker. A close of any other kind hands the focus back only where the menu held it, so a click elsewhere leaves the focus where it went. The invoker carries `aria-haspopup` and an `aria-expanded` kept in step.
+
+The menu is the popover itself, so the platform gives it light dismiss and Escape, and `ful-menu` is placed against its invoker the way the library's own menus are. A disabled or hidden item stays an item to a reader and leaves the walk. The items are the menu's own children: a wrapper between the menu and an item would have to carry `role="none"` to keep the menu's semantics, which is more markup than a menu is worth.
+
+`for` is read once, when the menu upgrades, and a `for` naming nothing is an error rather than a menu nobody can open, so the invoker must already be in the page by then. The usual order, the button and then the menu, does that on its own.
+
+A menu whose items a page fills later needs no rewiring: they are read on every gesture, and one added after the render is walked and marked like the rest.
+
+For styling, the menu is the `ful-menu` tag, its items the buttons and links inside it, and `hr` draws a separator.
 
 ## ful-toasts
 
