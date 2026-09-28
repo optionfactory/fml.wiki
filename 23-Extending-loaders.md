@@ -19,7 +19,7 @@ The plugin registers the defaults under `loaders:select`, `loaders:table`, `load
 
 ## What a component is
 
-Anything with a `create(el, conf)`. The element calls it once, during its render, and keeps what it answers:
+Anything with a `create(el, conf)`. Most elements call it once, during their render, and keep what it answers; `ful-form` is the exception and builds its loader on every submit, so a form loader holds no state between submissions:
 
 ```js
 const MyLoader = {

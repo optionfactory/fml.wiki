@@ -88,6 +88,12 @@ Every field stops the inner control's native `change` and republishes it from th
 form.addEventListener('change', e => console.log(e.target, e.detail.value));
 ```
 
+The inner control's `input` is left alone and bubbles as the platform fires it, which is how to follow a field while it is being typed in. Its target is the inner control rather than the host, the one way it differs from `change`, and the host's `value` is already current when the listener runs, so there is nothing to wait for:
+
+```js
+form.addEventListener('input', e => console.log(e.target.closest('ful-input').value));
+```
+
 ## Structural tags
 
 Not custom elements, but style-only hooks the templates render and your css can target:

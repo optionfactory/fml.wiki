@@ -21,11 +21,11 @@ Two things follow. Layout and the dom are different questions, so anything walki
 
 | Attribute | Default | Description |
 |---|---|---|
-| `action` |  | endpoint url. Present: a `RemoteJsonFormLoader` submits json over http. Absent: a `LocalFormLoader`, whose response is whatever the pipeline listener resolves to |
+| `action` |  | endpoint url. Present: a `RemoteJsonFormLoader` submits json over http and answers `fetch()`'s raw `Response`, undecoded. Absent: a `LocalFormLoader`, whose response is whatever the pipeline listener resolves to, which is how to get a decoded body |
 | `method` | `POST` | http method of the remote loader |
 | `loader` | `loaders:form` | registry component key of the form loader |
 | `request-mapper` |  | registry component key, `(values, form) => request`, applied before submission |
-| `response-mapper` |  | registry component key, `(response, form) => mapped`, applied to successful responses |
+| `response-mapper` |  | registry component key, `(response, form) => mapped`, applied to successful responses. On a remote form the `response` it receives is the raw `Response`, so decoding it is the mapper's own job |
 | `clear-invalid-on-change` |  | on any bubbled `change`, clear the target field's custom validity |
 | `scroll-on-error` |  | when errors land, move focus (and the viewport) to the topmost invalid field |
 | `autocomplete` |  | the autofill token every field inside takes unless it declares one of its own. It reaches them through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill) |

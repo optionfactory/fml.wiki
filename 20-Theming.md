@@ -110,6 +110,30 @@ dialog.ful-drawer { --ful-drawer-width: min(90vw, 40rem); }
 ful-toasts       { --ful-toasts-max-width: min(90vw, 30rem); }
 ```
 
+## Your layers and `[hidden]`
+
+ful's css is layered, and every layer a page declares of its own comes after ful's, so an unimportant declaration of yours beats any of ful's whatever the selectors say. That is the point, and it costs one thing worth knowing about.
+
+`[hidden] { display: none }` lives in `ful.hidden`, the last of ful's layers, deliberately without `!important` so a page can still override it. The browser's own `[hidden]` rule loses to an author `display` in exactly the same way, so this is the platform's behaviour rather than ful's. But a component rule of yours that sets `display` defeats `hidden` on its own elements by accident:
+
+```css
+@layer app { .pane { display: flex; } }
+```
+
+```html
+<div class="pane" hidden>this shows</div>
+```
+
+Rather than patching each component as it bites, declare the rule once:
+
+```css
+@layer app {
+    [hidden]:not([hidden="until-found"]) { display: none !important; }
+}
+```
+
+An important declaration inside a layer beats every later layer and unlayered css alike, so one line settles it for the whole page. The `:not()` keeps `hidden="until-found"` working, which is findable-but-hidden content the browser reveals on a find-in-page.
+
 `--ful-drawer-width` additionally collapses to `100vw` below 30rem of viewport, so a phone gets a full-width drawer; override inside the same media query if you do not want that.
 
 ### Per-component namespaces
