@@ -21,7 +21,7 @@ The wiki has three entry points, depending on what you are doing.
 | writing elements, fields or loaders of your own | [Concepts](02-Concepts), then the [extension pages](21-Extending-elements) |
 | looking up one attribute, event or slot | [Element reference](24-Element-reference) |
 
-[Concepts](02-Concepts) is the page to read if you only read one: it states the rendering model, the component model, the two attribute tiers, the field model, the failure model and the styling model in one place, along with the design decisions behind each and what they mean for code you write.
+[Concepts](02-Concepts) is the page to read if you only read one: it states the rendering model, the component model, the two attribute tiers, the field model, the failure model and the styling model in one place, along with the design decisions behind each and what they mean for code you write. The choices that constrain the whole library, such as dependencies, the browser floor and the security posture, are written down as [decision records](https://github.com/optionfactory/fml/tree/master/docs/decisions) in the repository.
 
 ## Table of contents
 
@@ -67,6 +67,12 @@ The wiki has three entry points, depending on what you are doing.
 
 - [Element reference](24-Element-reference): every `ful-*` element's attributes, slots and events, generated from the source.
 - [client-errors](25-Client-errors): the standalone error reporter: the payload it posts, and the endpoint that receives it.
+
+### The project
+
+- [Security and threat model](https://github.com/optionfactory/fml#security-and-threat-model): the trust boundary, in the README.
+- [Decision records](https://github.com/optionfactory/fml/tree/master/docs/decisions): the choices that constrain the whole library, with the reasoning behind each.
+- [Changelog](https://github.com/optionfactory/fml/blob/master/CHANGELOG.md): what changed, release by release.
 
 ## Conventions
 

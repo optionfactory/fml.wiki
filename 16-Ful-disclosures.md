@@ -188,6 +188,8 @@ Overlapping updates race nothing: a superseded delivery paints nothing at all, a
 
 `placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
 
+The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
+
 ## Your own anchored popover
 
 There is no menu element. A button revealing a list of links or actions is a disclosure, not a value picker, and the platform already toggles and light-dismisses one for you:
@@ -229,6 +231,8 @@ ful.Anchors.show(picker, new DOMRect(x, y, w, h));
 ```
 
 It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance, and shows it before placing it, so the first position anybody sees is the right one. Nothing else is wired: closing is yours, or the platform's for a light-dismissing popover.
+
+A popover the library places in script is held back for the frame in which it opens: a popover is `display: none` until the platform shows it, and every measurement of it reads zero until then, so it is hidden through its own `visibility`, measured on the next frame and shown in place. A stylesheet of yours setting `visibility` on such a popover will fight that inline value.
 
 ## ful-toasts
 

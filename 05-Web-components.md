@@ -135,4 +135,4 @@ Five namespaces on the `ftl` global, each one the dom operations the library its
 - `Nodes`: `isParsed(el)`, `waitParsed(el)`, `queryChildren(el, sel)`, `queryChildrenAll(el, sel)`.
 - `Rendering`: `waitFor(el)`, `waitForChildren(el)`.
 
-`Attributes.forward('input-', this, innerInput)` is the convention every ful field uses to let authors address the inner control: `<ful-input input-placeholder="MM/DD" input-inputmode="numeric">`.
+`Attributes.forward('input-', this, innerInput)` is the convention every ful field uses to let authors address the inner control: `<ful-input input-inputmode="numeric" input-maxlength="10">`. It reaches what the host does not name itself; an attribute the field declares, `placeholder` among them, is set on the host and the prefixed form of it does not survive (see [fields](09-Ful-fields)).

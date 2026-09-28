@@ -47,8 +47,10 @@ field.form;  // the <form> the field submits to, or null
 `Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
 
 ```html
-<ful-input input-placeholder="MM/DD" input-inputmode="numeric" input-maxlength="10">
+<ful-input input-inputmode="numeric" input-maxlength="10" input-autocapitalize="off">
 ```
+
+It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="now+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
 
 ## focus()
 

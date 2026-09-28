@@ -108,7 +108,7 @@ Which is the general shape of it. `off` is a request, not a switch: it is honour
 
 `ful-select` is the exception: its combobox is fixed at `autocomplete="off"` and takes no token, a filled combobox showing text that matches no key.
 
-`input-autocomplete` still works and wins over `autocomplete`, the prefix being the escape hatch underneath the named attribute.
+`input-autocomplete` still works and wins over `autocomplete`, the prefix being the escape hatch underneath the named attribute. That is particular to `autocomplete`, which is passed through as written: an `input-*` twin of an attribute the field **observes**, being `placeholder` here and `step`, `min` and `max` on the temporal inputs, is overwritten by the field's own setter and does not survive. Write those on the host.
 
 ### Slots
 

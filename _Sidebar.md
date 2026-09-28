@@ -40,3 +40,9 @@
 
 - [Element reference](24-Element-reference)
 - [client-errors](25-Client-errors)
+
+**Project**
+
+- [Security](https://github.com/optionfactory/fml#security-and-threat-model)
+- [Decisions](https://github.com/optionfactory/fml/tree/master/docs/decisions)
+- [Changelog](https://github.com/optionfactory/fml/blob/master/CHANGELOG.md)

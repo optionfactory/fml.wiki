@@ -54,7 +54,7 @@ ful installs itself through a plugin: it registers every element, the built-in l
 
 ```html
 <ful-form action="/api/newsletter" method="POST">
-    <ful-input name="email" required type="email" input-placeholder="you@example.com">
+    <ful-input name="email" required type="email" placeholder="you@example.com">
         Email
     </ful-input>
     <ful-checkbox name="privacy" required>
