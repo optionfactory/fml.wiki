@@ -75,7 +75,7 @@ A valueless `revision` with no `revision` component defined logs a console warni
 
 Its `load`, `exact`, `prefetch` and `invalidate` methods, and a complete remote one, are under [the select loader](23-Extending-loaders#the-select-loader). `exact` is the one that is easy to forget and the one that shows: without it a value assigned through `form.values` displays the raw key until someone opens the list.
 
-Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`, and both remote ones `reconfigureUrl(url)`.
+Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`.
 
 ### A select that depends on another control
 
@@ -89,6 +89,14 @@ citta.addEventListener('change', () => {
 
 Writing either, as an attribute or as a property, closes the dropdown, builds the loader again through the same `loader` component and reloads. `ful-filter-in` takes the same live `src`.
 
+`reconfigure({ src, method }, { notify })` writes both at once and reloads once, answering a promise that settles with the reload, so a failed fetch can be caught. A name left out keeps its value and `null` removes the attribute. With `notify: true` it fires `change` when the reload dropped a selected key, which is what a `ful-filter-in` inside a table's filters wants: the form sees the value it lost and the table is asked again.
+
+```js
+region.addEventListener('change', () => {
+    kind.reconfigure({ src: `/api/kinds?region=${region.value}` }, { notify: true });
+});
+```
+
 Where the address stays the same and the endpoint reads the dependency from elsewhere, such as a session or a header an interceptor adds, what the field owes you is a way to drop what the loader is holding and ask again, which is `reload()`:
 
 ```js
@@ -101,7 +109,7 @@ That last step is the part that matters. **A selected key the new vocabulary doe
 
 Both answer the new vocabulary this way. `reload()` asks nothing of you about which loader you have: `invalidate()` exists on all three, doing nothing where there is nothing cached.
 
-A reload, and a change of `src`, does not fire `change`, the same way a programmatic assignment does not: the caller made it happen and already knows.
+A reload, and a change of `src`, does not fire `change`, the same way a programmatic assignment does not: the caller made it happen and already knows. `reconfigure` under `notify` is the one exception, and only when a key was dropped.
 
 ## Selection
 

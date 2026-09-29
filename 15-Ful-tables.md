@@ -48,6 +48,8 @@ customers.addEventListener('change', (e) => { shipments.src = `/api/customers/${
 
 As with the size, a table that has not been asked to load yet only builds the new loader.
 
+`reconfigure({ src, method })` writes both at once and loads once, answering the load's promise. A name left out keeps its value and `null` removes the attribute. Unlike a write, it loads a table that has not loaded yet.
+
 ## The schema
 
 ```html
