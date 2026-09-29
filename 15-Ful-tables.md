@@ -175,7 +175,7 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 | `ful-filter-boolean` | button menu | `EQ NEQ` | `EQ` | `[op, 'true'|'false']` |
 | `ful-filter-in` | select, `multiple` optional | fixed, optional | | `[key(s)]` or `[op, key(s)]` |
 
-The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand; an unfilled filter yields `null` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
+The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand, which takes the same `placeholder`, `autocomplete`, `keep`/`reject` and `input-` attributes as the first (`input-id` excepted); an unfilled filter yields `null` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
 
 A compare filter (text, number, local date, instant) whose operator is not a choice takes the singular spelling: `operator="GTE"` fixes it for the element's life, no menu and no button render, and every tuple carries it, which is what makes `ful-filter-text operator="CONTAINS" sensitivity="IGNORE_CASE"` a bare search box. The plurals stay the menus' whitelists, a single entry among them still pinning the tuple while showing its glyph, which says what the field does; the singular beside its plural warns, the singular winning, and an unknown name warns and pins the filter's default. `ful-filter-boolean` has no singular: a single entry in its `operators` pins it.
 
