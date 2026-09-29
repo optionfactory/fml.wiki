@@ -143,9 +143,12 @@ Components alias or extend the base tokens under their own prefixes, so one widg
 | Prefix | Component |
 |---|---|
 | `--ful-dropdown-*` | the select dropdown: colors, border, scrollbar, radius |
-| `--ful-spinner-icon-*` | the spinner: size, border width, color, animation |
+| `--ful-spinner-icon-*` | the spinner and a loading section's ring: size, border width, color, animation (`--ful-spinner-icon-animation-name` defaults to the `ful-spinner-border` keyframes) |
 | `--ful-radio-group-label-*` | radio card borders and the checked card's background |
 | `--ful-button-*` | the opt-in button chrome: height, borders, colors, hover pair |
+| `--ful-errors-color`, `--ful-errors-bg`, `--ful-errors-border-color` | a form's `ful-errors` banner, set on `ful-errors` |
+| `--ful-field-error-invalid-color` | a field's error text, set on `ful-field-error` |
+| `--ful-item-list-item-color`, `--ful-item-list-item-bg`, `--ful-item-list-item-border-radius` | the rows of a select's or a file field's item list, set on `ful-item-list` |
 
 The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so filter rows never jiggle when the operator changes.
 
