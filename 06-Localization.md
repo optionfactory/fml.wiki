@@ -1,6 +1,6 @@
 # Localization
 
-Localization is a plain template module: one flat translations map per page, named placeholders, `{ one, other }` plural leaves, and locale-aware `date`/`number`/`bytes` formatters. It works in bare ftl pages and, through the ful plugin, in ful pages.
+Localization is a plain template module: one flat translations map per page, named placeholders, `{ one, other }` plural leaves, and locale-aware `date`/`number`/`bytes` formatters, plus `failure`, which turns what went wrong into text. It works in bare ftl pages and, through the ful plugin, in ful pages.
 
 ## Messages
 
@@ -35,13 +35,14 @@ ftl.registry
 <p>{{ #l10n:date(now, { 'dateStyle': 'long' }) }}</p>
 <p>{{ #l10n:number(42.5, { 'style': 'currency', 'currency': 'EUR' }) }}</p>
 <p>{{ #l10n:bytes(1536) }}</p>   <!-- 1.5KiB, digits in the page locale -->
+<p>{{ #l10n:failure(error) }}</p>   <!-- the reasons of a Failure, one per line -->
 ```
 
-`date`, `number` take the same options as the matching `Intl` formatter, honoring the page locale; `bytes` formats with `maximumFractionDigits: 2` and `B`/`KiB`/`MiB`/`GiB` suffixes, a size exactly on a threshold taking the larger unit (1024 is `1KiB`).
+`date`, `number` take the same options as the matching `Intl` formatter, honoring the page locale; `bytes` formats with `maximumFractionDigits: 2` and `B`/`KiB`/`MiB`/`GiB` suffixes, a size exactly on a threshold taking the larger unit (1024 is `1KiB`). `failure` reads a value carrying a non-empty `problems` array (an httpc `Failure`) as their reasons, one per line, a blank or missing reason reading as the `failure.no-reason` message; any other value with a `message` reads as that message, anything else as its string form, and `null` or `undefined` as the empty string. It is what the dialog, the drawer, the table and the async sections paint for a rejection, and what a toast shows for a failure.
 
 ## From javascript
 
-`Localization.of(overrides?)` resolves the active `{ l10n, locale }` from the registry data (most recent overlay wins) and returns bound `{ t, date, number, bytes }`:
+`Localization.of(overrides?)` resolves the active `{ l10n, locale }` from the registry data (most recent overlay wins) and returns bound `{ t, date, number, bytes, failure }`:
 
 ```js
 const { t } = ftl.Localization.of();
@@ -87,6 +88,7 @@ The keys of the `l10n` overlay the ful plugin bakes, each overridable through `t
 | `spinner.loading` | the label of a `ful-spinner` in a submitting `ful-form`, a loading `ful-table`, `ful-select`, `ful-dialog` and `ful-drawer` |
 | `toast.region`, `toast.dismiss` | `ful-toasts` |
 | `wizard.progress` | `ful-wizard` |
+| `failure.no-reason` | `Localization.failure`, for a problem with no reason |
 
 ## Remote translations
 
