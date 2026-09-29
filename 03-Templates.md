@@ -61,7 +61,7 @@ Inside text nodes:
 <p>Hello {{ name }}, legal: {{{ legalHtml }}}, signed {{{{ signatureNode }}}}</p>
 ```
 
-Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text; `\{` escapes a brace. `{{{ }}}` accepts any value: non-strings are stringified, and `null`/`undefined` render nothing in all three forms.
+Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text, and a backslash writes the character after it as it is: `\{{ x }}` shows the braces, `\\` a backslash, and a text ending in a lone backslash does not parse. A quoted string inside an expression has no escapes. `{{{ }}}` accepts any value: non-strings are stringified, and `null`/`undefined` render nothing in all three forms.
 
 ## Command attributes
 
