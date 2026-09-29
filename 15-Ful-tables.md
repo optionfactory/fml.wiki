@@ -154,9 +154,9 @@ The panel is one of four states and only ever one shows: the initial panel befor
 
 `ful-pagination` and `ful-sorter` are ordinary elements the table composes, usable alone by listening to their events:
 
-- `ful-pagination`: `total`, `current`, `pages` (max rendered page buttons, default 5). Emits **`page:requested`** (cancelable), with `{ value: <0-based page> }`, from page buttons, prev/next and the reload button.
+- `ful-pagination`: `total`, `current`, `pages` (max rendered page buttons, default 5). Emits **`page:requested`**, with `{ value: <0-based page> }`, from page buttons, prev/next and the reload button.
   The page being shown carries `aria-current="page"` and is filled with `--ful-active-bg`. It stays enabled: clicking it asks for nothing rather than being a dead control.
-- `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`** (cancelable), with `{ value: { sorter, order } }`.
+- `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`**, with `{ value: { sorter, order } }`.
 
 Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics.
 
