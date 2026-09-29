@@ -23,24 +23,30 @@
 
 ## Attributes
 
-`loader`, `autoload`, `page-size` and the `filters`, `caption`, `empty` and `footer` slots are listed under [`ful-table`](24-Element-reference#ful-table) in the element reference. The table reads a few more with `getAttribute` at the upgrade, which the reference does not list:
+`loader`, `autoload`, `page-size`, `src`, `method` and the `filters`, `caption`, `empty` and `footer` slots are listed under [`ful-table`](24-Element-reference#ful-table) in the element reference. The table reads a few more with `getAttribute` at the upgrade, which the reference does not list:
 
 | Attribute | Default | Description |
 |---|---|---|
-| `src` |  | endpoint url; absent → an in-memory loader fed through `withLoader` |
-| `method` | `GET` | http method of the remote loader |
 | `response-mapper` |  | registry component key, `(response) => ({ data, size })`, applied to the remote loader's parsed json body |
 | `table-*` |  | forwarded, stripped, onto the inner `<table>` (`table-class` merges) |
 
 The `schema` slot is required: a `<template slot="schema">` holding one `<schema>`, described below. The content of the `filters` slot is wrapped in a generated `ful-form`.
 
-`page-size` is the one attribute that stays live after the upgrade: writing it, as an attribute or as the `pageSize` property, reloads from the first page, since the page index means nothing under a new size. That is what a rows-per-page control is:
+`page-size`, `src` and `method` stay live after the upgrade. Writing `page-size`, as an attribute or as the `pageSize` property, reloads from the first page, since the page index means nothing under a new size. That is what a rows-per-page control is:
 
 ```js
 picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
 ```
 
 A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
+
+Writing `src` or `method`, as attributes or as properties, builds the loader again through the same `loader` component and reloads from the first page, keeping the size, the sort and the filters. That is how one table follows a selection:
+
+```js
+customers.addEventListener('change', (e) => { shipments.src = `/api/customers/${e.detail.value}/shipments`; });
+```
+
+As with the size, a table that has not been asked to load yet only builds the new loader.
 
 ## The schema
 
