@@ -1,10 +1,10 @@
 # Theming
 
-`ful.css` is the whole design system in one stylesheet: no bootstrap, no icon fonts, no javascript.
+`ful.css` is the whole design system in one stylesheet, with no other stylesheet, icon font or javascript to load.
 
-Two ideas carry all of it. Every visual decision hangs off a `--ful-*` custom property, and the styling hooks are the style-only tags the templates render, such as `ful-control-group`, `ful-affix`, `ful-badge` and `ful-note`.
+It rests on two ideas. Every visual decision hangs off a `--ful-*` custom property, and the styling hooks are the style-only tags the templates render, such as `ful-control-group`, `ful-affix`, `ful-badge` and `ful-note`.
 
-What matters about the second idea is that the chrome matches the **rendered structure**, not a list of host tags. A component's css anchors on whatever hosts its pieces, as `*:has(> ful-control-group)` and `*:has(> ful-toast)` do. A subclass under any tag of your own therefore keeps the look, and so does foreign markup built from the same tags. Only the pre-render flash guards stay tag-based.
+What matters about the second idea is that the chrome matches the **rendered structure**, not a list of host tags. A component's css anchors on whatever hosts its pieces, as `*:has(> ful-control-group)` and `*:has(> ful-toast)` do. A subclass under any tag of your own therefore keeps the look, and so does foreign markup built from the same tags. The pre-render flash guards are tag-based, and so are a few rules keyed on a host itself: the menu's placement, the hiding of an empty toast region, the loading state of the sectioned components and the table's sort arrows.
 
 Those guards keep an element invisible until it has rendered, rather than letting it show markup the author never meant to be seen:
 
@@ -58,7 +58,7 @@ Base palette, defined on `:root`:
 | `--ful-accent-ink` | the accent in light, lifted 55% toward white in dark | the accent **as text**: ghost outlines, done steps, success toasts, hover chips |
 | `--ful-muted-color` | `light-dark(#495057, #adb5bd)` | muted ink (resting tabs, quiet labels) |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
-| `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `#dc3545` + derived | the invalid ring and error text |
+| `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `light-dark(#dc3545, #ea868f)` + derived | the invalid ring and error text |
 | `--ful-error-*` / `--ful-warning-*` | red / amber triads, `light-dark()` pairs like the rest | `ful-errors` banner, `ful-field-warning` |
 | `--ful-scrollbar-*` | width `12px`, track `--ful-disabled-bg`, thumb `--ful-active-bg` | dropdown scrollbar |
 | `--ful-controls-bg/-border-width/-border-radius/-border-color` | alias the base tokens | the control chrome |
@@ -147,7 +147,7 @@ Components alias or extend the base tokens under their own prefixes, so one widg
 | `--ful-radio-group-label-*` | radio card borders and the checked card's background |
 | `--ful-button-*` | the opt-in button chrome: height, borders, colors, hover pair |
 
-The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so filter rows never jiggle when the operator changes; `--ful-filter-operator` is the css *anchor name* their popovers attach to, not a themable token.
+The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so filter rows never jiggle when the operator changes.
 
 ## Icons
 
@@ -182,27 +182,28 @@ Components render structure, classes are yours to add. The hooks that carry styl
 - `ful-affix`: a cell inside the row, for icons, `@` signs and buttons.
 - labels: the field's real `<label>`/`<legend>` is styled directly, `required` adds the `*` marker through `::before`.
 - internal parts also carry `data-ref` attributes such as `[data-ref=dropzone]` and `[data-ref=value1]`. They are handy for targeted overrides, but they are the components' internals rather than a promised api, so prefer the tokens and the tags.
-A `ful-item-list` row is as tall as a control, so a readonly field showing nothing but its list lines up with an ordinary input beside it. The height follows `--ful-controls-height` and `--ful-controls-border-width`, so a denser theme takes the rows with it. A focused row is outlined in `--ful-active-bg` rather than wearing `--ful-focus-box-shadow`, the one place the library departs from that ring: the row is filled with the accent, and a translucent ring of the same accent would read as a smudge against it.
-
 - the disclosure and navigation family adds its own: `ful-note` (the tooltip bubble, or its `.ful-note` class on any element, sized by `--ful-note-gap` and `--ful-note-callout-size`), `ful-toast` (a toast item, whoever hosts them being the region), `ful-tablist`, `ful-accordion-group`, `ful-steps`, `ful-table-wrapper`, `ful-pagination-bar`, `ful-radio-list` and `ful-empty` (the stand-in for content that is not there, in an empty table and an empty dropdown alike).
 - `ful-spinner` is a style-only tag entirely: the glyph is its own pseudo-element, the label its light-dom children, `role="status"` (and any name) the author's to carry.
 
-### Buttons
+A `ful-item-list` row is as tall as a control, so a readonly field showing nothing but its list lines up with an ordinary input beside it. The height follows `--ful-controls-height` and `--ful-controls-border-width`, so a denser theme takes the rows with it. A focused row is outlined in `--ful-active-bg` rather than wearing `--ful-focus-box-shadow`, the one place the library departs from that ring: the row is filled with the accent, and a translucent ring of the same accent would be hard to see against it.
 
-The opt-in class chrome is `.ful-button`, with its `.ghost` and `.soft` mirrors:
-
-| class | look |
-|---|---|
-| `.ful-button` | a filled primary resting on the accent pair |
-| `.ghost` | an accent outline that fills on hover |
-| `.soft` | a neutral fill that turns accent on intent, which is what the dialog's own answer buttons use |
-
-All three theme through `--ful-button-*` and carry the canonical focus halo and disabled dimming. Any `button` or `a` wears them. Anchors have no `:disabled`, so `aria-disabled="true"` is what dims those.
-
-The other one is `.ful-stacked`, on a `ful-checkbox`, which lays the choice out the way every other field is laid out: the label above and the control below it, a control tall, so a checkbox or a switch in a column of inputs lines up with them instead of sitting on one short line of its own. The control is drawn a little larger there, having no box around it to give it presence. Without the class the label stays beside the control, which is the right shape for a checkbox on a line of its own.
+`.ful-stacked`, on a `ful-checkbox`, lays the choice out the way every other field is laid out: the label above and the control below it, a control tall, so a checkbox or a switch in a column of inputs lines up with them instead of sitting on one short line of its own. The control is drawn a little larger there, having no box around it to give it presence. Without the class the label stays beside the control, which is the right shape for a checkbox on a line of its own.
 
 ```html
 <ful-checkbox class="ful-stacked" name="urgent" type="switch">Urgente</ful-checkbox>
 ```
+
+### Buttons
+
+The opt-in class chrome is `.ful-button`, with its `.ghost`, `.soft` and `.small` modifiers, which apply only alongside it:
+
+| class | look |
+|---|---|
+| `.ful-button` | a filled primary resting on the accent pair |
+| `.ful-button.ghost` | an accent outline that fills on hover |
+| `.ful-button.soft` | a neutral fill that turns accent on intent |
+| `.ful-button.small` | a shorter button in a smaller font |
+
+All of them theme through `--ful-button-*` and carry the canonical focus halo and disabled dimming. Any `button` or `a` wears them. Anchors have no `:disabled`, so `aria-disabled="true"` is what dims those.
 
 When [building your own components](21-Extending-elements), reuse `ful-control-group` and `ful-affix` in your template: the chrome, focus and disabled styling arrive for free, and your control stays themeable by the same tokens.

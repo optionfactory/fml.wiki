@@ -15,7 +15,7 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the file name(s); read-only in effect, since only a falsy assignment clears and filenames cannot select files |
+| `value` | string |  | the file names: an array when `multiple`, else the first name or `null`; read-only in effect, since only a falsy assignment clears and filenames cannot select files |
 | `accept` | csv |  | the native picker's vocabulary: extensions matched case-insensitively against file names, mime types and `image/*`-style families matched against the file's type |
 | `multiple` | presence |  | multiple files |
 | `max-files` | number |  | inclusive cap on the count |
@@ -30,13 +30,13 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 `default` (label), `info`, `before`/`after` (inside `ful-affix`), and:
 
-- **`dropzone`**: a fully custom drop area. Slot content replaces the default; the host still receives a `dragover` attribute while a drag hovers, as the styling hook, and drops anywhere on it land in the field.
+- **`dropzone`**: a fully custom drop area, shown only when the host also carries the `dropzone` attribute. Slot content replaces the default; the host still receives a `dragover` attribute while a drag hovers, as the styling hook, and drops anywhere on it land in the field.
 
 - **`items`**: a template replacing the stock row of the `ful-item-list`, the same way `ful-select` takes one.
 
 Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzone-label`. Clicking anywhere in either kind opens the native picker, so both carry a pointer cursor.
 
-A field that is `readonly` or `disabled` shows no dropzone at all: it is an affordance for a gesture the field refuses, and unlike the input beside it holds nothing to read. The picker button parts with the two claims: `readonly` drops it, the value being fixed, and `disabled` keeps it dimmed, the way the platform dims its own. The remove button on each row goes with them. With `item-list` the two claims part company: a **readonly** field is its list, the control group going because the value is fixed and the rows already carry the names, the way `ful-select` behaves. A **disabled** one keeps its control, dimmed, since disabled says the control is unavailable rather than absent. Without an item list the input stays under either claim, being then the only place a name appears.
+A field that is `readonly` or `disabled` shows no dropzone at all: it is an affordance for a gesture the field refuses, and unlike the input beside it holds nothing to read. The picker button parts with the two claims: `readonly` drops it, the value being fixed, and `disabled` keeps it dimmed, the way the platform dims its own. The remove button on each row goes with them. With `item-list` the two claims differ: a **readonly** field is its list, the control group going because the value is fixed and the rows already carry the names, the way `ful-select` behaves. A **disabled** one keeps its control, dimmed, since disabled says the control is unavailable rather than absent. Without an item list the input stays under either claim, being then the only place a name appears.
 
 ### The items template
 
@@ -90,8 +90,8 @@ A last styling note: the stock `ful-item` paints on `--ful-active-bg`, so second
 
 ```js
 input.files;                 // FileList
-await form.submit();          // files travel through FormData (multipart), not json:
-                              // give the form a loader that submits multipart, or map values yourself
+await form.submit();          // the default loader posts json: the field contributes its value, the file names;
+                              // give the form a loader that submits multipart to send the files themselves
 ```
 
 ## Constraints

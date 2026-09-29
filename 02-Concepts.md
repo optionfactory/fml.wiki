@@ -58,7 +58,7 @@ A scope is one value, an `ExpressionEvaluator`, holding two things:
 - the **modules** a call like `#l10n:t('key')` resolves against.
 - the **data stack** a bare identifier like `user.name` resolves against, innermost first.
 
-`withOverlay(data)` pushes a layer and returns a new evaluator; nothing is mutated, so a `data-tpl-each` can widen the scope for one subtree without affecting the rest of the render. A bare identifier that no layer carries is `undefined`. `window`, `document` and `fetch` are not reachable, because only the stack is consulted.
+`withOverlay(data)` pushes a layer and returns a new evaluator; nothing is mutated, so a `data-tpl-each` can widen the scope for one subtree without affecting the rest of the render. A bare identifier that no layer carries is `undefined`, so a bare `window`, `document` or `fetch` is not the global: a name is looked up on the stack alone. That is how names resolve, not a sandbox; member access still reaches the page, as the trust boundary above says.
 
 ## The component model
 
@@ -118,9 +118,9 @@ sequenceDiagram
     R-->>P: ftl:ready (once the queue drains)
 ```
 
-Three consequences worth holding on to:
+Three consequences:
 
-- **`render` receives the slots alone.** It builds the dom. The base then applies the declared attributes onto the properties, in declaration order, so every setter runs against a dom that exists. A render needing a declared value while it builds asks `declared(name)`.
+- **`render` receives the slots alone.** It builds the dom. The base then applies the observed attributes onto the properties, in declaration order, so every setter runs against a dom that exists. A render needing a declared value while it builds asks `declared(name)`.
 - **Properties become writable only after the render.** Writing a property before the upgrade is not supported; writing an *attribute* before it is, and lands in the snapshot the base applies.
 - **A render that throws leaves the element half-built and shut.** The properties never go live, so a later attribute write cannot reach setters that assume pieces the failed render never created.
 
@@ -144,7 +144,7 @@ In practice it settles immediately for almost everything. Formatted markup puts 
 
 An element inserted into an already-parsed page usually passes the test on the spot, since something already follows one of its ancestors, so dynamic insertion costs nothing extra.
 
-### A queue that grows while it drains
+### The upgrade queue
 
 `connectedCallback` does not render. It puts the element on the registry's queue, and the queue does the rest.
 
@@ -178,14 +178,14 @@ ftl.registry
     .configure();
 ```
 
-Definitions made before `configure()` are deferred, so import order never matters. After it, they take effect immediately. An element resolves its templates and its components through **the registry that defined it**, so a `new Registry()` is a working host for its own elements.
+Definitions made before `configure()` are deferred, so import order never matters. After it, they take effect immediately. An element resolves its templates and its components through **the registry that defined it**, so a `new Registry()` can host its own elements. The waits below cover `ftl.registry` alone: `Rendering.waitFor` does not see another registry's upgrades, which that registry answers through its own `whenUpgraded(el)` and `ready()`. Each registry dispatches its own `ftl:ready` on the document.
 
 Three ways to wait:
 
 | you want | use |
 |---|---|
 | the whole page rendered | `ftl:ready`, or `await ftl.registry.ready()` |
-| one element rendered | `await ftl.Rendering.waitFor(el)` |
+| an element and its descendants rendered | `await ftl.Rendering.waitFor(el)` |
 | an element's children rendered | `await ftl.Rendering.waitForChildren(el)` |
 
 `ready()` never rejects: it means the queue drained. `Rendering.waitFor` rejects with whatever the upgrade threw.
@@ -263,9 +263,9 @@ flowchart TD
     form -->|"context names nothing"| banner["ful-errors banner"]
 ```
 
-A `problem`'s `context` is a field name, which is what lets a form route each message to the input it belongs to rather than dumping everything in a banner. On the transport side the vocabulary is narrow and deliberate: `CONNECTION_PROBLEM` means the transport refused to deliver, `UNEXPECTED_PROBLEM` means code in the request chain threw, `GENERIC_PROBLEM` carries a served status whose body did not match the contract.
+A `problem`'s `context` is a field name, which is what lets a form route each message to the input it belongs to rather than dumping everything in a banner. On the transport side the vocabulary is narrow and deliberate: `CONNECTION_PROBLEM` means the transport refused to deliver, `UNEXPECTED_PROBLEM` means code in the request chain threw, `UNMARSHALING_PROBLEM` means the response body could not be read as the requested type, `GENERIC_PROBLEM` carries a served status whose body did not match the contract.
 
-Render failures are their own shape: a `RenderError` carries one frame per nesting level, each naming the directive, its expression and the node's open tag, chained through `cause` from the outermost nesting down to the expression that failed. A chain keeps its three innermost frames, the ones that name the failure site, and sets `truncated` when it dropped the outer ones, so a deeply nested render does not produce an unreadable wall. The node's markup is available on `.html` when you ask for it, and is deliberately not in the message, so a crash report never ships rendered page data.
+Render failures are their own shape: a `RenderError` carries one frame per nesting level, each naming the directive, its expression and the node's open tag, chained through `cause` from the outermost nesting down to the expression that failed. A chain keeps its three innermost frames, the ones that name the failure site, and sets `truncated` when it dropped the outer ones, so the message of a deeply nested render stays at three frames. The node's full markup is available on `.html` when you ask for it and is not in the message; the open tag in the message still carries the node's attributes, including any value an earlier directive set on it.
 
 ## The styling model
 
@@ -277,7 +277,7 @@ Everything it ships is inside a cascade layer, and the order is declared first i
 @layer ful.theme, ful.components, ful.hidden;
 ```
 
-The consequence is the whole override contract: **any rule your page writes outside a layer beats all of ful's, whatever it selects.** A bare `ful-badge { padding: 0 }` wins over the library's `ful-control > ful-badge` without an arms race over specificity. A page that layers its own styles decides instead by declaring its layer after ful's.
+The consequence is the whole override contract: **any rule your page writes outside a layer beats all of ful's, whatever it selects.** A bare `ful-badge { padding: 0 }` wins over the library's `ful-control > ful-badge` although its selector is less specific. A page that layers its own styles decides instead by declaring its layer after ful's.
 
 Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `ful-field-error`, rather than class names, so a component that renders the same structure is themed for free. They also hook one custom state: the base marks an element `rendered` when its render completes, and the stylesheet keeps an element invisible until then, so nothing flashes unstyled and nothing appears empty. Colours, spacing and density come from `--ful-*` custom properties, with `light-dark()` handling the dark scheme.
 
@@ -292,7 +292,7 @@ Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `fu
 | claims are the author's alone | to match native `disabled` semantics exactly | the property reflects your claim; ask `matches(':disabled')` for the effective state |
 | `null` is the empty value | one answer to "nothing here", across every field | never test for `undefined` |
 | problems carry a `context` | server errors belong next to the field that caused them | your endpoint's error shape decides how good your form's errors look |
-| everything ships in a cascade layer | a consumer must be able to override without a specificity war | your unlayered rules always win |
+| everything ships in a cascade layer | a consumer must be able to override without matching ful's selectors | your unlayered rules always win |
 | expressions are not a sandbox | they are program text, like a script tag | never build an expression out of untrusted data |
 
 ## Where to go next

@@ -1,6 +1,6 @@
 # ful-form
 
-`ful-form` is a central execution barrier for its fields: it wraps them in a native form, hijacks submission, routes it through an async pipeline, and maps typed failures back onto the fields.
+`ful-form` wraps its fields in a native form, takes over its submission, runs it through an async pipeline that handles one submit at a time, and maps typed failures back onto the fields.
 
 ## Structure
 
@@ -32,11 +32,11 @@ Two things follow. Layout and the dom are different questions, so anything walki
 
 ## values
 
-The `values` property is the two-way bridge between flat named controls and nested javascript objects. A control named `company.departments.0.name` is one control with one name; the object around it is assembled on the way out and taken apart on the way in.
+The `values` property reads flat named controls into a nested javascript object, and writes such an object back onto the controls. A control named `company.departments.0.name` is one control with one name; the object around it is assembled on the way out and taken apart on the way in.
 
 **Reading** collects every named, enabled control in `form.elements` and assembles them along their dotted paths. A numeric segment builds an array rather than an object, so `company.departments.0.name` arrives as `company.departments[0].name`.
 
-Four conversions happen on the way:
+Five conversions happen on the way:
 
 | in the dom | in the object |
 |---|---|
@@ -44,10 +44,11 @@ Four conversions happen on the way:
 | a checkbox | a boolean |
 | a radio group with nothing checked | `null`, with the key kept |
 | any control carrying `data-ful-bind-type="boolean"` | `'true'` / `'false'` cast to a real boolean |
+| a native `<select multiple>` | an array of the selected values |
 
-Those four are the extraction's own. A field can also shape its value before the extraction reads it: `ful-input type="decimal"` answers a dot whatever separator was typed, and `v-type="number"` answers a number rather than a string (see [inputs](11-Ful-inputs#number-fields)).
+Those five are the extraction's own. A field can also shape its value before the extraction reads it: `ful-input type="decimal"` answers a dot whatever separator was typed, and `v-type="number"` answers a number rather than a string (see [inputs](11-Ful-inputs#number-fields)).
 
-**Writing** reverses it. The object is flattened back to dotted keys and each value lands on its control: radios check by value, checkboxes by boolean, everything else by assignment.
+**Writing** reverses it. The object is flattened back to dotted keys and each value lands on its control: radios check by value, checkboxes by boolean, a multiple select selects the options the array names, everything else by assignment.
 
 The flattening stops descending at any path that is itself a field name. That is what lets one component own a whole object: give a field the name `address` and it receives the entire address, rather than the form trying to find an `address.city` control that does not exist.
 
@@ -64,9 +65,11 @@ form.values = payload;  // fill the form from a server payload
 |---|---|
 | `extractFrom(form, submitter?)` | the getter above: every named, enabled control assembled into a nested object |
 | `mutateIn(form, values)` | the setter above: a nested object flattened back onto the controls |
-| `mutate(values, path, value)` | writes one dotted path into a nested object |
-| `flatten(values)` | a nested object as a map of dotted paths |
-| `errors(form, problems)` | the error routing described below |
+| `extract(el)` | the value of one control, with the conversions above |
+| `mutate(el, value)` | writes one value into one control, the inverse of `extract` |
+| `providePath(result, path, value)` | writes one dotted path into a nested object |
+| `flatten(values, prefix, stops)` | a nested object as a map of dotted paths, not descending below any path in the `stops` set |
+| `errors(form, problems, scrollOnError?)` | the error routing described below |
 
 Reach for it directly when the form is not a `ful-form`, a plain `<form>` in a dialog being the usual case, and you want the same nesting rules.
 
@@ -74,7 +77,7 @@ Reach for it directly when the form is not a `ful-form`, a plain `<form>` in a d
 
 ```mermaid
 flowchart TD
-    S0["submit button, or Enter in a field"] --> S1["spinner on:<br/>spinners show, submit/reset disable"]
+    S0["submit button, or Enter in a field"] --> S1["spinner on:<br/>spinners show, submit/reset held off"]
     S1 --> S2["loader = component(loader attribute)"]
     S2 --> S3["values = extract(form, submitter)"]
     S3 --> S4["request = loader.prepare(values)"]
@@ -82,7 +85,7 @@ flowchart TD
     E1 -- "preventDefault()" --> R["spinner rolls back, stop"]
     E1 -- continue --> S5["errors = []"]
     S5 --> E2["submit:requested<br/>(async, at most one listener,<br/>its value becomes a local response)"]
-    E2 --> S6["response = loader.submit(request)"]
+    E2 --> S6["response = loader.submit(request, form, response)"]
     S6 --> S7["response = loader.transform(response)"]
     S7 --> E3["submit:success"]
     S6 -- "any throw" --> E4["submit:failure"]
@@ -96,14 +99,14 @@ A submit, whether from a button or from Enter in a field, since the fields submi
 
 | # | step | what happens |
 |---|---|---|
-| 1 | spinner on | every `ful-spinner` descendant un-hides and the submit and reset buttons disable. Spins nest: a caller's own `spinner(true)` may wrap a submit, and only the outermost restores |
+| 1 | spinner on | every `ful-spinner` descendant un-hides and the submit and reset buttons are held off (`aria-disabled`, see below). Spins nest: a caller's own `spinner(true)` may wrap a submit, and only the outermost restores |
 | 2 | loader | `registry.component(loader).create(form)`: a `RemoteJsonFormLoader` when `action` is set, a `LocalFormLoader` otherwise |
 | 3 | extract | `values = Bindings.extractFrom(form, submitter)` |
 | 4 | prepare | `request = await loader.prepare(values, form)`, where the `request-mapper` runs |
 | 5 | `submit` fires | cancelable, detail `{ submitter, values, request }`. `preventDefault()` aborts the pipeline and rolls the spinner back. This is the client-side gate |
 | 6 | clear | `errors = []` |
 | 7 | `submit:requested` fires | async, through `fireAsync(el, evt, { mode: 'pipeline' })`: at most one listener, awaited here. Its resolved value **is the response** of a local form, and it may also replace `e.detail.request` |
-| 8 | transmit | remote: `http-client` posts `request` as json. Local: the listener's value |
+| 8 | transmit | `response = await loader.submit(request, form, response)`. Remote: `http-client` sends `request` as json with the form's `method`. Local: the listener's value, passed as the third argument |
 | 9 | transform | `response = await loader.transform(response, form)`, where the `response-mapper` runs |
 | 10 | `submit:success` fires | detail `{ submitter, values, request, response }` |
 |  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }`. An httpc `Failure` additionally routes its `problems` into `errors` |
@@ -150,7 +153,7 @@ A field error whose context names no element at all joins the banner rather than
 
 **Global errors** are everything else. Their reasons are joined by newline into every `ful-errors` banner, which is then unhidden.
 
-**`ful-errors` is yours to place.** It is a style-only tag, not an element, and nothing renders it for you: a form without one shows its field errors and drops everything else on the floor. Put one where the summary belongs, hidden, and the routing fills and reveals it:
+**`ful-errors` is yours to place.** It is a style-only tag, not an element, and nothing renders it for you: a form without one shows its field errors and does not show the other problems anywhere. Put one where the summary belongs, hidden, and the routing fills and reveals it:
 
 ```html
 <ful-form action="/api/ledger" method="POST">
@@ -169,11 +172,11 @@ Everything the routing touches is the form's own: extraction, the validity reset
 ```js
 form.errors = [
     { type: 'FIELD_ERROR', context: 'user.email', reason: 'already taken' },
-    { type: 'GENERIC', context: null, reason: 'try later' },
+    { type: 'GENERIC_PROBLEM', context: null, reason: 'try later' },
 ];
 ```
 
-The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exception.problems` has exactly this shape, so a `RemoteJsonFormLoader` form wired to an endpoint speaking `application/failures+json` needs no mapping code at all. A `Failure` is also the expected outcome of a refused submit, so it is not warned about: the console stays quiet on a server 422 whose problems just landed on the fields, and speaks only when the failure was nobody's plan.
+The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exception.problems` has exactly this shape, so a `RemoteJsonFormLoader` form wired to an endpoint speaking `application/failures+json` needs no mapping code at all. A `Failure` is also the expected outcome of a refused submit, so it is not warned about: the console stays quiet on a server 422 whose problems just landed on the fields, and warns only when the failure is anything other than a `Failure`.
 
 ## Methods and properties
 
@@ -184,7 +187,7 @@ The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exce
 | `errors` | setter, routes problems (no getter) |
 | `submit(submitter?)` | run the pipeline programmatically |
 | `reset()` | the inner form's native reset (fields restore their markup `value`) |
-| `spinner(bool)` | toggle spinners and submit buttons |
+| `spinner(bool)` | toggle spinners and hold submit and reset buttons off |
 
 ## Custom loaders
 
@@ -192,7 +195,7 @@ The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exce
 ftl.registry.defineComponent('loaders:form-mine', {
     create: (form) => ({
         prepare: async (values, form) => ({ ...values, ts: Date.now() }),
-        submit: async (request, form) => myApi(request),
+        submit: async (request, form, response) => myApi(request),
         transform: async (response, form) => response.data,
     }),
 });
@@ -200,3 +203,5 @@ ftl.registry.defineComponent('loaders:form-mine', {
 ```html
 <ful-form loader="loaders:form-mine">...</ful-form>
 ```
+
+The third argument of `submit` is whatever a `submit:requested` listener answered, `undefined` when there is none; a loader with nothing to send returns it unchanged.

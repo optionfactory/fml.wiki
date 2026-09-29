@@ -1,14 +1,14 @@
 # Disclosures: tooltips, dialogs, drawers, menus, toasts
 
-The five overlay components. Each sits on a platform feature rather than reimplementing it: tooltips and menus on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
+The five overlay components. Each is built on a platform feature rather than reimplementing it: tooltips and menus on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
 
-All five theme through `--ful-*`, localize their own chrome, and anchor their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
+All five theme through `--ful-*`, localize their own chrome, and anchor most of their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The exceptions are keyed on the host tag: the menu (`ful-menu[popover]`), the hiding of an empty `ful-toasts` region, and the loading state of the dialog and the drawer. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
 
 ## ful-tooltip
 
 ![a field label carrying an info button, its note open beside it](images/tooltip.png)
 
-An icon button that toggles a short explanation. Its usual home is a field's `info` slot, where it rides the label's line.
+An icon button that toggles a short explanation. Its usual home is a field's `info` slot, where it sits on the label's line.
 
 ```html
 <ful-input name="vat">
@@ -44,7 +44,7 @@ The library paints a small set of names, listed under [theming](20-Theming). A n
 
 The library places the note itself on every platform, rather than leaving it to CSS anchor positioning as the select's dropdown and the filter menus do. The reason is the callout below: it has to point at the trigger wherever the viewport left room for the note, and a pseudo-element cannot read an anchor outside its own containing block, so the position is measured rather than declared. The note is placed on the side `placement` picks, centred on the trigger, clamped into the viewport and following the trigger on scroll and resize.
 
-For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, or nothing at all, since the chrome also matches the button that precedes a note.
+For styling, the bubble is the `ful-note` tag (or the `.ful-note` class on anything), and the trigger is the `.ful-tip` class, which the tooltip renders on a `span role="button"`. In markup of your own the class can be left out on a `button`, since the chrome also matches the button that precedes a note.
 
 A note holds more than a line where it needs to. Block content sits flush inside the padding, the leading margin of the first child and the trailing margin of the last being trimmed, while the spacing between them stays. Page css that sets margins on `p` or `ul` outside a cascade layer overrides that, as it overrides everything else the library paints.
 
@@ -69,7 +69,7 @@ A centred modal that asks a question: a header, a body, and buttons that answer 
 `ask()` and `open()` both return a promise that resolves with how the dialog ended, one object for every ending:
 
 ```js
-{ dismissed: true,  result: null,        response: null }   // Escape, or the close button
+{ dismissed: true,  result: null,        response: null }   // Escape, the close button, a backdrop click, or a data-result="" button
 { dismissed: false, result: 'published', response: null }   // the data-result of the button pressed
 { dismissed: false, result: null,        response: {…} }    // a submit, under close-on-submit
 ```
@@ -85,7 +85,11 @@ if (!dismissed && 'published' === result) {
 
 Three facts do not fit in one slot, which is why the answer is an object rather than a bare result. A save that answers with no body at all, a 204, is a `null` response, and a `null` that also had to mean "cancelled" could not tell the two apart.
 
-A dialog with a `header` names itself through its heading, which is what a reader announces on opening; one without a heading is yours to name, through `aria-label` of your own on the host.
+A dialog with a `header` names itself through its heading, which is what a reader announces on opening; one without a heading is yours to name, through `aria-label` of your own on the host. The `header` slot puts content in the header before the title.
+
+`requires-answer` is for a dialog that must be answered: the close button is not rendered, and Escape and a backdrop click do not close it, so the only way out is a button carrying a result.
+
+`close(result)` closes the dialog from code. A result answers as the button carrying that `data-result` would; no result, or an empty one, is a dismissal.
 
 ### Asking from a button
 
@@ -93,7 +97,7 @@ The dialog above lives in the page. A question asked from code, with no markup o
 
 ```js
 if (await ful.Dialog.confirm('Delete this page?', 'It is removed from client sites.', { confirm: 'Delete' })) {
-    await delete();
+    await deletePage();
 }
 const answer = await ful.Dialog.ask('Publish?', 'The ledger becomes immutable.', [
     ['later', 'Later'],
@@ -123,7 +127,7 @@ A dialog that leaves the document while open answers its waiters with a dismissa
 
 Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`. The width is declared on the dialog itself rather than on `:root`, so see [Theming](20-Theming#the-overlay-geometry-is-not-on-root) for where to override it.
 
-Opening fires [`section:requested`](18-Async-sections) on the body, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
+Opening fires [`section:requested`](18-Async-sections) on the host, with the body as `detail.section`, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
 
 `update(callback)` is the imperative half of the same thing, and the drawer's method on this surface. It opens the dialog on a loading ring, awaits your callback and shows what it returns, or the problems of a rejection, which still reaches you.
 
@@ -162,7 +166,7 @@ One platform detail worth knowing when you place a dialog. Form ownership follow
 
 ![a panel filling the inline end side of the viewport, titled, with a close button and delivered content](images/drawer.png)
 
-The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading. The release candidates knew it as `title`, which is the global html attribute whose advisory text would hover over the whole drawer as a tooltip: rename it, the changelog is the migration.
+The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading.
 
 `update(header, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
 
@@ -183,9 +187,9 @@ const content = await drawer.update('The counterpart', async () => {
 
 It resolves with the content section, already in the document, which is where you wire up whatever you just rendered. A rejection instead renders the problems' reasons in the drawer's alert section.
 
-Overlapping updates race nothing: a superseded delivery paints nothing at all, and a superseded rejection still reaches its own caller without touching the drawer.
+Overlapping updates do not interfere: a superseded delivery paints nothing at all, and a superseded rejection still reaches its own caller without touching the drawer.
 
-`update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the content section instead, so the two ways of filling a drawer never both fire.
+`update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the host instead, with the content section as `detail.section`, so the two ways of filling a drawer never both fire.
 
 `close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
 

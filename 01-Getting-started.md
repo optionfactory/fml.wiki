@@ -129,7 +129,7 @@ Measured on an ordinary page, 25 fields, gzip, median of five runs:
 
 The trade is **a blank page and then everything, against the page immediately and a form that fills in slightly later.** The blocking script gets the form working first and pays for it with first paint: nothing at all appears, header and prose included, until the library has downloaded and run.
 
-So pick by what the page mostly is. A page that is mostly form gains from the blocking script. A page with content around the form gains from modules. On a fast connection it is a wash either way.
+So pick by what the page mostly is. A page that is mostly form gains from the blocking script. A page with content around the form gains from modules. On a fast connection the difference is small either way.
 
 **`modulepreload` is worth adding, with a caveat.** Without it the browser fetches the entry, parses it, discovers its three imports and only then fetches those, which is a round trip that buys nothing:
 
@@ -210,7 +210,7 @@ ftl.registry
 <p>{{ #text:concat(' ', 'Hello', 'world') }}</p>
 ```
 
-There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {count: 3})` comes from. See [Localization](06-Localization).
+There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {'count': 3})` comes from. See [Localization](06-Localization).
 
 ## Browser support
 

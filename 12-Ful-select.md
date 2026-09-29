@@ -21,9 +21,11 @@ Where options come from is the `loader` attribute (registry component key, defau
 
 | Setup | Strategy |
 |---|---|
-| `<select slot="options">` slotted | **in-memory**: the options *are* the data, `[value, label]` per row |
+| `<select slot="options">` slotted | **in-memory**: the options *are* the data, one `{ key, label, metadata }` entry per `<option>`: the key is its `value` (its text when absent), the label its text, no metadata |
 | `src` (+ `method`, default `POST`) | **remote**: fetched once through the `http-client` component, kept in memory |
-| `src` + `mode="chunked"` | **partial remote**: queried per search (`load(needle)`), keys resolved individually (`exact`) |
+| `src` + `mode="chunked"` | **partial remote**: one request per search (`load(needle)`) and one per key lookup (`exact(...keys)`) |
+
+In chunked mode each request goes to `src` with the configured `method` and carries its question as query parameters: a search sends the typed text as `s` (omitted for the empty search), a key lookup sends every key as a repeated `k` (`?k=it&k=fr`). The response goes through the same mapping as a whole-vocabulary fetch.
 
 Remote-specific attributes:
 
@@ -76,7 +78,7 @@ A valueless `revision` with no `revision` component defined logs a console warni
 ftl.registry.defineComponent('loaders:countries', {
     create: (el, { options }) => ({
         // every method answers { key, label, metadata } entries
-        async prefetch() {},                     // optional warm-up, awaited at render
+        async prefetch() {},                     // optional warm-up, started at render, not awaited
         async load(needle) { return entries; },  // nullish needle: the whole vocabulary
         async exact(...keys) { return entries; },// label keys assigned without opening the list
     }),
@@ -121,7 +123,7 @@ The `value` **attribute** is always a comma separated list of keys, single or mu
 
 **A key never contains a comma.** The attribute is the list, so a comma in a key is a key that cannot be written back into markup, and a server-rendered page could never preselect it. `value="a,b"` is two keys, and keys are trimmed.
 
-The one key the trimming used to eat is the empty one. A single select reads a present but empty attribute as the key `''`, the one an `<option value="">` carries, where an absent attribute stays no selection; a multiple select reads it as no keys. A server-rendered "no category" needs no sentinel key mapped back on the client.
+An empty attribute is not the same as an absent one. A single select reads a present but empty attribute as the key `''`, the one an `<option value="">` carries, where an absent attribute stays no selection; a multiple select reads it as no keys. A server-rendered "no category" needs no sentinel key mapped back on the client.
 
 The property does not split, since splitting there would quietly truncate a single select to its first key. It warns instead, once per element, so an illegal key is loud rather than silently unable to round-trip.
 
@@ -190,7 +192,7 @@ The highlighted option is announced through `aria-activedescendant`; opening hig
 
 An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
 
-The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (Firefox today), the flip alone degrades away, the growth working everywhere.
+The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (Firefox today), the dropdown always opens below the control; the growth works everywhere.
 
 ## Attributes and slots
 

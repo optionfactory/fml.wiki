@@ -74,7 +74,7 @@ The component awaits the union of every answer, and handles four things you woul
 
 ## Re-entering
 
-`refresh()` fires the same event again, with `first` false from then on. The wizard and tabs take a name, an index or the section itself; a dialog and a drawer take no argument, having one body each.
+`refresh()` fires the same event again, with `first` false from then on. The wizard takes a `data-step` name or the section itself, the tabs an index or the panel itself; a dialog and a drawer take no argument, having one body each.
 
 ```js
 await tabs.refresh(1);
@@ -88,14 +88,14 @@ Its failures paint the section's problems and stop there. `move()` and `update()
 
 The same dispatch is available for events of your own, on the `ful` global.
 
-`asyncOn(el, type, fn)` registers a listener the dispatcher can await. `fireAsync(el, evt, { mode })` fires one and waits, in one of three modes:
+`asyncOn(el, type, fn)` registers a listener the dispatcher can await and returns it, which is what `asyncOff(el, type, listener)` takes to remove it. `fireAsync(el, evt, { mode })` fires one and waits, in one of three modes:
 
 | mode | listeners | resolves with |
 |---|---|---|
-| `broadcast` | all of them, awaited together | nothing |
+| `broadcast` | all of them, awaited together | an array of their values |
 | `pipeline` | at most one | that listener's value, which flows on |
 | `delegate` | exactly one, or it throws | that listener's value |
 
 `ful-form` uses `pipeline` for `submit:requested`, which is how a local form's listener returns the response. The section protocol uses `broadcast`.
 
-`mixInto(...classes)` installs all three as methods on classes of your own, so a component can fire and register without reaching for the namespace.
+`mixInto(...classes)` installs `fireAsync`, `asyncOn` and `asyncOff` as methods on classes of your own, so a component can fire and register without reaching for the namespace.

@@ -7,7 +7,7 @@ A frontend library with no build step and no dependencies: plain ES modules and 
 - **ful**: 29 web components for forms and flows, built on ftl and httpc. Inputs, selects, files, temporals, filters, tables with pagination and sorting, plus disclosures (tooltips, dialogs, drawers, menus), toasts and navigation (tabs, accordion, wizard). Self-contained css, themed through custom properties, localized in en/it/es/fr.
 - **client-errors**: a one-tag script that reports uncaught errors and unhandled rejections to your endpoint, cause chain included.
 
-Since version 9 the three libraries ship as one package, `@optionfactory/fml`. A page loads them as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES modules, either through a bundler's subpath exports or straight into the page through an import map. [Getting started](01-Getting-started#installing) shows each, and what each costs.
+The four libraries ship as one package, `@optionfactory/fml`. A page loads them as a single IIFE (globals `ftl`, `httpc`, `ful`), as individual IIFEs, or as ES modules, either through a bundler's subpath exports or straight into the page through an import map. [Getting started](01-Getting-started#installing) shows each, and what each costs.
 
 ![a ful form: an input with affixes, a select, a switch, a submit button](images/form.png)
 
@@ -53,7 +53,7 @@ The wiki has three entry points, depending on what you are doing.
 - [Tables](15-Ful-tables): `ful-table`, pagination, sorting, `ful-filter-*`.
 - [Disclosures](16-Ful-disclosures): tooltips, dialogs, drawers, menus, toasts.
 - [Navigation](17-Ful-navigation): tabs, accordion, wizard.
-- [Async sections](18-Async-sections): the protocol those seven share for filling a section on demand.
+- [Async sections](18-Async-sections): the protocol those four share for filling a section on demand.
 - [Timing and storage](19-Timing-and-storage): debouncing, throttling, and versioned browser storage.
 - [Theming](20-Theming): the `--ful-*` tokens, density, dark mode, icons, structural hooks.
 

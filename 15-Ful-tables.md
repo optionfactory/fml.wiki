@@ -90,7 +90,7 @@ ftl.registry.defineComponent('loaders:users', {
 });
 ```
 
-In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. Slicing is the loader's; sorting and filtering are yours, or the server's over `src`.
+In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
 
 ## Methods
 
@@ -177,7 +177,7 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 
 The operator is a menu on the field (glyph + localized name, keyboard-navigable popover); `BETWEEN` reveals a second operand; an unfilled filter yields `null` and contributes nothing, as does a half-filled range or a boolean set to "Any". Sensitivity (`IGNORE_CASE`/`CASE_SENSITIVE`) is a second menu on the text filter.
 
-A filter whose operator is not a choice takes the singular spelling: `operator="GTE"` fixes it for the element's life, no menu and no button render, and every tuple carries it, which is what makes `ful-filter-text operator="CONTAINS" sensitivity="IGNORE_CASE"` a bare search box. The plurals stay the menus' whitelists, a single entry among them still pinning the tuple while showing its glyph, which says what the field does; the singular beside its plural warns, the singular winning, and an unknown name warns and pins the filter's default.
+A compare filter (text, number, local date, instant) whose operator is not a choice takes the singular spelling: `operator="GTE"` fixes it for the element's life, no menu and no button render, and every tuple carries it, which is what makes `ful-filter-text operator="CONTAINS" sensitivity="IGNORE_CASE"` a bare search box. The plurals stay the menus' whitelists, a single entry among them still pinning the tuple while showing its glyph, which says what the field does; the singular beside its plural warns, the singular winning, and an unknown name warns and pins the filter's default. `ful-filter-boolean` has no singular: a single entry in its `operators` pins it.
 
 ![an operator menu open on a text filter](images/filter-menu.png)
 

@@ -1,6 +1,6 @@
 # ful: getting started
 
-ful is the component library: form fields, selects, files, temporals, filters and tables, on top of ftl and httpc. It ships its own css, themed through `--ful-*` custom properties. No bootstrap, no icon fonts.
+ful is the component library: form fields, selects, files, temporals, filters and tables, on top of ftl and httpc. It ships its own css, themed through `--ful-*` custom properties, and needs no other stylesheet and no icon fonts.
 
 ## Installing
 
@@ -65,12 +65,12 @@ ful installs itself through a plugin: it registers every element, the built-in l
 ```
 
 - fields are form-associated custom elements: they participate in the inner form, expose `value`, `required`, `readonly`, `disabled`, `setCustomValidity`.
-- submission is hijacked and routed through an async pipeline with typed failures. See [forms](10-Ful-forms).
+- `ful-form` takes over the submission and runs it through an async pipeline with typed failures. See [forms](10-Ful-forms).
 - `input-*` attributes are forwarded to the inner native control, on every input-based field (`ful-filter-boolean`'s control is a button, and forwards nothing).
 
 ## What you get
 
-Twenty-eight elements, in five families:
+Twenty-nine elements, in five families:
 
 | Area | Elements | Page |
 |---|---|---|
@@ -86,4 +86,4 @@ Every attribute, slot and event of every one of them is in the generated [Elemen
 
 ![a form assembled from ful fields](images/form.png)
 
-`examples/ful/kitchen-sink.html` in the repo shows every component in its normal, disabled, readonly, invalid and loading states, bootstrap-free. The other examples (`select.html`, `table.html`, `files.html`, `temporals.html`, `l10n.html`) each focus on one area.
+`examples/ful/kitchen-sink.html` in the repo shows every component in its normal, disabled, readonly, invalid and loading states. The other examples in `examples/ful/` (`select.html`, `table.html`, `files.html`, `temporals.html`, `disclosures.html`, `navigation.html`) each focus on one area, and `examples/ftl/l10n.html` shows the localization.

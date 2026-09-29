@@ -11,14 +11,14 @@ The conventions every `ful-*` field follows: the disabled and readonly claims, f
 ```mermaid
 flowchart LR
     A["disabled attribute on the field<br/>(the author's claim)"] --> C(["claim <b>or</b> ancestry"])
-    B["disabled &lt;fieldset&gt; ancestry<br/>(the platform's word)"] --> C
+    B["disabled &lt;fieldset&gt; ancestry<br/>(composed by the platform)"] --> C
     C --> D["matches :disabled<br/>control disabled, dimmed styling,<br/>absent from form.values"]
     A -.->|"reflected by"| E[".disabled property<br/>the claim alone, never the ancestry"]
 ```
 
 - the attribute on the field is the author's **claim**, and nothing but the author ever writes it.
 - the effective state is the platform-composed one: claim **or** a disabled `<fieldset>` ancestry, readable as `el.matches(':disabled')`.
-- the `disabled` **property** reflects the claim only, like a native input's: a field disabled solely by its ancestry reads `.disabled === false` (changed in 8.0.2: ask `matches(':disabled')` for the effective state).
+- the `disabled` **property** reflects the claim only, like a native input's: a field disabled solely by its ancestry reads `.disabled === false`: ask `matches(':disabled')` for the effective state.
 
 The scenarios, as with a native control:
 
@@ -36,7 +36,7 @@ Where there is none, because the control has no editable text to protect, as on 
 
 ## Form association
 
-Every field is a form-associated custom element wrapping a native control. The **inner** control carries `form=""`, detaching it from any outer form, so the host is the single form citizen: it appears in `form.elements`, answers `form.values` extraction, and submits its `name`. Fields inside a `ful-form` are picked up automatically; fields in a plain form work too.
+Every field is a form-associated custom element wrapping a native control. The **inner** control carries `form=""`, detaching it from any outer form, so the host is the only control the form sees: it appears in `form.elements`, answers `form.values` extraction, and submits its `name`. Fields inside a `ful-form` are picked up automatically; fields in a plain form work too.
 
 The host answers its owning form as `form`, like a native control, `null` outside one, where the platform leaves a form-associated custom element without the property:
 
@@ -50,7 +50,7 @@ field.form;  // the <form> the field submits to, or null
 <ful-input input-inputmode="numeric" input-maxlength="10" input-autocapitalize="off">
 ```
 
-It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="now+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
+It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
 
 ## focus()
 
@@ -88,7 +88,7 @@ Every field stops the inner control's native `change` and republishes it from th
 form.addEventListener('change', e => console.log(e.target, e.detail.value));
 ```
 
-The inner control's `input` is left alone and bubbles as the platform fires it, which is how to follow a field while it is being typed in. Its target is the inner control rather than the host, the one way it differs from `change`, and the host's `value` is already current when the listener runs, so there is nothing to wait for:
+The inner control's `input` is left alone and bubbles as the platform fires it, which is how to follow a field while it is being typed in. The exception is `ful-select`, which stops the `input` of its search box: follow a select through `change`. Its target is the inner control rather than the host, the one way it differs from `change`, and the host's `value` is already current when the listener runs, so there is nothing to wait for:
 
 ```js
 form.addEventListener('input', e => console.log(e.target.closest('ful-input').value));
@@ -118,7 +118,7 @@ Not custom elements, but style-only hooks the templates render and your css can 
 
 ## Theming
 
-`ful.css` is self-contained: no bootstrap, no icon fonts, no javascript. Every element is themed through the `--ful-*` custom properties (density included: `--ful-controls-height` sizes every control uniformly), and the structural styling hooks are the style-only tags below. Focus and invalid rings derive from the accents through `color-mix`, and the palette is dark-mode aware through `light-dark()`. The full token inventory, the customization and the icon system: [theming](20-Theming).
+`ful.css` is self-contained: it needs no other stylesheet, no icon fonts and no javascript. Every element is themed through the `--ful-*` custom properties (density included: `--ful-controls-height` sizes every control uniformly), and the structural styling hooks are the style-only tags above. Focus and invalid rings derive from the accents through `color-mix`, and the palette is dark-mode aware through `light-dark()`. The full token inventory, the customization and the icon system: [theming](20-Theming).
 
 ## Built-in message keys
 
@@ -131,7 +131,10 @@ The `l10n` overlay the plugin bakes, overridable through `translations`:
 | `dropdown.empty`, `select.remove` | `ful-select` |
 | `files.dropzone-label`, `files.remove`, `files.unacceptable-file-type`, `files.max-file-size-exceeded`, `files.max-total-size-exceeded`, `files.max-files-exceeded` | `ful-input-file` |
 | `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |
-| `info.tooltip`, `dialog.acknowledge`, `drawer.close` | `ful-tooltip`, `ful-dialog`, `ful-drawer` |
+| `info.tooltip` | `ful-tooltip` |
+| `dialog.acknowledge`, `dialog.close`, `dialog.confirm`, `dialog.cancel` | `ful-dialog` (`dialog.confirm` and `dialog.cancel` label the buttons of `Dialog.confirm`) |
+| `drawer.close` | `ful-drawer` |
+| `spinner.loading` | the label of a `ful-spinner` in a submitting `ful-form`, a loading `ful-table`, `ful-select`, `ful-dialog` and `ful-drawer` |
 | `toast.region`, `toast.dismiss` | `ful-toasts` |
 | `wizard.progress` | `ful-wizard` |
 

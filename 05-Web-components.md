@@ -60,7 +60,7 @@ flowchart TD
 2. The queue waits until the parser is past the element (`Nodes.waitParsed`), so light-dom children and slots are complete.
 3. `upgrade()` runs once: the slots are extracted, every declared attribute is read through its mapper, and `render({ slots })` is awaited. The render builds the dom; a value it needs while building is read with `declared(name)`.
 4. The base then applies the **observed** values onto the properties, in declaration order, so every setter runs against a dom that exists. Configuration attributes, the `static attributes` list, are not applied to anything: they were read once and answer `declared(name)` for the element's life.
-5. Only then do the properties go live: from that point an attribute write forwards to the same-named setter through `attributeChangedCallback`. An attribute written *while* the render was still pending is already in the snapshot the base applies. Writing a property before the render is not supported, and a render that threw leaves the forward shut.
+5. Only then do the properties go live: from that point an attribute write forwards to its property's setter through `attributeChangedCallback`, a hyphenated attribute such as `max-files` driving the camelCase property `maxFiles`. An attribute written *while* the render was still pending is already in the snapshot the base applies. Writing a property before the render is not supported, and a render that threw leaves the forward shut.
 
 When the whole queue has settled after `DOMContentLoaded`, `document` receives **`ftl:ready`**. A failing component does not hold readiness back; `Rendering.waitFor(el)` / `Rendering.waitForChildren(el)` await a specific subtree instead.
 

@@ -6,7 +6,7 @@ httpc is a fetch wrapper with a composable request builder, client and request i
 
 ```js
 const client = httpc.HttpClient.builder()
-    .withCsrfToken()                        // reads meta[name='_csrf_header'] / meta[name='_csrf'] and sets the header
+    .withCsrfToken()                        // reads meta[name='_csrf_header'] / meta[name='_csrf'] and sets the header, on requests to the page's own origin only
     .withRedirectOnUnauthorized('/login')   // 401 -> window.location = '/login'
     .withInterceptors({                     // custom interceptors, in order
         intercept: async (url, request, chain) => {
@@ -81,7 +81,7 @@ Builder methods (all chainable): `headers(hs)`, `header(k, v)`, `params(ps)`, `p
 
 | Method | Resolves | Rejects |
 |---|---|---|
-| `exchange()` | the raw `Response`, any status | only network-level errors |
+| `exchange()` | the raw `Response`, any status | a transport failure → `HttpClientError` with `CONNECTION_PROBLEM`; whatever an interceptor throws |
 | `fetch()` | the `Response` when `response.ok` | non-2xx → `HttpClientError` |
 | `fetchText()` / `fetchJson()` / `fetchBlob()` / `fetchArrayBuffer()` | decoded body; `fetchJson()` yields `null` on a 204 | non-2xx → `HttpClientError`; malformed body → `UNMARSHALING_PROBLEM` |
 

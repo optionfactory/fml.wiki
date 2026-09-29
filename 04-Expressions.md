@@ -1,12 +1,14 @@
 # Expressions
 
-Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack: no `eval`, no `new Function`. The callable functions are the methods on your data (`obj.method()`) and the functions you register as modules. Nothing else is reachable.
+Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They are parsed by a PEG grammar and interpreted over the data stack, and the interpreter calls no `eval` and builds no `new Function` of its own. A bare name resolves against the data stack and a `#module:fn()` call against the registered modules.
+
+The interpreter is not a sandbox. Member access follows the prototype chain as javascript does, so `s.constructor.constructor('…')()` reaches the `Function` constructor and through it the whole page. An expression is as powerful as a script tag: write expressions as part of the page's source, and let untrusted values reach them as data, never as expression text. The [threat model](https://github.com/optionfactory/fml#security-and-threat-model) has the full rules.
 
 ## Identifiers and navigation
 
 ```js
 data = {
-    parent: { nested: { text: "I'm the nested obj", empty: null } },
+    parent: { nested: { text: "I'm the nested obj", empty: null, fruits: ['apple', 'pear'] } },
     today: 'tue',
     carToPick: { mon: 'Ferrari', tue: 'Lambo', wed: 'Porsche' },
 }
@@ -15,7 +17,7 @@ data = {
 | Expression | Result |
 |---|---|
 | `parent.nested.text` | `"I'm the nested obj"` |
-| `parent.empty?.text` | `undefined` (null-safe chain) |
+| `parent.nested.empty?.text` | `undefined` (null-safe chain) |
 | `carToPick[today]` | `"Lambo"` (computed access) |
 | `self` | the current context (top of the data stack) |
 
@@ -34,6 +36,8 @@ Plain identifiers resolve by scanning the data stack top-down: the most recently
 | ternary | `a ? b : c` |
 | elvis | `a ?: b`, which is `a` if truthy and `b` otherwise |
 | grouping | `(a \|\| b) && c` |
+
+There is no arithmetic and no unary minus: `a + 1`, `a - 1` and `-a` are parse errors, and a computed value comes from the data or from a module function. A negative number literal such as `-3` parses.
 
 The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds a `k`-named entry):
 
@@ -66,10 +70,10 @@ A bare `#name(...)` resolves against the whole modules object. Module functions 
 
 - `data-tpl-*="expr"`: the whole attribute value is one expression.
 - `{{ expr }}` inside text, in `MODE_TEMPLATED`: text and expressions can mix, with the three interpolation forms (`{{ }}`, `{{{ }}}`, `{{{{ }}}}`).
-- `Template.evaluate(expression, mode?, ...extraData)`, minding that the optional mode argument comes before the data. An `ExpressionEvaluator` gives the same language from javascript, for instance inside a component:
+- `template.evaluateExpression(expression, ...data)` for one expression and `template.evaluateTemplated(text, ...data)` for the `{{ }}` form, each in the template's scope widened by the data. An `ExpressionEvaluator` gives the same language from javascript, for instance inside a component:
 
 ```js
-const value = this.template().evaluate('config.fields.length');
+const value = this.template().evaluateExpression('config.fields.length');
 const evaluator = ftl.registry.evaluator();   // registry modules + data, ready to evaluate
 ```
 

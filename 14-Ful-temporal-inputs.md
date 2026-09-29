@@ -59,4 +59,4 @@ Both honor a `locale` attribute over the page locale, and show the `default` att
 
 ## Localization
 
-Inputs resolve their rendering locale in order: the page locale (plugin `language`), then the platform default. The native widgets themselves already speak the user's language; what fml localizes is the surrounding chrome (warnings, errors, `#l10n:bytes` sizes). Display elements resolve `locale` attribute → page locale → platform default.
+The inputs read no locale: the native widgets render in the user's language, and what fml localizes is the surrounding chrome (warnings and errors). Display elements resolve `locale` attribute → page locale → platform default.

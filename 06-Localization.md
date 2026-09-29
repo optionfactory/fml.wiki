@@ -16,7 +16,7 @@ Localization is a plain template module: one flat translations map per page, nam
 - `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones.
 - a plural leaf is an object keyed by CLDR plural category (`zero`, `one`, `two`, `few`, `many`, `other`); `other` is required, the rest fall back to it. The category is selected with `Intl.PluralRules` over a numeric `{count}` argument.
 
-Failures are loud but forgiving: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per session on the console.
+Failures do not throw: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per session on the console.
 
 ## In templates
 
@@ -30,8 +30,8 @@ ftl.registry
 ```
 
 ```html
-<p>{{ #l10n:t('app.hello', { who: 'ada' }) }}</p>
-<p>{{ #l10n:t('app.added', { count: 3 }) }}</p>
+<p>{{ #l10n:t('app.hello', { 'who': 'ada' }) }}</p>
+<p>{{ #l10n:t('app.added', { 'count': 3 }) }}</p>
 <p>{{ #l10n:date(now, { 'dateStyle': 'long' }) }}</p>
 <p>{{ #l10n:number(42.5, { 'style': 'currency', 'currency': 'EUR' }) }}</p>
 <p>{{ #l10n:bytes(1536) }}</p>   <!-- 1.5KiB, digits in the page locale -->
@@ -66,7 +66,7 @@ ftl.registry
     .configure();
 ```
 
-The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay plus `language` and the full-tag `locale`. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message (pagination, table states, select, files and filters), the full list being in [ful fields](09-Ful-fields#built-in-message-keys).
+The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay plus the full-tag `locale`. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message (pagination, table states, select, files and filters), the full list being in [ful fields](09-Ful-fields#built-in-message-keys).
 
 External components ship their translations the same way: the page slices the active language out of the component's dictionary and hands it over next to its own keys.
 
@@ -86,4 +86,4 @@ Bare ftl pages that fetch remotely follow the same rule: await the fetch, then `
 ## See also
 
 - [ful getting started](08-Ful-getting-started) for the plugin in context.
-- `examples/ftl/l10n.html` and `examples/ful/l10n.html` in the repo.
+- `examples/ftl/l10n.html` in the repo.

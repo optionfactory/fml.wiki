@@ -79,7 +79,7 @@ class CountryLoader {
 }
 ```
 
-`metadata` rides along with each entry and is available to the option and item templates, which is how you render more than a label:
+`metadata` is carried on each entry and is available to the option and item templates, which is how you render more than a label:
 
 ```html
 <ful-select loader="loaders:countries" region="eu" name="country">
@@ -160,7 +160,7 @@ sequenceDiagram
 |---|---|
 | `prepare(values, form)` | turn the extracted values into the request to send |
 | `submit(request, form, response)` | perform it and return the response. The third argument is whatever a `submit:requested` listener already answered, which is how a loader with nothing to send returns it unchanged |
-| `transform(response, form)` | turn that response into the detail of `submit:success` |
+| `transform(response, form)` | turn that response into the `response` field of the `submit:success` detail |
 
 A rejection from any of the three is reported as `submit:failure`. If it is an `HttpClientError` carrying `problems`, the form routes each problem to the field its `context` names and puts the rest in the `ful-errors` banner. See [Forms](10-Ful-forms#error-mapping).
 
@@ -207,7 +207,9 @@ The same mechanism carries anything an element resolves by name:
 |---|---|---|
 | `http-client` | every remote loader | an `httpc` client, or anything with the same verbs |
 | `loaders:select` / `loaders:table` / `loaders:form` | the defaults for each family | above |
-| a `response-mapper` | `ful-select`, `ful-table` | `(response) => entries` |
+| a `response-mapper` | `ful-select` | `(response) => entries` |
+| a `response-mapper` | `ful-table` | `(response) => ({ data, size })` |
+| a `response-mapper` | `ful-form` | `(response, form) => result`, the `response` of the `submit:success` detail |
 | a `request-mapper` | `ful-form` | `(values, form) => request` |
 
 Replacing `http-client` is how you give every remote loader on the page the same interceptors:

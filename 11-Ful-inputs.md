@@ -2,7 +2,7 @@
 
 The text-like fields: `ful-input` (and its textarea flavor), `ful-checkbox`, `ful-radio-group`. For files see [files](13-Ful-files), for dates and times [temporals](14-Ful-temporal-inputs), for combos [select](12-Ful-select).
 
-All three share the [protocols every field follows](09-Ful-fields): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding; Enter submits the surrounding form on `ful-input` and its derivatives (checkbox and radio-group have no Enter behavior).
+All three share the [protocols every field follows](09-Ful-fields): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding; Enter submits the surrounding form from all three (a textarea takes the newline instead, see [Enter submits the form](09-Ful-fields#enter-submits-the-form)).
 
 ## ful-input
 
@@ -44,7 +44,7 @@ A single-line input of any native type, a numeric keypad type, or a textarea. It
 <ful-input reject="\s">No whitespace</ful-input>
 ```
 
-Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, and it is the shape that made the `mask` attribute it replaces read backwards.
+Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, which reads backwards.
 
 `keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
 
@@ -76,9 +76,9 @@ A `decimal` answers its value with a dot whatever separator was typed. An operat
 <ful-input name="price" type="decimal" v-type="number">Price</ful-input>
 ```
 
-`type="number"` is untouched. It still renders the native widget, and it is the only one of the three that enforces `min`, `max` and `step`, which a text input leaves to the server. What the two new types trade that for is the rest of the native widget's behaviour: it changes its value when the wheel turns over a focused field, it hides what was actually typed behind a value that reads empty, and it takes only a dot. On iOS neither of the two keypads reliably offers a minus sign, so a field that genuinely takes negative values is another reason to stay on `type="number"`.
+`type="number"` renders the native widget, and it is the only one of the three that enforces `min`, `max` and `step`, which a text input leaves to the server. What `numeric` and `decimal` trade that for is the rest of the native widget's behaviour: it changes its value when the wheel turns over a focused field, it hides what was actually typed behind a value that reads empty, and it takes only a dot. On iOS neither of the two keypads reliably offers a minus sign, so a field that genuinely takes negative values is another reason to stay on `type="number"`.
 
-Neither type localises the display. A value of `1.5` arriving from the server renders as `1.5` with a dot, while an operator typing the same number types `1,5` and sees a comma until the page reloads. Both are correct on the wire. Localising the display is a separate decision and has not been made.
+Neither type localises the display. A value of `1.5` arriving from the server renders as `1.5` with a dot, while an operator typing the same number types `1,5` and sees a comma until the page reloads. Both are correct on the wire.
 
 #### Autofill
 
@@ -108,7 +108,7 @@ Which is the general shape of it. `off` is a request, not a switch: it is honour
 
 `ful-select` is the exception: its combobox is fixed at `autocomplete="off"` and takes no token, a filled combobox showing text that matches no key.
 
-`input-autocomplete` still works and wins over `autocomplete`, the prefix being the escape hatch underneath the named attribute. That is particular to `autocomplete`, which is passed through as written: an `input-*` twin of an attribute the field **observes**, being `placeholder` here and `step`, `min` and `max` on the temporal inputs, is overwritten by the field's own setter and does not survive. Write those on the host.
+`input-autocomplete` also reaches the control and wins over `autocomplete`. That is particular to `autocomplete`, which is passed through as written: an `input-*` twin of an attribute the field **observes**, being `placeholder` here and `step`, `min` and `max` on the temporal inputs, is overwritten by the field's own setter and does not survive. Write those on the host.
 
 ### Slots
 
@@ -124,12 +124,12 @@ The `info` slot is placed, not announced: content there is read by anyone who ca
 
 ![a checkbox and a switch, both checked](images/checkbox.png)
 
-A checkbox or a switch, its label beside the control stretched across the row and wired to it through aria (the whole row is the hit area).
+A checkbox or a switch, its label beside the control stretched across the row and pointed at it with `for`/`id` (the whole row is the hit area).
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | boolean | `false` | the checked state |
-| `type` | string | `check` | `switch` renders a `role="switch"` toggle |
+| `type` | string |  | `switch` renders a `role="switch"` toggle; absent, or any other value, renders a checkbox |
 | `readonly` | presence |  | the gesture is refused inside the `ful-choice`: clicks do not toggle, the box stays focusable and readable, the value still submits |
 | `required` | presence |  | `aria-required` |
 | `input-*` | any |  | forwarded to the inner input |

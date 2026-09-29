@@ -70,7 +70,7 @@ This is what makes the reporter worth having in front of ftl and httpc: a render
 | `keepalive: true` |  | a report started during unload still goes out |
 | `cache: 'no-cache'` |  | reports are never served from cache |
 | `redirect: 'error'` |  | a redirected report fails rather than posting the body somewhere else |
-| `referrerPolicy` | `no-referrer-when-downgrade` | the platform default for a same-origin post |
+| `referrerPolicy` | `no-referrer-when-downgrade` | the full page url is sent as the referrer; for a same-origin post the platform default, `strict-origin-when-cross-origin`, sends the same |
 
 If `meta[name="_csrf_header"]` and `meta[name="_csrf"]` are **both** present, the token is sent under the named header. A half-configured pair is ignored rather than sending the literal string `undefined`, which would fail the server's check on every report.
 
@@ -81,7 +81,7 @@ Two guards, both deliberate:
 - the `fetch` rejection is swallowed. An unreachable endpoint would otherwise surface as an unhandled rejection, which calls this handler again, which posts again.
 - a throw while building or sending the report is caught and dropped, for the same reason.
 
-The cost is that a broken reporting endpoint is silent. That is the right trade: a reporter that can amplify an outage is worse than one that misses reports during it.
+The cost is that a broken reporting endpoint is silent. That is the right trade: a reporter that can add load to a failing server is worse than one that misses reports while it is failing.
 
 ## The endpoint
 

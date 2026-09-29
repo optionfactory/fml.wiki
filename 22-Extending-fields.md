@@ -36,7 +36,7 @@ ftl.registry.plugin(new ful.Plugin()).defineElement('ful-input-month', InputMont
 
 That is the whole subclass. `value`, `placeholder`, the claims and the slots are inherited; `this._input` is the inner control the base built. This is exactly how `ful-input-local-date` and `ful-input-instant` are written.
 
-**Declaration order is application order.** The base's attributes are applied before the subclass's, and within your own list, top to bottom. `ful-input-local-time` relies on it: it declares `['step', 'min', 'max']` so that `step` lands first, because on a time input the bounds are snapped to the step grid.
+**Declaration order is application order.** The base's attributes are applied before the subclass's, and within your own list, top to bottom. `ful-input-local-date` declares `['step', 'min', 'max']` so that `step` lands first, and `ful-input-local-time` inherits that list and relies on it, because on a time input the bounds are snapped to the step grid.
 
 If your field's `value` needs normalising, whether trimming, coercing or formatting, override the `value` pair. Everything goes through it: form extraction, `values =` assignment, the `change` detail and `formResetCallback`.
 
@@ -159,7 +159,7 @@ Either way the association is a real attribute in the dom rather than an ARIA el
 
 **`described`** exists for fields with no single control worth pointing `aria-describedby` at. A radio group describes the host instead. Everything the field is ever described by lands there: its error region, and whatever `describedBy` is handed.
 
-`_build` may be `async`: `ful-select` awaits its prefetch. The base wires the pieces when the promise settles.
+`_build` may be `async`: the base wires the pieces when the promise settles.
 
 ## Descriptions
 
@@ -169,7 +169,7 @@ A field owns the `aria-describedby` of its control, and `describedBy(el)` is how
 field.describedBy(note);   //true once the field has taken it
 ```
 
-The field mints an id for the element if it has none, and reads the error region last, the standing explanations being what the field always says and the problem being the news. It takes a description before its own render as readily as after, so a caller never has to know whether it upgraded first: content slotted into a field is a custom element of its own and may render on either side of the field, which happens in both directions in practice.
+The field mints an id for the element if it has none, and reads the error region last: the descriptions it has been handed come first and the current error after them. It takes a description before its own render as readily as after, so a caller never has to know whether it upgraded first: content slotted into a field is a custom element of its own and may render on either side of the field, which happens in both directions in practice.
 
 Content standing *inside* a field finds it with `describable(el)`, which answers the nearest ancestor that accepts a description, so neither end has to name the other:
 
@@ -228,7 +228,7 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 
 | convention | how |
 |---|---|
-| form participation | `ParsedElement` attaches the internals and `Field` uses them; your inner control carries `form=""` so the host is the only form citizen |
+| form participation | `ParsedElement` attaches the internals and `Field` uses them; your inner control carries `form=""` so the host is the only element the form sees |
 | label | the `default` slot rendered as a real `<label>` or `<legend>`, returned as the `label` piece |
 | slots | `default` for the label, `info`, and `before`/`after` inside a `ful-affix` |
 | addressing | `Attributes.forward('input-', …)` |

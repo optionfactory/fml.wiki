@@ -69,7 +69,7 @@ set value(v) {
 }
 ```
 
-The base applies the declared attributes onto the properties **as soon as `render` returns**, in declaration order, so every setter runs against a dom that exists. That is why `set value` can use `this.#out` without checking for it.
+The base applies the observed attributes onto the properties **as soon as `render` returns**, in declaration order, so every setter runs against a dom that exists. That is why `set value` can use `this.#out` without checking for it.
 
 If the render itself needs a declared value, to choose a template or to decide a structure, read it with `declared(name)`:
 
@@ -164,7 +164,7 @@ render() {
 }
 ```
 
-This is what makes a `new Registry()` a working host for its own elements, and what keeps two registries on one page from crossing wires.
+This is what lets a `new Registry()` host its own elements, and what keeps two registries on one page from resolving each other's templates and components. The waits below are narrower: `Rendering.waitFor` and `Rendering.waitForChildren` only see the upgrades queued on `ftl.registry`, so an element defined by another registry is awaited with that registry's `whenUpgraded(el)` or `ready()`. Each registry dispatches its own `ftl:ready` on the document, and the event does not say which one sent it.
 
 ## Reading attributes the element does not declare
 
@@ -222,11 +222,11 @@ Failures raised while evaluating a template carry a `RenderError` chain that nam
 
 ```
 Error evaluating data-tpl-each="rows" in `<ul>`
-Caused by: Error evaluating data-tpl-if="row.visible" in `<li>`
+Caused by: Error evaluating data-tpl-if="row.isVisible()" in `<li>`
 Caused by: Method missing "isVisible"
 ```
 
-A chain keeps its three innermost frames, the ones that name the failure site, and marks itself `truncated` when it dropped the outer context. The failing node is on `e.node` and its markup on `e.html`; neither is in the message, so a crash report never carries rendered page data by accident.
+A chain keeps its three innermost frames, the ones that name the failure site, and marks itself `truncated` when it dropped the outer context. A frame names its node by the open tag, with the attributes the node still carries when it fails; the directive being evaluated has already been taken off the tag, which is why the frames above show `<ul>` and `<li>`. The failing node is on `e.node`, live in the fragment being built, and its full markup on `e.html`. The subtree is not in the message, but the open tag is, and an attribute an earlier directive already set on the node carries its evaluated value.
 
 ## A worked example
 
