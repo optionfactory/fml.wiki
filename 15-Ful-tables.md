@@ -91,6 +91,7 @@ In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. T
 |---|---|
 | `load(pageRequest, sortRequest, filterRequest)` | a full explicit load |
 | `reload()` | repeat the last request |
+| `reconfigure({ src, method })` | write both, rebuild the loader and load once, from page 0 when either changed |
 | `resetWithFilter(filterRequest)` | page 0, keep size and sort |
 | `withLoader(async loader => ...)` | live access to the loader instance |
 
@@ -239,3 +240,5 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 ## Theming
 
 The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels are `ful-empty` inside a `tbody` named by `data-ref`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
+
+The header cells are sticky: in a scrolling container they stay at its top while the rows scroll under them, and on a page that scrolls they stay at the top of the viewport. They are painted with `--ful-bg` so the rows do not show through; a table on a surface of another colour sets the background of `ful-table-wrapper thead th` to match. A page with a fixed header of its own offsets them with `inset-block-start` on the same selector.
