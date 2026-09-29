@@ -4,44 +4,9 @@
 
 It rests on two ideas. Every visual decision hangs off a `--ful-*` custom property, and the styling hooks are the style-only tags the templates render, such as `ful-control-group`, `ful-affix`, `ful-badge` and `ful-note`.
 
-What matters about the second idea is that the chrome matches the **rendered structure**, not a list of host tags. A component's css anchors on whatever hosts its pieces, as `*:has(> ful-control-group)` and `*:has(> ful-toast)` do. A subclass under any tag of your own therefore keeps the look, and so does foreign markup built from the same tags. The pre-render flash guards are tag-based, and so are a few rules keyed on a host itself: the menu's placement, the hiding of an empty toast region, the loading state of the sectioned components and the table's sort arrows.
+What matters about the second idea is that the chrome matches the **rendered structure**, not a list of host tags. A component's css anchors on whatever hosts its pieces, as `*:has(> ful-control-group)` and `*:has(> ful-toast)` do. A subclass under any tag of your own therefore keeps the look, and so does foreign markup built from the same tags. The [pre-render guards](#the-pre-render-guards) are tag-based, and so are a few rules keyed on a host itself: the menu's placement, the hiding of an empty toast region, the loading state of the sectioned components and the table's sort arrows.
 
-Those guards keep an element invisible until it has rendered, rather than letting it show markup the author never meant to be seen:
-
-```css
-ful-select:not(:state(rendered)),
-ful-dialog:not(:state(rendered)),
-/* … one entry per guarded tag … */ {
-    visibility: hidden;
-}
-```
-
-`rendered` is a custom state the base adds when a render completes, and it is deliberately not `:defined`. `:defined` is true from the constructor, which runs before the element has built anything, so a guard written against it reveals an empty element and hides only the wait for the class to arrive. The state marks the moment the dom exists.
-
-### What is guarded, and what is not
-
-The guard is for an element whose **own markup is misleading** before it renders. A `ful-select` paints its slotted `<select>` as a native dropdown. A `ful-dialog` shows its modal body inline in the page flow. A `ful-tabs` shows every panel at once and then collapses to one.
-
-An element whose markup already reads correctly is left alone, and the two that matter are worth knowing:
-
-- **`ful-form` is not guarded.** Its fields guard themselves, so hiding the host would additionally hide the submit button and any plain markup around them, trading a partly drawn form for a completely blank one, for longer.
-- **`ful-accordion` is not guarded.** It is `<details>` and `<summary>`, which the platform renders correctly on their own.
-
-### Guarding a field of your own
-
-The list is tags, so a field you register under your own tag is not in it. Two ways in:
-
-```html
-<x-rating class="ful-input" name="score">How did it go?</x-rating>
-```
-
-```css
-x-rating:not(:state(rendered)) { visibility: hidden }
-```
-
-The class is the same hook the library uses for a field rendered under a foreign tag; the rule is the explicit form. Either works, since both key on the state the base sets for every `ParsedElement`.
-
-An element whose render threw never gets the state, so it stays hidden rather than showing chrome it never built. The failure still reaches the console, `Rendering.waitFor` and your error reporter.
+The stylesheet also sets `box-sizing: border-box` on every element of the page, and on their `::before` and `::after`, in the `ful.components` layer, so a page rule outside a layer overrides it.
 
 ## The tokens
 
@@ -62,7 +27,7 @@ Base palette, defined on `:root`:
 | `--ful-error-*` / `--ful-warning-*` | red / amber triads, `light-dark()` pairs like the rest | `ful-errors` banner, `ful-field-warning` |
 | `--ful-scrollbar-*` | width `12px`, track `--ful-disabled-bg`, thumb `--ful-active-bg` | dropdown scrollbar |
 | `--ful-controls-bg/-border-width/-border-radius/-border-color` | alias the base tokens | the control chrome |
-| `--ful-controls-height` | `calc(1.5em + 0.75rem + 2px)` | **density**: every control's height |
+| `--ful-controls-height` | `calc(1.5em + 0.75rem + 2px)` | **density**: every control's height, by default the height of the native date and time inputs, so no control is shrunk to a shorter one |
 | `--ful-backdrop-color` | `rgb(0 0 0 / 50%)` | the dialogs' and drawers' scrim |
 
 `--ful-border-width`, `--ful-border-radius` and the scrollbar widths are registered with `@property` (typed, inherited, with initial values), so they behave as real inherited custom properties everywhere.
@@ -110,6 +75,24 @@ dialog.ful-drawer { --ful-drawer-width: min(90vw, 40rem); }
 ful-toasts       { --ful-toasts-max-width: min(90vw, 30rem); }
 ```
 
+`--ful-drawer-width` additionally collapses to `100vw` below 30rem of viewport, so a phone gets a full-width drawer; override inside the same media query if you do not want that.
+
+## Per-component namespaces
+
+Components alias or extend the base tokens under their own prefixes, so one widget can be retuned without touching the system.
+
+| Prefix | Component |
+|---|---|
+| `--ful-dropdown-*` | the select dropdown: colors, border, scrollbar, radius |
+| `--ful-spinner-icon-*` | the spinner and a loading section's ring: size, border width, color, animation (`--ful-spinner-icon-animation-name` defaults to the `ful-spinner-border` keyframes) |
+| `--ful-radio-group-label-*` | radio card borders and the checked card's background |
+| `--ful-button-*` | the opt-in button chrome: height, borders, colors, hover pair |
+| `--ful-errors-color`, `--ful-errors-bg`, `--ful-errors-border-color` | a form's `ful-errors` banner, set on `ful-errors` |
+| `--ful-field-error-invalid-color` | a field's error text, set on `ful-field-error` |
+| `--ful-item-list-item-color`, `--ful-item-list-item-bg`, `--ful-item-list-item-border-radius` | the rows of a select's or a file field's item list, set on `ful-item-list` |
+
+The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so a filter row keeps its width when the operator changes.
+
 ## Your layers and `[hidden]`
 
 ful's css is layered, and every layer a page declares of its own comes after ful's, so an unimportant declaration of yours beats any of ful's whatever the selectors say. That is the point, and it costs one thing worth knowing about.
@@ -124,7 +107,7 @@ ful's css is layered, and every layer a page declares of its own comes after ful
 <div class="pane" hidden>this shows</div>
 ```
 
-Rather than patching each component as it bites, declare the rule once:
+Rather than patching each component as the case comes up, declare the rule once:
 
 ```css
 @layer app {
@@ -134,23 +117,46 @@ Rather than patching each component as it bites, declare the rule once:
 
 An important declaration inside a layer beats every later layer and unlayered css alike, so one line settles it for the whole page. The `:not()` keeps `hidden="until-found"` working, which is findable-but-hidden content the browser reveals on a find-in-page.
 
-`--ful-drawer-width` additionally collapses to `100vw` below 30rem of viewport, so a phone gets a full-width drawer; override inside the same media query if you do not want that.
+## The pre-render guards
 
-### Per-component namespaces
+The pre-render guards keep an element invisible until it has rendered, rather than letting it show markup the author never meant to be seen:
 
-Components alias or extend the base tokens under their own prefixes, so one widget can be retuned without touching the system.
+```css
+:is(
+    ful-select,
+    ful-dialog,
+    /* … one entry per guarded tag … */
+):not(:state(rendered)) {
+    visibility: hidden;
+}
+```
 
-| Prefix | Component |
-|---|---|
-| `--ful-dropdown-*` | the select dropdown: colors, border, scrollbar, radius |
-| `--ful-spinner-icon-*` | the spinner and a loading section's ring: size, border width, color, animation (`--ful-spinner-icon-animation-name` defaults to the `ful-spinner-border` keyframes) |
-| `--ful-radio-group-label-*` | radio card borders and the checked card's background |
-| `--ful-button-*` | the opt-in button chrome: height, borders, colors, hover pair |
-| `--ful-errors-color`, `--ful-errors-bg`, `--ful-errors-border-color` | a form's `ful-errors` banner, set on `ful-errors` |
-| `--ful-field-error-invalid-color` | a field's error text, set on `ful-field-error` |
-| `--ful-item-list-item-color`, `--ful-item-list-item-bg`, `--ful-item-list-item-border-radius` | the rows of a select's or a file field's item list, set on `ful-item-list` |
+`rendered` is a custom state the base adds when a render completes, and it is deliberately not `:defined`. `:defined` is true from the constructor, which runs before the element has built anything, so a guard written against it reveals an empty element and hides only the wait for the class to arrive. The state marks the moment the dom exists.
 
-The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem) so filter rows never jiggle when the operator changes.
+### What is guarded, and what is not
+
+The guard is for an element whose **own markup is misleading** before it renders. A `ful-select` paints its slotted `<select>` as a native dropdown. A `ful-dialog` shows its modal body inline in the page flow. A `ful-tabs` shows every panel at once and then collapses to one.
+
+An element whose markup already reads correctly is left alone, and the two that matter are worth knowing:
+
+- **`ful-form` is not guarded.** Its fields guard themselves, so hiding the host would additionally hide the submit button and any plain markup around them, trading a partly drawn form for a completely blank one, for longer.
+- **`ful-accordion` is not guarded.** It is `<details>` and `<summary>`, which the platform renders correctly on their own.
+
+### Guarding a field of your own
+
+The list is tags, so a field you register under your own tag is not in it. Two ways in:
+
+```html
+<x-rating class="ful-input" name="score">How did it go?</x-rating>
+```
+
+```css
+x-rating:not(:state(rendered)) { visibility: hidden }
+```
+
+The class is the same hook the library uses for a field rendered under a foreign tag; the rule is the explicit form. Either works, since both key on the state the base sets for every `ParsedElement`.
+
+An element whose render threw never gets the state, so it stays hidden rather than showing chrome it never built. The failure still reaches the console, `Rendering.waitFor` and your error reporter.
 
 ## Icons
 

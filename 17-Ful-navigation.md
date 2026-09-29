@@ -79,7 +79,7 @@ The moves, the focus handling and the `change` events are identical in every sha
 
 ### The form-driven step
 
-This is the shape the wizards in the wild run: each step hosts a `ful-form`, failures pin to their own step, and successes move where the response says.
+This is the usual shape of a wizard: each step hosts a `ful-form`, failures pin to their own step, and successes move where the response says.
 
 ```js
 for (const form of wizard.querySelectorAll('ful-form')) {

@@ -21,21 +21,21 @@ The wiki has three entry points, depending on what you are doing.
 | writing elements, fields or loaders of your own | [Concepts](02-Concepts), then the [extension pages](21-Extending-elements) |
 | looking up one attribute, event or slot | [Element reference](24-Element-reference) |
 
-[Concepts](02-Concepts) is the page to read if you only read one: it states the rendering model, the component model, the two attribute tiers, the field model, the failure model and the styling model in one place, along with the design decisions behind each and what they mean for code you write. The choices that constrain the whole library, such as dependencies, the browser floor and the security posture, are written down as [decision records](https://github.com/optionfactory/fml/tree/master/docs/decisions) in the repository.
+[Concepts](02-Concepts) is the page to read if you only read one: it states the rendering model, the component model, the field model, the failure model and the styling model in one place, along with the design decisions behind each and what they mean for code you write, and links to the reference page for each. The choices that constrain the whole library, such as dependencies, the browser floor and the security posture, are written down as [decision records](https://github.com/optionfactory/fml/tree/master/docs/decisions) in the repository.
 
 ## Table of contents
 
 ### The library
 
 - [Getting started](01-Getting-started): install, first template, first component, browser support.
-- [Concepts](02-Concepts): how the library works and why: rendering, components, attributes, fields, failures, styling.
+- [Concepts](02-Concepts): how the library works and why: rendering, components, fields, failures, styling.
 
 ### ftl: templating and components
 
 - [Templates](03-Templates): the `data-tpl-*` command reference.
 - [Expressions](04-Expressions): the expression language.
-- [Web components](05-Web-components): `ParsedElement`, the registry, the lifecycle, the attribute mappers.
-- [Localization](06-Localization): translations, plurals, locale-aware formatters.
+- [Web components](05-Web-components): the component reference: statics, the two attribute tiers, mappers, the lifecycle, reflection, slots, templates, the registry.
+- [Localization](06-Localization): translations, plurals, locale-aware formatters, the built-in message keys.
 
 ### httpc: the http client
 
@@ -43,8 +43,8 @@ The wiki has three entry points, depending on what you are doing.
 
 ### ful: the component library
 
-- [Getting started](08-Ful-getting-started): install, the plugin, a first form.
-- [Fields and shared protocols](09-Ful-fields): the claims, form association, validation, `change`, the structural tags.
+- [Getting started](08-Ful-getting-started): the plugin, a first form, the elements ful ships.
+- [Fields and shared protocols](09-Ful-fields): the field model: form association, the claims, the value and `change`, Enter, validation, the structural tags.
 - [Forms](10-Ful-forms): `ful-form`: the submission pipeline, `values`, error routing.
 - [Inputs](11-Ful-inputs): `ful-input`, `ful-checkbox`, `ful-radio-group`.
 - [Select](12-Ful-select): loaders, multiple selection, keyboard, remote data.
@@ -59,7 +59,7 @@ The wiki has three entry points, depending on what you are doing.
 
 ### Extending
 
-- [Elements](21-Extending-elements): your own `ParsedElement`: statics, rendering, slots, reflection, registration.
+- [Elements](21-Extending-elements): your own `ParsedElement`, step by step: declaring, rendering, registering, the internals, waiting, render failures, a worked example.
 - [Fields](22-Extending-fields): your own form field: which base, the `_build` pieces, value and validity, the checklist.
 - [Loaders and components](23-Extending-loaders): replacing where a select, a table or a form gets its data.
 

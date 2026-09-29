@@ -13,10 +13,10 @@ Localization is a plain template module: one flat translations map per page, nam
 ```
 
 - flat, dotted keys, with no nesting.
-- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones.
+- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones. A placeholder name is letters, digits and underscores: `{amount}` interpolates, `{user-name}` stays literal.
 - a plural leaf is an object keyed by CLDR plural category (`zero`, `one`, `two`, `few`, `many`, `other`); `other` is required, the rest fall back to it. The category is selected with `Intl.PluralRules` over a numeric `{count}` argument.
 
-Failures do not throw: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per session on the console.
+Failures do not throw: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per page on the console.
 
 ## In templates
 
@@ -66,9 +66,27 @@ ftl.registry
     .configure();
 ```
 
-The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay plus the full-tag `locale`. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message (pagination, table states, select, files and filters), the full list being in [ful fields](09-Ful-fields#built-in-message-keys).
+The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay together with `locale`, the `language` as given. `language` is matched on its primary subtag, lowercased, so `it-CH` reads the `it` built-ins, and a language with no built-ins of its own reads in english. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message: the keys are [listed below](#built-in-message-keys).
 
 External components ship their translations the same way: the page slices the active language out of the component's dictionary and hands it over next to its own keys.
+
+## Built-in message keys
+
+The keys of the `l10n` overlay the ful plugin bakes, each overridable through `translations`:
+
+| Key | Used by |
+|---|---|
+| `pagination.showing`, `pagination.previous`, `pagination.next`, `pagination.reload`, `pagination.navigation` | `ful-pagination` |
+| `table.initial`, `table.error`, `table.no-data` | `ful-table` states |
+| `dropdown.empty`, `select.remove` | `ful-select` |
+| `files.dropzone-label`, `files.remove`, `files.unacceptable-file-type`, `files.max-file-size-exceeded`, `files.max-total-size-exceeded`, `files.max-files-exceeded` | `ful-input-file` |
+| `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |
+| `info.tooltip` | `ful-tooltip` |
+| `dialog.acknowledge`, `dialog.close`, `dialog.confirm`, `dialog.cancel` | `ful-dialog` (`dialog.confirm` and `dialog.cancel` label the buttons of `Dialog.confirm`) |
+| `drawer.close` | `ful-drawer` |
+| `spinner.loading` | the label of a `ful-spinner` in a submitting `ful-form`, a loading `ful-table`, `ful-select`, `ful-dialog` and `ful-drawer` |
+| `toast.region`, `toast.dismiss` | `ful-toasts` |
+| `wizard.progress` | `ful-wizard` |
 
 ## Remote translations
 

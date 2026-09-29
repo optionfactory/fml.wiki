@@ -27,14 +27,7 @@ Where options come from is the `loader` attribute (registry component key, defau
 
 In chunked mode each request goes to `src` with the configured `method` and carries its question as query parameters: a search sends the typed text as `s` (omitted for the empty search), a key lookup sends every key as a repeated `k` (`?k=it&k=fr`). The response goes through the same mapping as a whole-vocabulary fetch.
 
-Remote-specific attributes:
-
-| Attribute | Description |
-|---|---|
-| `preload` | fetch at render instead of first open |
-| `revision` | cache the fetch in `VersionedLocalStorage` keyed `method@url`, evicted when the revision changes; left valueless, the registry answers it |
-| `k-expr` / `l-expr` / `m-expr` | expressions picking key / label / metadata out of each row; `m-expr` defaults to `self`, so metadata is the whole row unless you narrow it. `d-expr` picks the rows array out of the response (default: the response itself) |
-| `response-mapper` | registry component, `(response) => entries`: the no-expression alternative |
+The remote attributes, `preload`, `revision`, the `k-expr`, `l-expr`, `m-expr` and `d-expr` expressions and `response-mapper`, are listed under [`ful-select`](24-Element-reference#ful-select) in the element reference.
 
 **Two shapes, do not confuse them.** What a *loader* answers is always an **entry object**, `{ key, label, metadata }`, which is the vocabulary the element, the templates and the `change` detail all speak. What a *server* sends is up to the endpoint; the stock remote loader assumes the positional row `[key, label, metadata]` and maps it to an entry for you.
 
@@ -74,22 +67,13 @@ A valueless `revision` with no `revision` component defined logs a console warni
 
 ### Custom loaders
 
-```js
-ftl.registry.defineComponent('loaders:countries', {
-    create: (el, { options }) => ({
-        // every method answers { key, label, metadata } entries
-        async prefetch() {},                     // optional warm-up, started at render, not awaited
-        async load(needle) { return entries; },  // nullish needle: the whole vocabulary
-        async exact(...keys) { return entries; },// label keys assigned without opening the list
-    }),
-});
-```
+`loader` names a component of your own in place of `loaders:select`:
 
 ```html
 <ful-select loader="loaders:countries" name="country">Country</ful-select>
 ```
 
-`exact` is the one that is easy to forget and the one that shows: a form populated with `form.values = { country: 'IT' }` hands the select a key and nothing else, and without `exact` the field would display the raw key until someone opened the list. [Extending loaders](23-Extending-loaders#the-select-loader) works a complete remote one through.
+Its `load`, `exact`, `prefetch` and `invalidate` methods, and a complete remote one, are under [the select loader](23-Extending-loaders#the-select-loader). `exact` is the one that is easy to forget and the one that shows: without it a value assigned through `form.values` displays the raw key until someone opens the list.
 
 Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`, and both remote ones `reconfigureUrl(url)`.
 
@@ -106,7 +90,7 @@ citta.addEventListener('change', async () => {
 
 `reload()` invalidates whatever the loader caches, re-runs the prefetch if the select declares `preload`, and asks the loader about the current selection again.
 
-That last step is the part that matters. **A selected key the new vocabulary no longer knows is dropped**, so a value invalidated by the change does not survive it, while a key still known keeps its place with a fresh label. You do not have to clear the value yourself, and you do not have to decide whether clearing is safe.
+That last step is the part that matters. **A selected key the new vocabulary does not know is dropped**, so a value invalidated by the change does not survive it, while a key still known keeps its place with a fresh label. You do not have to clear the value yourself, and you do not have to decide whether clearing is safe.
 
 `reload()` asks nothing of you about which loader you have: `invalidate()` exists on all three, doing nothing where there is nothing cached. `reconfigureUrl` is only needed when the vocabulary lives at a different address; where the endpoint reads the dependency from elsewhere, such as a session or a header an interceptor adds, `reload()` alone is enough.
 
@@ -137,7 +121,7 @@ This matters most where the value is text somebody typed rather than a key from 
 
 ![a multiple select carrying two chips](images/select-multiple.png)
 
-`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. `item-list` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
+`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
 
 With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either claim, both refusing the gesture behind it.
 
@@ -192,23 +176,11 @@ The highlighted option is announced through `aria-activedescendant`; opening hig
 
 An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
 
-The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (Firefox today), the dropdown always opens below the control; the growth works everywhere.
+The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (as in Firefox), the dropdown always opens below the control; the growth works everywhere.
 
-## Attributes and slots
+## Slots
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `value` | csv | `null` | the selected keys, comma separated, whether or not `multiple` is set |
-| `multiple` | presence |  | multiple selection |
-| `item-list` | presence |  | render the `ful-item-list` |
-| `k-type` | `string`\|`number`\|`boolean` | `string` | key coercion |
-| `loader` | string | `loaders:select` | registry loader key |
-| `src` / `method` / `mode` / `preload` / `revision` |  |  | remote loader setup |
-| `k-expr` / `l-expr` / `m-expr` / `d-expr` / `response-mapper` |  |  | response mapping |
-| `readonly` / `required` | presence |  | core protocols |
-| `input-*` | any |  | forwarded to the combobox input |
-
-Slots: `default` (label), `info`, `before`/`after` (inside `ful-affix`), `options` (the data), `dropdown` (a custom option template).
+The attributes, slots and events are listed under [`ful-select`](24-Element-reference#ful-select). Two slots that list leaves out: `options` holds the `<select>` whose `<option>` elements are an in-memory vocabulary, and `items` is the template for each row of the `item-list` (see [Multiple](#multiple)). Every `input-*` attribute is forwarded to the combobox input.
 
 ### The dropdown template
 

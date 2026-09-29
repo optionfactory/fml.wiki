@@ -27,7 +27,7 @@ const MyLoader = {
 };
 ```
 
-`el` is the element itself, so your loader can read its own configuration off it. `conf` carries whatever the element passes: a select hands over `{ options }`, the slotted `<option>` elements.
+`el` is the element itself, so your loader can read its own configuration off it. `conf` carries whatever the element passes: a select hands over `{ options }`, the content of its `options` slot.
 
 A plain object with a `create` is enough; so is a class with a static `create`, which is how the built-ins are written.
 
@@ -46,14 +46,16 @@ sequenceDiagram
     Note over S: the user typed, or opened the list
 ```
 
-Three methods, each answering `{ key, label, metadata }` entries:
+`load` and `exact` answer `{ key, label, metadata }` entries, directly or through a promise; `prefetch` and `invalidate` are optional:
 
 | method | contract |
 |---|---|
-| `prefetch()` | warm the vocabulary if you can, and resolve either way. The field paints without waiting for it |
-| `load(needle)` | the entries matching the typed text. A nullish needle means no filter, which is the empty search the list opens with |
-| `exact(...keys)` | the entries for those keys. Used to label a value assigned without going through the list |
+| `load(needle)` | the entries matching the typed text. A nullish or empty needle means no filter, which is the empty search the list opens with |
+| `exact(...keys)` | the entries for those keys. Used to label a value assigned without going through the list; a key it leaves out is dropped from the selection |
+| `prefetch()` | optional. Warm the vocabulary if you can. The select calls it at the upgrade without waiting for it, so the field paints first, and awaits it in `reload()` |
 | `invalidate()` | optional. Drop whatever you cache, so the next question fetches again. `select.reload()` calls it, and does nothing when your loader does not have it |
+
+An entry whose `metadata.disabled` is truthy is shown and cannot be picked, with `metadata.reason`, when present, as the row's title.
 
 ```js
 class CountryLoader {
@@ -112,7 +114,7 @@ async load(pageRequest, sortRequest, filterRequest) → { data, size }
 |---|---|
 | `pageRequest` | `{ page, size }`: the zero-based page index and the page size |
 | `sortRequest` | `{ sorter, order }`: the column's `sorter` and `'asc'`/`'desc'`, or `null` |
-| `filterRequest` | the values of the `filters` slot's controls, by name; `{}` when there are none |
+| `filterRequest` | the values of the `filters` slot's controls, by name, such as `{ byName: ['CONTAINS', 'IGNORE_CASE', 'ada'] }`; `{}` when there are none |
 
 The answer is `{ data, size }`: `data` is **this page's rows**, `size` the **total number of elements** across all pages. The table divides one by the page size to lay out the pagination, so a `size` that counts pages instead of elements produces a one-page table. If the requested page is past the end, the table reloads at the last one by itself.
 
@@ -162,7 +164,7 @@ sequenceDiagram
 | `submit(request, form, response)` | perform it and return the response. The third argument is whatever a `submit:requested` listener already answered, which is how a loader with nothing to send returns it unchanged |
 | `transform(response, form)` | turn that response into the `response` field of the `submit:success` detail |
 
-A rejection from any of the three is reported as `submit:failure`. If it is an `HttpClientError` carrying `problems`, the form routes each problem to the field its `context` names and puts the rest in the `ful-errors` banner. See [Forms](10-Ful-forms#error-mapping).
+A rejection from any of the three is reported as `submit:failure`. If it is a `Failure`, as the `HttpClientError` the http client rejects with is, the form routes each problem to the field its `context` names and puts the rest in the `ful-errors` banner. See [Forms](10-Ful-forms#error-mapping).
 
 ```js
 class DraftLoader {

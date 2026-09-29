@@ -4,6 +4,30 @@ Expressions are the small language inside `{{ }}` and `data-tpl-*="..."`. They a
 
 The interpreter is not a sandbox. Member access follows the prototype chain as javascript does, so `s.constructor.constructor('…')()` reaches the `Function` constructor and through it the whole page. An expression is as powerful as a script tag: write expressions as part of the page's source, and let untrusted values reach them as data, never as expression text. The [threat model](https://github.com/optionfactory/fml#security-and-threat-model) has the full rules.
 
+## Operators
+
+| Category | Syntax |
+|---|---|
+| literals | numbers `3` `3.1`, strings `'a'` `"a"`, template strings `` `a{var}b` ``, booleans, `null`, `undefined`, dict `{"a": 1}`, array `[1, 2, 3]` |
+| member | `a.b`, `a?.b`, `a[b]`, `a?.[b]` |
+| call | `a.toLowerCase()`, `a.toLowerCase?.()` |
+| logical | `!a`, `a && b`, `a \|\| b`, `a ?? b` |
+| equality | `a == b`, `a != b` |
+| relational | `a < b`, `a > b`, `a <= b`, `a >= b` |
+| ternary | `a ? b : c` |
+| elvis | `a ?: b`, which is `a` if truthy and `b` otherwise |
+| grouping | `(a \|\| b) && c` |
+
+`==` and `!=` compare strictly, as `===` and `!==` do in javascript: `1 == '1'` is false.
+
+There is no arithmetic and no unary minus: `a + 1`, `a - 1` and `-a` are parse errors, and a computed value comes from the data or from a module function. A negative number literal such as `-3` parses.
+
+The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds an entry named by the value of `k`):
+
+```html
+<p>{{ `{user.first} {user.last}` }}</p>
+```
+
 ## Identifiers and navigation
 
 ```js
@@ -22,28 +46,6 @@ data = {
 | `self` | the current context (top of the data stack) |
 
 Plain identifiers resolve by scanning the data stack top-down: the most recently pushed overlay containing the property wins. An identifier is taken whole: `nullable`, `falseFlag` or `truex` are plain names, the keywords counting only as exact words, so a data field may carry any name. `self` is exactly the top overlay, so inside `data-tpl-each="items"` with no var, `{{ self }}` is the current item.
-
-## Operators
-
-| Category | Syntax |
-|---|---|
-| literals | numbers `3` `3.1`, strings `'a'` `"a"`, template strings `` `a{var}b` ``, booleans, `null`, `undefined`, dict `{"a": 1}`, array `[1, 2, 3]` |
-| member | `a.b`, `a?.b`, `a[b]`, `a?.[b]` |
-| call | `a.toLowerCase()`, `a.toLowerCase?.()` |
-| logical | `!a`, `a && b`, `a \|\| b`, `a ?? b` |
-| equality | `a == b`, `a != b` |
-| relational | `a < b`, `a > b`, `a <= b`, `a >= b` |
-| ternary | `a ? b : c` |
-| elvis | `a ?: b`, which is `a` if truthy and `b` otherwise |
-| grouping | `(a \|\| b) && c` |
-
-There is no arithmetic and no unary minus: `a + 1`, `a - 1` and `-a` are parse errors, and a computed value comes from the data or from a module function. A negative number literal such as `-3` parses.
-
-The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds a `k`-named entry):
-
-```html
-<p>{{ `{user.first} {user.last}` }}</p>
-```
 
 Method calls run on the resolved value with optional chaining:
 

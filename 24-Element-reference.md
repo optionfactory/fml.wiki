@@ -146,7 +146,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 |---|---|---|
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
-| `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or bool. |
+| `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
 | `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. |
 | `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
 | `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
@@ -634,7 +634,7 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 |---|---|---|
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
-| `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or bool. |
+| `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
 | `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. |
 | `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
 | `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |

@@ -6,9 +6,11 @@ fml is loaded as plain scripts or ES modules: there is no build step, no bundler
 
 ### Single IIFE (all three libraries)
 
-One tag, three globals: `ftl`, `httpc`, `ful`.
+One script, three globals: `ftl`, `httpc`, `ful`, plus the stylesheet ful's components need:
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.css"
+    integrity="{INTEGRITY}" crossorigin="anonymous">
 <script
     src="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/fml.iife.min.js"
     integrity="{INTEGRITY}"
@@ -18,7 +20,7 @@ One tag, three globals: `ftl`, `httpc`, `ful`.
 
 ### Individual IIFEs
 
-Load `ftl` and `httpc` before `ful` (ful resolves them from the globals):
+Load `ftl` and `httpc` before `ful`, since ful resolves them from the globals, and the same `ful.css` stylesheet:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ftl.iife.min.js"
@@ -41,7 +43,7 @@ import { HttpClient } from '@optionfactory/fml/httpc';
 import * as ful from '@optionfactory/fml/ful';
 ```
 
-Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone). ful's components need their stylesheet; see [ful getting started](08-Ful-getting-started).
+Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone), and ful's components need one of them.
 
 These subpaths resolve to the **unminified** builds, which is what a bundler wants, since it minifies the result itself.
 
@@ -231,11 +233,11 @@ The test suite runs on current Chromium, Firefox and WebKit on every `npm run ve
 
 ### Two things improve above the floor
 
-None of these is required, and none of them breaks anything by being absent.
+Neither is required, and neither breaks anything by being absent.
 
-**Anchored popovers** place the select's dropdown and the filter menus with CSS anchor positioning, from Chrome and Edge 129, Safari 26 and Firefox 147. The tooltip's note is not among them: the library places it on every platform, its callout needing to know where the trigger ended up. Firefox's support is partial against the full specification but covers the subset fml uses: `anchor-name`, `position-anchor` and `position-area`.
+**Anchored popovers** place the select's dropdown and the filter menus with CSS anchor positioning, from Chrome and Edge 129, Safari 26 and Firefox 147. The tooltip's note is not among them: the library places it on every platform, its callout needing to know where the trigger ended up. Firefox's support is partial against the full specification but covers the subset fml uses and checks for: `anchor-name`, `position-anchor`, `position-area`, `anchor()` and `anchor-size()`. The select's dropdown opening above its control where there is no room below also needs `position-try-fallbacks`; a browser that anchors in css without it opens the dropdown below its control every time.
 
-Below those versions **there is no visible difference**. The library places those popovers itself, drawing the same geometry the css would: menus below their invoker and start-aligned, the dropdown stretched to its invoker's width, each clamped into the viewport and following its invoker on scroll and resize. The choice is made once by asking `CSS.supports` for the exact properties the stylesheet uses, so it never runs where the platform works, and a test forces it on so all three engines exercise it every run.
+Below those versions **there is no visible difference**. The library places those popovers itself, drawing the same geometry the css would: menus below their invoker and start-aligned, the dropdown at least its invoker's width and opening above it where there is no room below, each clamped into the viewport and following its invoker on scroll and resize. The choice is made once by asking `CSS.supports` for the exact properties the stylesheet uses, so it never runs where the platform works, and a test forces it on so all three engines exercise it every run.
 
 **The flash guard** keeps a field invisible until it has rendered, through a custom state matched with `:state()`, from Chrome and Edge 125, Firefox 126, Safari and iOS 17.4. Safari is already below the floor, so only Chrome 123 and 124 and Firefox 125 are affected: there the rule is dropped and a field shows for the moment between being parsed and being rendered.
 
@@ -243,6 +245,6 @@ Below those versions **there is no visible difference**. The library places thos
 
 - [Concepts](02-Concepts) for the model behind all of it. Read this one first if you intend to build on the library rather than just use it.
 - [Templates](03-Templates) and [Expressions](04-Expressions) for the ftl core.
-- [Web components](05-Web-components) for the element reference.
+- [Web components](05-Web-components) for the component reference, and the [Element reference](24-Element-reference) for every `ful-*` element's attributes, slots and events.
 - [Http client](07-Httpc) for httpc on its own.
 - [ful getting started](08-Ful-getting-started) for the component library.

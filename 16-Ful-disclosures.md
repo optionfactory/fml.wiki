@@ -2,7 +2,7 @@
 
 The five overlay components. Each is built on a platform feature rather than reimplementing it: tooltips and menus on the Popover API, dialogs and drawers on `<dialog>`, toasts on an ARIA live region. Light dismiss, Escape, focus trapping and the announcements therefore come from the browser.
 
-All five theme through `--ful-*`, localize their own chrome, and anchor most of their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The exceptions are keyed on the host tag: the menu (`ful-menu[popover]`), the hiding of an empty `ful-toasts` region, and the loading state of the dialog and the drawer. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family.
+All five theme through `--ful-*`, localize their own chrome, and anchor most of their styling on the structure they render rather than on their host tag, so a subclass that overrides the template keeps the look. The exceptions are keyed on the host tag: the menu (`ful-menu[popover]`), the hiding of an empty `ful-toasts` region, and the loading state of the dialog and the drawer. The dialog and the drawer can also fill themselves on open; that is the [async section](18-Async-sections) protocol, shared with the navigation family. The last section, [your own anchored popover](#your-own-anchored-popover), covers `ful.Anchors`, the placement the library's popovers are built on, for a popover of your own.
 
 ## ful-tooltip
 
@@ -36,7 +36,7 @@ The marker is an info circle, which `Tooltip.config.icon` changes for the whole 
 
 The note joins the accessible description of the field's control, so a screen reader reads it on arriving at the field instead of only on opening the marker, and the marker leaves the tab order, so walking a form whose fields carry hints costs no extra keystrokes. Without `describes` a field does nothing at all with its `info` slot: the content is placed and never announced.
 
-The marker stays clickable, so the explanation is a click away for everyone, and it keeps its tab stop wherever the note was not taken, a `describes` tooltip standing outside a field among them, which warns. The stop only goes where something else delivers the content. What this does cost is the keyboard user who is not running a screen reader, who can no longer open the note at all, so `describes` suits a short hint rather than something the user has to read to fill the field in; that belongs in visible text.
+The marker stays clickable, so the explanation is a click away for everyone, and it keeps its tab stop wherever the note was not taken, a `describes` tooltip standing outside a field among them, which warns. The stop only goes where something else delivers the content. What this does cost is the keyboard user who is not running a screen reader, who cannot open the note at all, so `describes` suits a short hint rather than something the user has to read to fill the field in; that belongs in visible text.
 
 A field takes descriptions through `describedBy(el)`, and `describable(el)` answers the nearest ancestor that accepts one, so an element of your own can offer itself the same way.
 
@@ -87,7 +87,7 @@ Three facts do not fit in one slot, which is why the answer is an object rather 
 
 A dialog with a `header` names itself through its heading, which is what a reader announces on opening; one without a heading is yours to name, through `aria-label` of your own on the host. The `header` slot puts content in the header before the title.
 
-`requires-answer` is for a dialog that must be answered: the close button is not rendered, and Escape and a backdrop click do not close it, so the only way out is a button carrying a result.
+`requires-answer` is for a dialog that must be answered: the close button is not rendered, and Escape and a backdrop click do not close it, so it closes only through a button carrying a `data-result` or through `close()` from code.
 
 `close(result)` closes the dialog from code. A result answers as the button carrying that `data-result` would; no result, or an empty one, is a dismissal.
 
@@ -119,9 +119,9 @@ const answer = await ful.Dialog.ask('Pick a page', tree, [
 
 The body is yours, so there is no hook to read it through: you still hold the node after the promise resolves, and a detached field keeps its value.
 
-Without a `buttons` slot, a localized acknowledge button is rendered, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
+Without a `buttons` slot, a localized acknowledge button is rendered, answering `acknowledged`, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
 
-Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event carries the same object the promise resolves with.
+Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event, which does not bubble, carries the same object the promise resolves with, and fires before the pending calls resolve.
 
 A dialog that leaves the document while open answers its waiters with a dismissal rather than leaving them pending forever.
 
@@ -206,57 +206,6 @@ Overlapping updates do not interfere: a superseded delivery paints nothing at al
 
 The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
 
-## Your own anchored popover
-
-A button revealing a plain list of links needs no element at all: it is a disclosure, not a menu, and the platform already toggles and light-dismisses one for you:
-
-```html
-<button popovertarget="downloads">Scarica</button>
-<ul popover id="downloads">
-    <li><a href="/reports/summary.pdf">Riepilogo</a></li>
-    <li><a href="/reports/detail.pdf">Dettaglio</a></li>
-</ul>
-```
-
-Tab walks the links, Escape closes, clicking outside closes. Do not reach for `role="menu"` here, and do not reach for `ful-menu`: the role takes the links out of the tab order and puts them behind the arrow keys, which is what a list of commands wants and a list of links does not.
-
-What the platform does not give you is placement. `Anchors.wire` is the piece the library uses for its own popovers:
-
-```js
-ful.Anchors.wire(button, menu, { prefix: 'app-downloads', invoke: true, expanded: true });
-```
-
-It names the invoker as an anchor and points the popover at it, sets `popovertarget` under `invoke`, keeps `aria-expanded` in step under `expanded`, and where the platform has no css anchor positioning it places the popover beside its invoker itself, clamped into the viewport and following it on scroll and resize.
-
-**Writing the css is your half.** Where anchor positioning works the library sets the names and your stylesheet does the placing, the way ful's own menus do:
-
-```css
-#downloads {
-    top: anchor(bottom);
-    left: anchor(left);
-}
-```
-
-Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true` widens the popover to at least its invoker, capped by its own `max-width`, and flips above where the viewport leaves no room below, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
-
-`wire` pairs a popover with one invoker for its lifetime. A popover shared by many invokers, each open handing over its own, wants the one-shot `Anchors.show` instead, and so does an anchor that is a rectangle rather than an element, one read out of an `iframe` being the case a paired invoker could never cover:
-
-```js
-ful.Anchors.show(menu, button, { flip: true, gap: 4 });
-ful.Anchors.show(picker, new DOMRect(x, y, w, h));
-```
-
-It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance. The popover is shown and placed before the call returns, so the first position anybody sees is the right one and the next line can move the focus into it:
-
-```js
-ful.Anchors.show(menu, button, { flip: true, gap: 4 });
-menu.querySelector('button').focus();
-```
-
-Nothing else is wired: closing is yours, or the platform's for a light-dismissing popover.
-
-A popover `Anchors.wire` places in script, on a platform with no css anchor positioning, is held back for a moment as it opens: a popover is `display: none` until the platform shows it, and every measurement of it reads zero until then, so it is hidden through its own `visibility`, measured once the platform has shown it and revealed in place, all before the `toggle` event. A stylesheet of yours setting `visibility` on such a popover will fight that inline value.
-
 ## ful-menu
 
 ![a More button with its menu open below it: two commands, a separator, and a refused one, the first command holding the focus](images/menu.png)
@@ -325,3 +274,54 @@ document.dispatchEvent(new CustomEvent('show-toast', {
 ```
 
 The region announces itself through a localized label, each toast item is the `ful-toast` tag, and the width is `--ful-toasts-max-width`.
+
+## Your own anchored popover
+
+A button revealing a plain list of links needs no element at all: it is a disclosure, not a menu, and the platform already toggles and light-dismisses one for you:
+
+```html
+<button popovertarget="downloads">Scarica</button>
+<ul popover id="downloads">
+    <li><a href="/reports/summary.pdf">Riepilogo</a></li>
+    <li><a href="/reports/detail.pdf">Dettaglio</a></li>
+</ul>
+```
+
+Tab walks the links, Escape closes, clicking outside closes. Do not reach for `role="menu"` here, and do not reach for `ful-menu`: the role takes the links out of the tab order and puts them behind the arrow keys, which is what a list of commands wants and a list of links does not.
+
+What the platform does not give you is placement. `Anchors.wire` is the piece the library uses for its own popovers:
+
+```js
+ful.Anchors.wire(button, menu, { prefix: 'app-downloads', invoke: true, expanded: true });
+```
+
+It names the invoker as an anchor and points the popover at it, makes the invoker toggle the popover under `invoke` (a `popovertarget` on a `button` or `input`, a click and Enter and Space on anything else), keeps `aria-expanded` in step under `expanded`, and where the platform has no css anchor positioning it places the popover beside its invoker itself, clamped into the viewport and following it on scroll and resize.
+
+**Writing the css is your half.** Where anchor positioning works the library sets the names and your stylesheet does the placing, the way ful's own menus do:
+
+```css
+#downloads {
+    top: anchor(bottom);
+    left: anchor(left);
+}
+```
+
+Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true`, in the script placement, widens the popover to at least its invoker, capped by its own `max-width`, and flips above where the viewport leaves no room below, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
+
+`wire` pairs a popover with one invoker for its lifetime. A popover shared by many invokers, each open handing over its own, wants the one-shot `Anchors.show` instead, and so does an anchor that is a rectangle rather than an element, one read out of an `iframe` being the case a paired invoker could never cover:
+
+```js
+ful.Anchors.show(menu, button, { flip: true, gap: 4 });
+ful.Anchors.show(picker, new DOMRect(x, y, w, h));
+```
+
+It places the popover below the anchor, start-aligned and clamped into the viewport, `flip` moving it above where no room is left below and `gap` setting the distance. The popover is shown and placed before the call returns, so the first position anybody sees is the right one and the next line can move the focus into it:
+
+```js
+ful.Anchors.show(menu, button, { flip: true, gap: 4 });
+menu.querySelector('button').focus();
+```
+
+Nothing else is wired and nothing follows a later scroll or resize: closing is yours, or the platform's for a light-dismissing popover.
+
+A popover `Anchors.wire` places in script, on a platform with no css anchor positioning, is held back for a moment as it opens: a popover is `display: none` until the platform shows it, and every measurement of it reads zero until then, so it is hidden through its own `visibility`, measured once the platform has shown it and revealed in place, all before the `toggle` event. A stylesheet of yours setting `visibility` on such a popover will fight that inline value.

@@ -12,21 +12,7 @@ A single-line input of any native type, a numeric keypad type, or a textarea. It
 
 ### Attributes
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `type` | string | `text` | any native input type; the literal `textarea` renders a `<textarea>`, and `numeric` or `decimal` a text input carrying that `inputmode` (see [number fields](#number-fields)) |
-| `value` | string | `null` | blank normalizes to `null` |
-| `placeholder` | string |  | hint inside the control |
-| `readonly` | presence |  | inner readOnly + host reflection |
-| `required` | presence |  | `aria-required` on the inner control |
-| `keep` | string |  | regex source; only what it **matches** survives a keystroke, the caret staying among the survivors. `keep="[0-9]"` is digits only |
-| `reject` | string |  | the same statement from the other side: what it matches is **stripped**. `reject="[^0-9]"` is also digits only |
-| `unsigned` | presence |  | on `numeric` and `decimal` only: the leading minus is refused too. Narrows the type's filter rather than replacing it |
-| `uppercase` | presence |  | value getter upper-cases |
-| `trim` | presence |  | value getter trims |
-| `v-type` | string |  | `number`: the value getter decodes to a number, an explicit opt in like the select's `k-type`. Blank stays `null`, and a value that does not decode is kept as it is; an undeclared `type` defaults to `number` (a declared one wins) |
-| `autocomplete` | string |  | the autofill token the browser classifies the control by; read once at the upgrade |
-| `input-*` | any |  | forwarded to the inner control |
+The attributes are listed under [`ful-input`](24-Element-reference#ful-input) in the element reference. `type` defaults to `text`, a blank value reads as `null`, and every `input-*` attribute is forwarded to the inner control (see [Autofill](#autofill) for the ones that do not survive).
 
 ```html
 <ful-input name="vat" keep="[0-9A-Z]" required>
@@ -112,7 +98,7 @@ Which is the general shape of it. `off` is a request, not a switch: it is honour
 
 ### Slots
 
-`default` (the label), `info` (label-adjacent hint area), `before`/`after` (inside `ful-affix` cells, for icons, buttons and `@` signs).
+`before` and `after` render inside `ful-affix` cells, for icons, buttons and `@` signs.
 
 The `info` slot is placed, not announced: content there is read by anyone who can see it, and reaches a screen reader only if something adds it to the control's description. A [`ful-tooltip`](16-Ful-disclosures) does that under its `describes` attribute, and anything of your own can through [`describedBy`](22-Extending-fields).
 
@@ -126,15 +112,7 @@ The `info` slot is placed, not announced: content there is read by anyone who ca
 
 A checkbox or a switch, its label beside the control stretched across the row and pointed at it with `for`/`id` (the whole row is the hit area).
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `value` | boolean | `false` | the checked state |
-| `type` | string |  | `switch` renders a `role="switch"` toggle; absent, or any other value, renders a checkbox |
-| `readonly` | presence |  | the gesture is refused inside the `ful-choice`: clicks do not toggle, the box stays focusable and readable, the value still submits |
-| `required` | presence |  | `aria-required` |
-| `input-*` | any |  | forwarded to the inner input |
-
-Slots: `default` (the label), `info`. `change` detail: `{ value: boolean }`, exactly one per toggle.
+The attributes, slots and events are listed under [`ful-checkbox`](24-Element-reference#ful-checkbox). `type="switch"` gives the input the `switch` role; absent, or any other value, renders a checkbox. `readonly` refuses the gesture on the whole choice, label included: clicks do not toggle, the box stays focusable and readable, and the value still submits. Every `input-*` attribute is forwarded to the inner input, and the `change` detail is `{ value: boolean }`, exactly one per toggle.
 
 ```html
 <ful-checkbox name="marketing" type="switch">
@@ -158,14 +136,7 @@ A fieldset of radios authored as placeholder children. The text of each `ful-rad
 </ful-radio-group>
 ```
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `value` | string / boolean | `null` | checks the matching radio (`null` unchecks all) |
-| `type` | string |  | `boolean`: values decode to real booleans |
-| `readonly` | presence |  | picking is refused inside the fieldset; the radios stay focusable and the value still submits |
-| `input-*` | any |  | forwarded to **every** generated input |
-
-Slots: `default` (becomes the `<legend>`, hosts the `ful-radio` placeholders), `header`, `footer`.
+The attributes, slots and events are listed under [`ful-radio-group`](24-Element-reference#ful-radio-group). The default slot becomes the `<legend>` and hosts the `ful-radio` placeholders. `readonly` refuses picking inside the fieldset; the radios stay focusable and the value still submits. Every `input-*` attribute is forwarded to **every** generated input.
 
 An absent `name` is auto-generated (a unique id): groups never leak into each other, and the generated inner inputs carry a `-ignore` suffix plus `form=""` so only the host submits. The `change` detail is `{ value }`, carrying the checked radio's value, a boolean under `type="boolean"`, and `null` when none is checked.
 

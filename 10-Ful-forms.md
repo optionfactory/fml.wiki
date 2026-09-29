@@ -2,6 +2,27 @@
 
 `ful-form` wraps its fields in a native form, takes over its submission, runs it through an async pipeline that handles one submit at a time, and maps typed failures back onto the fields.
 
+```html
+<ful-form action="/api/ledger" method="POST">
+    <ful-errors hidden></ful-errors>
+    <ful-input name="user.email" required type="email">Email</ful-input>
+    <button type="submit">Save</button>
+</ful-form>
+```
+
+With `action` the form posts its values as json to that url, with `method` (`POST` by default), and the response it hands on is `fetch()`'s raw `Response`, undecoded. Without `action` nothing is sent: the response is whatever a `submit:requested` listener resolves to, which is how to get a decoded body. The form reports how each submit went through four events:
+
+| Event | Detail | Cancelable |
+|---|---|---|
+| `submit` | `{ submitter, values, request }` | yes, and cancelling aborts the submission |
+| `submit:requested` | `{ submitter, values, request }` | no (async, pipeline) |
+| `submit:success` | `{ submitter, values, request, response }` | no |
+| `submit:failure` | `{ submitter, values, request, exception }` | no |
+
+All bubble. The canonical remote pattern is `submit:success` → redirect/reload; the canonical local pattern is a `submit:requested` async listener that does the work and returns the outcome.
+
+The attributes are listed under [`ful-form`](24-Element-reference#ful-form) in the element reference. A `response-mapper` on a remote form receives the raw `Response`, so decoding it is the mapper's own job. `autocomplete` reaches the fields through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill).
+
 ## Structure
 
 On upgrade the component:
@@ -16,19 +37,6 @@ That inner form is a dom node but not a layout box: it is `display: contents` an
 ```
 
 Two things follow. Layout and the dom are different questions, so anything walking the children still meets the form: reach the fields through `ful-form.form.children`, or query for them. And nothing paints on a box that does not exist, so a background, a border or a scroll container belongs on `ful-form`.
-
-## Attributes
-
-| Attribute | Default | Description |
-|---|---|---|
-| `action` |  | endpoint url. Present: a `RemoteJsonFormLoader` submits json over http and answers `fetch()`'s raw `Response`, undecoded. Absent: a `LocalFormLoader`, whose response is whatever the pipeline listener resolves to, which is how to get a decoded body |
-| `method` | `POST` | http method of the remote loader |
-| `loader` | `loaders:form` | registry component key of the form loader |
-| `request-mapper` |  | registry component key, `(values, form) => request`, applied before submission |
-| `response-mapper` |  | registry component key, `(response, form) => mapped`, applied to successful responses. On a remote form the `response` it receives is the raw `Response`, so decoding it is the mapper's own job |
-| `clear-invalid-on-change` |  | on any bubbled `change`, clear the target field's custom validity |
-| `scroll-on-error` |  | when errors land, move focus (and the viewport) to the topmost invalid field |
-| `autocomplete` |  | the autofill token every field inside takes unless it declares one of its own. It reaches them through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill) |
 
 ## values
 
@@ -112,16 +120,7 @@ A submit, whether from a button or from Enter in a field, since the fields submi
 |  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }`. An httpc `Failure` additionally routes its `problems` into `errors` |
 | 11 | spinner off | always |
 
-`submit()` itself always resolves. The outcome is carried by the events, not by the call.
-
-| Event | Detail | Cancelable |
-|---|---|---|
-| `submit` | `{ submitter, values, request }` | yes, and cancelling aborts the submission |
-| `submit:requested` | `{ submitter, values, request }` | no (async, pipeline) |
-| `submit:success` | `{ submitter, values, request, response }` | no |
-| `submit:failure` | `{ submitter, values, request, exception }` | no |
-
-All bubble. The canonical remote pattern is `submit:success` → redirect/reload; the canonical local pattern is a `submit:requested` async listener that does the work and returns the outcome.
+`submit()` itself always resolves. The outcome is carried by the events listed at the top of this page, not by the call.
 
 ### States during submission
 
@@ -129,7 +128,7 @@ The two protocols meet here:
 
 **Busy.** While the pipeline runs the form carries `aria-busy="true"`, the same way `ful-table` and an async section declare themselves busy. Every `ful-spinner` inside it is revealed, and any that carries no text of its own is given `role="status"` and the localized `spinner.loading` label, so the wait is announced rather than only drawn. A spinner you labelled yourself is left exactly as you wrote it.
 
-**Held off.** Every submit and reset button inside the form is marked `aria-disabled="true"`, and a capturing handler refuses clicks on it. It is deliberately **not** the `disabled` property: the submitter is almost always the focused element when a submit starts, and disabling what holds the focus drops it to `<body>`, losing the user's place in the middle of the transaction the form has just announced. Held off this way the button keeps its focus and its name, and `.ful-button` dims it exactly as before. Nested submissions nest, so only the outermost one releases them.
+**Held off.** Every submit and reset button inside the form is marked `aria-disabled="true"`, and a capturing handler refuses clicks on it. It is deliberately **not** the `disabled` property: the submitter is almost always the focused element when a submit starts, and disabling what holds the focus drops it to `<body>`, losing the user's place in the middle of the transaction the form has just announced. Held off this way the button keeps its focus and its name, and `.ful-button` dims it the same way it dims a disabled button. Nested submissions nest, so only the outermost one releases them.
 
 The real double-submit guard is not the button state at all: `submit()` drops a call while one is in flight, before anything is extracted or sent.
 
@@ -153,15 +152,7 @@ A field error whose context names no element at all joins the banner rather than
 
 **Global errors** are everything else. Their reasons are joined by newline into every `ful-errors` banner, which is then unhidden.
 
-**`ful-errors` is yours to place.** It is a style-only tag, not an element, and nothing renders it for you: a form without one shows its field errors and does not show the other problems anywhere. Put one where the summary belongs, hidden, and the routing fills and reveals it:
-
-```html
-<ful-form action="/api/ledger" method="POST">
-    <ful-errors hidden></ful-errors>
-    <ful-input name="user.email" required type="email">Email</ful-input>
-    <button type="submit">Save</button>
-</ful-form>
-```
+**`ful-errors` is yours to place.** It is a style-only tag, not an element, and nothing renders it for you: a form without one shows its field errors and does not show the other problems anywhere. Put one where the summary belongs, hidden, as the form at the top of this page does, and the routing fills and reveals it.
 
 More than one is allowed and each gets the same text, which is how a long form repeats the summary at the foot. The banner is revealed before it is filled, deliberately: a live region mutated while hidden and shown afterwards is announced unreliably.
 
@@ -191,17 +182,4 @@ The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exce
 
 ## Custom loaders
 
-```js
-ftl.registry.defineComponent('loaders:form-mine', {
-    create: (form) => ({
-        prepare: async (values, form) => ({ ...values, ts: Date.now() }),
-        submit: async (request, form, response) => myApi(request),
-        transform: async (response, form) => response.data,
-    }),
-});
-```
-```html
-<ful-form loader="loaders:form-mine">...</ful-form>
-```
-
-The third argument of `submit` is whatever a `submit:requested` listener answered, `undefined` when there is none; a loader with nothing to send returns it unchanged.
+`loader` names the component the form submits through, `loaders:form` by default. A loader of your own implements `prepare`, `submit` and `transform`; the contract and a worked example are under [the form loader](23-Extending-loaders#the-form-loader).

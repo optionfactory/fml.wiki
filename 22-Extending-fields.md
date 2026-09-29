@@ -2,7 +2,7 @@
 
 A *field* is an element that holds a value and belongs in a form. `ful.Field` carries the whole form contract: form association, validity, the error live region, focus delegation, the label chrome, and the `disabled`, `readonly` and `required` claims. A field you write implements one method and its value semantics.
 
-Start with [Extending elements](21-Extending-elements) for the element machinery itself; everything there applies here too.
+The field model itself, what a field promises to its form and its author, is explained on [ful fields](09-Ful-fields); this page is how to implement it. Start with [Extending elements](21-Extending-elements) for the element machinery; everything there applies here too.
 
 ## Which base
 
@@ -189,10 +189,10 @@ get value() { return this.#value; }
 set value(v) { this.#value = v ?? null; /* paint */ }
 ```
 
-- **`null` is empty.** Never `undefined`: the whole library answers `null` for "nothing here", and forms rely on it.
+- **`null` is empty**, never `undefined`, as on [every field](09-Ful-fields#the-value).
 - **`_notifyChange()`** publishes the host's `change`: bubbling, not cancelable, `{ value }` in the detail. Call it for gestures the *user* made. A field with more to say passes extras, the way `ful-select` adds the labelled `entry` beside the keys, but the detail always carries `value`, so `el.value === evt.detail.value` holds everywhere.
 - **`setCustomValidity(msg)`** is inherited: it sets the custom error, marks `aria-invalid` on the announcing element, and renders the message into your `error` piece.
-- **`formResetCallback()`** is inherited and restores the declared `value`.
+- **`formResetCallback()`** is inherited and restores the value the `value` attribute declares, through your setter. A field whose value is not attribute backed overrides it.
 
 A **composite** field that owns a whole subtree can override `setCustomValidity(msg, context)`: the form's error mapping hands it the part of the problem's context below its own name (`''` for an exact match), so it can route the message to an inner control.
 
@@ -214,13 +214,7 @@ if (!this._interactive()) {
 Attributes.forward('input-', this, this.#input);
 ```
 
-Any `input-*` attribute on the host lands on the inner control with the prefix stripped, so an author tunes it without knowing your internals:
-
-```html
-<ful-input-month input-inputmode="numeric" input-autocomplete="bday-month">
-```
-
-Pick your own prefix if your field wraps something else: `ful-form` uses `form-`, `ful-table` uses `table-`.
+Any `input-*` attribute on the host lands on the inner control with the prefix stripped, so an author tunes it without knowing your internals: `<ful-input-month input-inputmode="numeric">`. [ful fields](09-Ful-fields#form-association) has what the forwarding reaches and what it does not. Pick your own prefix if your field wraps something else: `ful-form` uses `form-`, `ful-table` uses `table-`.
 
 ## The checklist
 

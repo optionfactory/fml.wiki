@@ -1,8 +1,47 @@
 # ful: fields and shared protocols
 
-The conventions every `ful-*` field follows: the disabled and readonly claims, form association, validation, the `change` event, and the structural tags the css hooks. Once these are known, an element's behaviour follows from its attribute table alone, which is why the per-element pages list attributes and little else.
+The field model every `ful-*` field follows: form association, the disabled and readonly claims, the value and its `change` event, validation, implicit submission, and the structural tags the css hooks. Once these are known, an element's behaviour follows from its attribute table alone, which is why the per-element pages list attributes and little else.
 
-[Concepts](02-Concepts#the-field-model) frames the same material in one page alongside the rest of the library; [Extending fields](22-Extending-fields) is the same contract from the other side, for a field you write yourself.
+[Extending fields](22-Extending-fields) is the same contract from the other side, for a field you write yourself.
+
+## Form association
+
+Every field is a **form-associated custom element** wrapping a native control:
+
+```mermaid
+flowchart TD
+    form["&lt;form&gt;"] -->|"form.elements"| host
+    subgraph host["&lt;ful-input name='email'&gt;: the element the form sees"]
+        direction TB
+        label["&lt;label&gt;"]
+        subgraph group["ful-control-group"]
+            inner["&lt;input form=''&gt;<br/>detached from the form"]
+        end
+        err["ful-field-error<br/>the live region"]
+        label ~~~ group ~~~ err
+    end
+    host -->|"name + value"| values["extracted values"]
+```
+
+The **inner** control carries `form=""`, detaching it from any outer form, so the host is the only control the form sees: it appears in `form.elements`, carries the `name`, and is what extraction reads.
+
+The host answers its owning form as `form`, like a native control, `null` outside one, where the platform leaves a form-associated custom element without the property:
+
+```js
+field.form;  // the <form> the field submits to, or null
+```
+
+Fields inside a `ful-form` are picked up automatically. A field in a plain `<form>` belongs to that form as well: it is in `form.elements`, Enter submits the form, and [`ful.Bindings`](10-Ful-forms#bindings-the-engine-underneath) reads and writes its value. A native submission of a plain form carries none of the fields' values, though, because the host sets no form value of its own: the values reach a server through `ful-form`, or through `Bindings` in a submit handler of yours.
+
+Each field renders its default slot as a real `<label>` (a `<legend>` on a radio group) and names its control from the markup: `for` pointing at the control where the control is an element a `for` may target, `aria-labelledby` where it is not. An accessibility audit and the browser's autofill therefore read the label too, not assistive technology alone.
+
+`Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
+
+```html
+<ful-input input-inputmode="numeric" input-maxlength="10" input-autocapitalize="off">
+```
+
+It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
 
 ## The disabled claim protocol
 
@@ -32,25 +71,25 @@ The scenarios, as with a native control:
 
 `readonly` is the same shape. The host attribute is the claim, and it reaches the inner control's native `readOnly` where there is one.
 
-Where there is none, because the control has no editable text to protect, as on a checkbox, a radio group, a file field or a filter with menus, the field names a part of its own chrome as the **frozen** piece, and the base refuses gestures inside it while the claim holds: the checkbox does not toggle, the file picker does not open, the filter's menu does not show. The control stays focusable and readable, and the state is announced through `aria-readonly` on whichever element carries a role that accepts it. The value still submits either way.
+Where there is none, because the control has no editable text to protect, as on a checkbox, a radio group, a file field or a filter with menus, the field names a part of its own chrome as the **frozen** piece, and the base refuses gestures inside it while the claim holds: the checkbox does not toggle, the file picker does not open, the filter's menu does not show. The control stays focusable and readable, and the state is announced through `aria-readonly` on whichever element carries a role that accepts it. The value is still extracted either way.
 
-## Form association
+## The value
 
-Every field is a form-associated custom element wrapping a native control. The **inner** control carries `form=""`, detaching it from any outer form, so the host is the only control the form sees: it appears in `form.elements`, answers `form.values` extraction, and submits its `name`. Fields inside a `ful-form` are picked up automatically; fields in a plain form work too.
+`value` is a plain property, and `null` means empty, never `undefined`: every field answers `null` for "nothing here". Form extraction, `values =` assignment, the `change` detail and a form reset all go through the property. A form reset restores the value the `value` attribute declares, as a native control restores its markup default.
 
-The host answers its owning form as `form`, like a native control, `null` outside one, where the platform leaves a form-associated custom element without the property:
+## The change event
+
+Every field stops the inner control's native `change` and republishes it from the host: it **bubbles**, it is not cancelable, and its detail is `{ value }`, carrying the same value the form extracts, so `el.value === evt.detail.value` holds for every field:
 
 ```js
-field.form;  // the <form> the field submits to, or null
+form.addEventListener('change', e => console.log(e.target, e.detail.value));
 ```
 
-`Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
+The inner control's `input` is left alone and bubbles as the platform fires it, which is how to follow a field while it is being typed in. The exception is `ful-select`, which stops the `input` of its search box: follow a select through `change`. Its target is the inner control rather than the host, the one way it differs from `change`, and the host's `value` is already current when the listener runs, so there is nothing to wait for:
 
-```html
-<ful-input input-inputmode="numeric" input-maxlength="10" input-autocapitalize="off">
+```js
+form.addEventListener('input', e => console.log(e.target.closest('ful-input').value));
 ```
-
-It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
 
 ## focus()
 
@@ -74,25 +113,13 @@ Two cases are deliberately left to the platform. A control you slot into a field
 
 ## Validation
 
-- `required` maps to `aria-required` on the inner control (native `required` would double-validate).
-- `setCustomValidity(msg)` on any field: a truthy message sets the custom error and renders it into the field's `ful-field-error`; falsy clears both. ful forms call it for you from the server's `problems` (see [forms](10-Ful-forms#error-mapping)).
-- `ful-form` sets `novalidate` on the inner form: the native tooltips are suppressed, validation is yours and the server's.
+Validation is the server's: the form submits whatever the validity of its fields, and the problems that come back are pinned onto the fields they name.
+
+- `required` sets `aria-required` on the field's control, or on the element that carries its role. No native `required` is set, so the browser does not validate on its own.
+- `setCustomValidity(msg)` on any field: a message sets the custom error, which makes the host match `:invalid`, renders the message into the field's `ful-field-error` and sets `aria-invalid="true"`; an empty or missing message clears all three. ful forms call it for you from the server's `problems` (see [forms](10-Ful-forms#error-mapping)).
+- `ful-form` sets `novalidate` on the inner form: the native tooltips are suppressed, and the browser does not block a submit on a field still marked invalid.
 
 Announcements follow WCAG 4.1.3 by default: `ful-field-error` is a polite live region. A form with `scroll-on-error` turns the live region `off` while it moves focus, so each error is announced exactly once through the focused field.
-
-## The change event
-
-Every field stops the inner control's native `change` and republishes it from the host: it **bubbles**, it is not cancelable, and its detail is `{ value }`, carrying the same value the form extracts:
-
-```js
-form.addEventListener('change', e => console.log(e.target, e.detail.value));
-```
-
-The inner control's `input` is left alone and bubbles as the platform fires it, which is how to follow a field while it is being typed in. The exception is `ful-select`, which stops the `input` of its search box: follow a select through `change`. Its target is the inner control rather than the host, the one way it differs from `change`, and the host's `value` is already current when the listener runs, so there is nothing to wait for:
-
-```js
-form.addEventListener('input', e => console.log(e.target.closest('ful-input').value));
-```
 
 ## Structural tags
 
@@ -120,22 +147,6 @@ Not custom elements, but style-only hooks the templates render and your css can 
 
 `ful.css` is self-contained: it needs no other stylesheet, no icon fonts and no javascript. Every element is themed through the `--ful-*` custom properties (density included: `--ful-controls-height` sizes every control uniformly), and the structural styling hooks are the style-only tags above. Focus and invalid rings derive from the accents through `color-mix`, and the palette is dark-mode aware through `light-dark()`. The full token inventory, the customization and the icon system: [theming](20-Theming).
 
-## Built-in message keys
+## Messages
 
-The `l10n` overlay the plugin bakes, overridable through `translations`:
-
-| Key | Used by |
-|---|---|
-| `pagination.showing`, `pagination.previous`, `pagination.next`, `pagination.reload`, `pagination.navigation` | `ful-pagination` |
-| `table.initial`, `table.error`, `table.no-data` | `ful-table` states |
-| `dropdown.empty`, `select.remove` | `ful-select` |
-| `files.dropzone-label`, `files.remove`, `files.unacceptable-file-type`, `files.max-file-size-exceeded`, `files.max-total-size-exceeded`, `files.max-files-exceeded` | `ful-input-file` |
-| `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |
-| `info.tooltip` | `ful-tooltip` |
-| `dialog.acknowledge`, `dialog.close`, `dialog.confirm`, `dialog.cancel` | `ful-dialog` (`dialog.confirm` and `dialog.cancel` label the buttons of `Dialog.confirm`) |
-| `drawer.close` | `ful-drawer` |
-| `spinner.loading` | the label of a `ful-spinner` in a submitting `ful-form`, a loading `ful-table`, `ful-select`, `ful-dialog` and `ful-drawer` |
-| `toast.region`, `toast.dismiss` | `ful-toasts` |
-| `wizard.progress` | `ful-wizard` |
-
-See [Localization](06-Localization) for the message syntax and the override mechanism.
+The words the fields show, from the dropzone label to the filter operators, are built-in message keys any page can reword: the list is in [Localization](06-Localization#built-in-message-keys).

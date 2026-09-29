@@ -13,22 +13,11 @@ A file field with a themed dropzone, an item list, and size/count/type constrain
 
 ## Attributes
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `value` | string |  | the file names: an array when `multiple`, else the first name or `null`; read-only in effect, since only a falsy assignment clears and filenames cannot select files |
-| `accept` | csv |  | the native picker's vocabulary: extensions matched case-insensitively against file names, mime types and `image/*`-style families matched against the file's type |
-| `multiple` | presence |  | multiple files |
-| `max-files` | number |  | inclusive cap on the count |
-| `max-file-size` | number |  | inclusive per-file byte cap |
-| `max-total-size` | number |  | inclusive byte cap across the selection |
-| `item-list` | presence |  | render the chosen files as a `ful-item-list` |
-| `dropzone` | presence |  | render the default dropzone |
-| `readonly` / `required` | presence |  | core protocols |
-| `placeholder` | string |  | like `ful-input` |
+The attributes, slots and events are listed under [`ful-input-file`](24-Element-reference#ful-input-file) in the element reference. `accept` takes the native picker's vocabulary: an extension is matched against the end of the file name, a mime type against the file's type with any parameters ignored, and a family such as `image/*` against the start of it, case ignored throughout. The three limits are inclusive: a file of exactly `max-file-size` bytes, or a selection of exactly `max-files` files, is accepted.
 
 ## Slots
 
-`default` (label), `info`, `before`/`after` (inside `ful-affix`), and:
+Beyond the label, `info` and affix slots every field takes, two slots shape the field:
 
 - **`dropzone`**: a fully custom drop area, shown only when the host also carries the `dropzone` attribute. Slot content replaces the default; the host still receives a `dragover` attribute while a drag hovers, as the styling hook, and drops anywhere on it land in the field.
 

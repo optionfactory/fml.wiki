@@ -23,14 +23,16 @@
 
 ## Attributes
 
+`loader`, `autoload`, `page-size` and the `filters`, `caption`, `empty` and `footer` slots are listed under [`ful-table`](24-Element-reference#ful-table) in the element reference. The table reads a few more with `getAttribute` at the upgrade, which the reference does not list:
+
 | Attribute | Default | Description |
 |---|---|---|
 | `src` |  | endpoint url; absent → an in-memory loader fed through `withLoader` |
 | `method` | `GET` | http method of the remote loader |
-| `page-size` | `10` | items per page; stays live, see below |
-| `autoload` |  | fire the first load at render (un-awaited: it never blocks `ftl:ready`) |
-| `loader` | `loaders:table` | registry component key of the loader |
+| `response-mapper` |  | registry component key, `(response) => ({ data, size })`, applied to the remote loader's parsed json body |
 | `table-*` |  | forwarded, stripped, onto the inner `<table>` (`table-class` merges) |
+
+The `schema` slot is required: a `<template slot="schema">` holding one `<schema>`, described below. The content of the `filters` slot is wrapped in a generated `ful-form`.
 
 `page-size` is the one attribute that stays live after the upgrade: writing it, as an attribute or as the `pageSize` property, reloads from the first page, since the page index means nothing under a new size. That is what a rows-per-page control is:
 
@@ -39,8 +41,6 @@ picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
 ```
 
 A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
-
-Slots: `schema` (required: a `<template slot="schema">` holding one `<schema>`), `filters` (any content, wrapped in a generated `ful-form`), `caption`, `footer`, `empty`.
 
 ## The schema
 
@@ -65,14 +65,7 @@ The cell template is a full ftl template: the row object is the context (`{{ id 
 
 ## Loaders
 
-A loader answers `load(pageRequest, sortRequest, filterRequest)`:
-
-```js
-// pageRequest:  { page: 0, size: 10 }                     (0-based)
-// sortRequest:  { sorter: 'id', order: 'asc' } | null
-// filterRequest:{ byName: ['CONTAINS','IGNORE_CASE','ada'] }  ({} when no filters)
-// resolves to:  { data: rows[], size: 123 }                (size = total elements)
-```
+The rows come from the component `loader` names, `loaders:table` by default. Its one method, `load(pageRequest, sortRequest, filterRequest)`, and the `{ data, size }` it answers are under [the table loader](23-Extending-loaders#the-table-loader), with a worked example.
 
 The built-in remote loader issues exactly:
 
@@ -80,15 +73,7 @@ The built-in remote loader issues exactly:
 GET /api/users?page=0&size=10&sort=id,asc&filters={"byName":["CONTAINS","IGNORE_CASE","ada"]}
 ```
 
-`sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A custom loader takes over the attribute:
-
-```js
-ftl.registry.defineComponent('loaders:users', {
-    create: () => ({
-        async load(page, sort, filters) { return { data, size }; },
-    }),
-});
-```
+`sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A `response-mapper` turns whatever the endpoint answers into `{ data, size }`; without one the body must already have that shape.
 
 In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
 

@@ -2,53 +2,25 @@
 
 ful is the component library: form fields, selects, files, temporals, filters and tables, on top of ftl and httpc. It ships its own css, themed through `--ful-*` custom properties, and needs no other stylesheet and no icon fonts.
 
-## Installing
-
-The single-bundle flavor:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.css"
-    integrity="{INTEGRITY}" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/fml.iife.min.js"
-    integrity="{INTEGRITY}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-```
-
-Or the individual scripts (`ftl` first, `httpc` second, `ful` last, since ful resolves them from the globals):
-
-```html
-<script src=".../dist/ftl.iife.min.js" ...></script>
-<script src=".../dist/httpc.iife.min.js" ...></script>
-<script src=".../dist/ful.iife.min.js" ...></script>
-```
-
-ES modules, through a bundler: `import * as ful from '@optionfactory/fml/ful'`, plus the css at `@optionfactory/fml/ful.css`.
-
-ES modules with no build step: name the `.min.mjs` builds in an import map and import by name. [Getting started](01-Getting-started#es-modules-with-no-build-step) has the full shape, with subresource integrity, and [which flavour to pick](01-Getting-started#which-flavour-to-pick) measures what each costs.
-
-Optionally, error reporting:
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/client-errors.iife.min.js"
-    data-report-client-errors-uri="/api/client-errors"
-    integrity="{INTEGRITY}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-```
-
 ## The plugin
 
-ful installs itself through a plugin: it registers every element, the built-in loaders, the `http-client` component (csrf token, 401s redirected to `/`), the `l10n` module and the language overlay:
+ful installs itself on the registry through a plugin, which registers every element, the built-in loaders, the `http-client` component, the `l10n` module and the language overlay:
 
 ```html
 <script>
     ftl.registry
         .plugin(new ful.Plugin({
-            language: 'it',                    // optional: BCP-47 tag or primary subtag, case carrying nothing, default is the browser's language
+            language: 'it',                    // optional: BCP-47 tag or primary subtag, case-insensitive; default is the browser's language, then 'en'
             translations: { /* optional: reword built-ins or add keys */ },
+            // httpClient: optional, the client every ful component fetches through
         }))
         .configure();
 </script>
 ```
 
-`defineElement`/`defineModule` calls can chain after `plugin(...)` and before `configure()`, and everything upgrades together when `configure()` runs.
+Without an `httpClient`, the plugin builds one that sends the page's csrf token and navigates to `/` on a 401 response. `defineElement` and `defineModule` calls can chain after `plugin(...)` and before `configure()`, and everything upgrades together when `configure()` runs. [Localization](06-Localization#the-ful-plugin) covers `language` and `translations`.
+
+ful needs ftl and httpc loaded first, which the single bundle `fml.iife.min.js` or the ES modules take care of, and its stylesheet, `ful.css` (bundled in `fml.css` too). [Getting started](01-Getting-started#installing) shows every way to load them. [client-errors](25-Client-errors) is the optional error reporter, loaded by one script tag of its own.
 
 ## A first form
 

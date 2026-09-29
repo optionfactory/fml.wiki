@@ -1,6 +1,6 @@
 # Extending: your own elements
 
-`ftl.ParsedElement` is the base every fml component is built on, and nothing about it is private to the library. This page covers building a component of your own; [Extending fields](22-Extending-fields) covers the extra contract a *form field* signs, and [Extending loaders](23-Extending-loaders) covers replacing where a select, table or form gets its data.
+`ftl.ParsedElement` is the base every fml component is built on, and nothing about it is private to the library. This page walks through building a component of your own; [Web components](05-Web-components) is the reference for the statics, the mappers, the lifecycle, reflection, slots, templates and the registry. [Extending fields](22-Extending-fields) covers the extra contract a *form field* signs, and [Extending loaders](23-Extending-loaders) covers replacing where a select, table or form gets its data.
 
 ## The smallest component
 
@@ -27,7 +27,7 @@ Two other things are already true: the element renders after the parser has seen
 
 ## Declaring what the element has
 
-Everything an element exposes is declared in statics. The registry composes them along the inheritance chain, base first.
+Everything an element exposes is declared in statics:
 
 ```js
 class Gauge extends ftl.ParsedElement {
@@ -44,7 +44,7 @@ class Gauge extends ftl.ParsedElement {
 }
 ```
 
-**Choose the tier deliberately.** `observed` is for what changes while the page runs; `attributes` is for what says how the element is built. A configuration attribute written after the upgrade does nothing, and that is the contract, not an oversight. The full table of mapper types is in [Concepts](02-Concepts#the-declaration).
+`observed` is for what changes while the page runs; `attributes` is for what says how the element is built, and a configuration attribute written after the upgrade does nothing. [Web components](05-Web-components#statics) has every static, [the two attribute tiers](05-Web-components#the-two-attribute-tiers) and [the mapper types](05-Web-components#attribute-mappers).
 
 ## Rendering
 
@@ -83,54 +83,11 @@ render({ slots }) {
 
 `render` may be `async`. The element's properties do not go live until the returned promise settles, and a rejection leaves the element shut rather than half-live.
 
-## Writing back to attributes
-
-```js
-set value(v) {
-    this.#value = v;
-    this.reflectTo('value', v);   // marshals through the declared mapper
-}
-```
-
-`reflectTo` is the only way back to an observed attribute. It marshals through the type you declared (`presence` becomes `""` or removal, `csv` joins, `number` stringifies), skips the write when the attribute already holds that value, and keeps the write from coming back through the observer. A setter never encodes its own type.
-
-## Templates
-
-```js
-static template  = `<p>one unnamed template</p>`;
-static templates = { row: `<tr>…</tr>`, empty: `<tr><td>…</td></tr>` };
-```
-
-`this.template()` answers the default one, `this.template('row')` a named one. Each call returns a `Template` already bound to the defining registry's scope, so `#l10n:t('…')` and your own modules resolve inside it. Asking for a name the class did not declare throws and says so.
-
-Templates are immutable, so composition is chaining:
-
-```js
-this.template('row').withOverlay({ rows }).renderTo(this.#body);
-```
-
-## Slots
-
-With `static slots = true`, the element's light-dom children are read once at the upgrade and handed to `render` as `slots`:
-
-```html
-<my-panel>
-    <template slot="header"><h2>Title</h2></template>
-    <p>the default slot</p>
-</my-panel>
-```
-
-```js
-static template = `
-    <header>{{{{ slots.header }}}}</header>
-    <section>{{{{ slots.default }}}}</section>`;
-```
-
-`{{{{ }}}}` is the Node interpolation: it accepts a `Node` and throws on a string, so slotted content cannot be turned into markup by accident. Named slots come from `<template slot="x">` (its *content* is taken) or any `[slot=x]` child; everything else becomes `slots.default`.
+The setter ends with `reflectTo('value', v)`, which writes the attribute back through the declared mapper without the write coming back through the observer: see [Reflection](05-Web-components#reflection). A class with more than one template names them in `static templates` and asks for one with `this.template('row')`, and a class reading its light-dom children declares `static slots = true`: see [Templates in components](05-Web-components#templates-in-components) and [Slots](05-Web-components#slots).
 
 ## Registering
 
-Define your elements on the same registry as the plugin, before `configure()`, so the page has one queue and one `ftl:ready`:
+Define your elements on the same registry as the plugin, before `configure()`, so the page has one queue and one `ftl:ready`. Definitions made before `configure()` are deferred, so the order of your imports never matters:
 
 ```js
 ftl.registry
@@ -139,8 +96,6 @@ ftl.registry
     .defineElement('my-gauge', Gauge)
     .configure();
 ```
-
-Definitions made before `configure()` are deferred, so the order of your imports never matters.
 
 ## The element internals
 
@@ -164,7 +119,7 @@ render() {
 }
 ```
 
-This is what lets a `new Registry()` host its own elements, and what keeps two registries on one page from resolving each other's templates and components. The waits below are narrower: `Rendering.waitFor` and `Rendering.waitForChildren` only see the upgrades queued on `ftl.registry`, so an element defined by another registry is awaited with that registry's `whenUpgraded(el)` or `ready()`. Each registry dispatches its own `ftl:ready` on the document, and the event does not say which one sent it.
+This is what lets a `new Registry()` host its own elements, and what keeps two registries on one page from resolving each other's templates and components. The waits below are narrower: `Rendering.waitFor` and `Rendering.waitForChildren` only see the upgrades queued on `ftl.registry`, so an element defined by another registry is awaited with that registry's `whenUpgraded(el)` or `ready()`.
 
 ## Reading attributes the element does not declare
 

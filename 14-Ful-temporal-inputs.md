@@ -16,12 +16,7 @@ The instant input's value is a UTC ISO-8601 string in and out, while the widget 
 
 ## ful-input-local-date
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `value` | `YYYY-MM-DD` | `null` | |
-| `min` / `max` | iso date, `now`, offset |  | see below |
-| `step` | number |  | proxied to the widget |
-| `readonly` / `required` / `placeholder` | presence / string |  | core protocols |
+The attributes of the three inputs are listed in the element reference under [`ful-input-local-date`](24-Element-reference#ful-input-local-date), [`ful-input-local-time`](24-Element-reference#ful-input-local-time) and [`ful-input-instant`](24-Element-reference#ful-input-instant). The value is `null` when the field is empty, and `step` is passed to the widget, in days here.
 
 ### Offsets
 
@@ -35,13 +30,15 @@ The instant input's value is a UTC ISO-8601 string in and out, while the widget 
 | `max="+2m"` | two months ahead (month arithmetic, clamped: Jan 31 + 1m → Feb 28/29) |
 | `min="-5d"` | five days ago |
 
+Anything else is passed to the widget unchanged.
+
 ## ful-input-local-time
 
-Same shape over `HH:MM[:SS]`. Offsets use `h`/`m` units (`min="-30m"`, `max="+8h"`), and resolved bounds are **floored to the step grid** (default step 60s → `HH:MM`), so a `now`-derived bound never invalidates every value.
+Same shape over `HH:MM[:SS]`. Offsets are from now and use `h`/`m` units, `m` being minutes here (`min="-30m"`, `max="+8h"`), wrapping around midnight. A bound resolved from `now` or an offset is **floored to the step grid** (60 seconds when `step` is unset), so the values on the grid stay valid, and it carries seconds only when the step is not whole minutes. A literal bound is passed to the widget unchanged.
 
 ## ful-input-instant
 
-Same shape, ISO in/out. `min`/`max` take ISO instants (no `now`/offsets). The `change` detail carries the ISO string.
+Same shape, ISO in/out. `min`/`max` take ISO instants (no `now`/offsets), and a date-only value is read as local midnight of that day. The `change` detail carries the ISO string.
 
 ## Display elements
 
