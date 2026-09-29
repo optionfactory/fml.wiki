@@ -147,8 +147,6 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
 | `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
-| `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. |
-| `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
 | `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
 | `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
 | `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
@@ -163,6 +161,8 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. A single select reads a present but empty attribute as the empty key, the one an <option value=""> carries, where an absent attribute means no selection; a multiple select reads it as no keys. |
 | `multiple` | `boolean` | Selects any number of options rather than one: the value is a comma separated list of keys and the selection renders as ful-badge chips. |
 | `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+| `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. Stays live: writing it builds the loader again and reloads as reload() does, dropping a selected key the new vocabulary does not know. |
+| `method` | `string` | The method the vocabulary is fetched with; POST when absent. Stays live, as src does. |
 
 **Slots**
 
@@ -637,8 +637,6 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
 | `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
-| `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. |
-| `method` | `string` | The method the vocabulary is fetched with; POST when absent. |
 | `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
 | `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
 | `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
@@ -654,6 +652,8 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 | `value` | `string` | Comma separated list of the selected keys. Empty contributes nothing, so the table drops the filter rather than sending an empty set. |
 | `multiple` | `boolean` | Always on for this element: a set of one is still a set, and a single selection would answer a bare key where the filter request wants an array. |
 | `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+| `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. Stays live: writing it builds the loader again and reloads as reload() does, dropping a selected key the new vocabulary does not know. |
+| `method` | `string` | The method the vocabulary is fetched with; POST when absent. Stays live, as src does. |
 
 **Slots**
 

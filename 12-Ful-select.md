@@ -79,22 +79,29 @@ Live access from javascript: `await select.withLoader(async loader => loader.loa
 
 ### A select that depends on another control
 
-When one select's options depend on another control, the linkage is yours: one `change` listener. What the field owes you is a way to drop what the loader is holding and ask again, which is `reload()`.
+When one select's options depend on another control, the linkage is yours: one `change` listener. Where the vocabulary lives at an address that depends on the other control, write `src`, which stays live after the upgrade, as does `method`:
 
 ```js
-citta.addEventListener('change', async () => {
-    await cap.withLoader((l) => l.reconfigureUrl(`/api/cap?citta=${citta.value}`));
-    await cap.reload();
+citta.addEventListener('change', () => {
+    cap.src = `/api/cap?citta=${citta.value}`;
 });
+```
+
+Writing either, as an attribute or as a property, closes the dropdown, builds the loader again through the same `loader` component and reloads. `ful-filter-in` takes the same live `src`.
+
+Where the address stays the same and the endpoint reads the dependency from elsewhere, such as a session or a header an interceptor adds, what the field owes you is a way to drop what the loader is holding and ask again, which is `reload()`:
+
+```js
+citta.addEventListener('change', () => cap.reload());
 ```
 
 `reload()` invalidates whatever the loader caches, re-runs the prefetch if the select declares `preload`, and asks the loader about the current selection again.
 
 That last step is the part that matters. **A selected key the new vocabulary does not know is dropped**, so a value invalidated by the change does not survive it, while a key still known keeps its place with a fresh label. You do not have to clear the value yourself, and you do not have to decide whether clearing is safe.
 
-`reload()` asks nothing of you about which loader you have: `invalidate()` exists on all three, doing nothing where there is nothing cached. `reconfigureUrl` is only needed when the vocabulary lives at a different address; where the endpoint reads the dependency from elsewhere, such as a session or a header an interceptor adds, `reload()` alone is enough.
+Both answer the new vocabulary this way. `reload()` asks nothing of you about which loader you have: `invalidate()` exists on all three, doing nothing where there is nothing cached.
 
-A reload does not fire `change`, the same way a programmatic assignment does not: the caller made it happen and already knows.
+A reload, and a change of `src`, does not fire `change`, the same way a programmatic assignment does not: the caller made it happen and already knows.
 
 ## Selection
 
