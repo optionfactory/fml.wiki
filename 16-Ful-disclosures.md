@@ -273,6 +273,8 @@ document.dispatchEvent(new CustomEvent('show-toast', {
 }));
 ```
 
+The region is a manual popover, whatever `popover` the page declared, and every `show()` shows it again, so a toast raised while a `ful-drawer` or `ful-dialog` is open shows above it. The page outside an open modal is inert, the region included, so such a toast can be read but not clicked: it retires on its timer, and its buttons answer once the modal closes. A page that used to declare `popover="manual"` on the region and raise it by hand drops both.
+
 The region announces itself through a localized label, each toast item is the `ful-toast` tag, and the width is `--ful-toasts-max-width`.
 
 ## Your own anchored popover
