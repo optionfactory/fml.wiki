@@ -19,7 +19,7 @@ Base palette, defined on `:root`:
 | `--ful-border-color` | `light-dark(#dee2e6, #495057)` | resting borders |
 | `--ful-disabled-bg` | `light-dark(#e9ecef, #343a40)` | disabled surfaces, scrollbar track |
 | `--ful-selected-bg` | `light-dark(#f8f9fa, #343a40)` | selected rows, chips (`ful-badge`) and selected dropdown items. Checked radio cards carry their own `--ful-radio-group-label-checked-bg` |
-| `--ful-active-color` / `--ful-active-bg` | `white` / `#007376` | the accent: active options, buttons, pagination |
+| `--ful-active-color` / `--ful-active-bg` | `white` / `#007376` | the accent: active options, buttons, pagination; `--ful-active-color` also paints the switch knob |
 | `--ful-accent-ink` | the accent in light, lifted 55% toward white in dark | the accent **as text**: ghost outlines, done steps, success toasts, hover chips |
 | `--ful-muted-color` | `light-dark(#495057, #adb5bd)` | muted ink (resting tabs, quiet labels) |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
