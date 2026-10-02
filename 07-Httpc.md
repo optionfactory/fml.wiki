@@ -19,6 +19,44 @@ const client = httpc.HttpClient.builder()
 
 There are no client-level headers or base url: requests are self-contained. The 401 interceptor never settles its promise after navigating, so callers should not await a session that expired.
 
+### An expired session behind Spring Security
+
+`withRedirectOnUnauthorized` acts on a 401, and with its defaults Spring Security answers an expired session with something else, in two ways:
+
+- **A read redirects.** An unauthenticated request is sent to the login page with a 302, which `fetch` follows: the page receives the login form's html with a 200, and nothing redirects. Have the server answer 401 to script requests. Spring tells them apart by a header, so add it to every request with an interceptor and register a 401 entry point for it.
+- **A write is refused as forbidden.** The CSRF token lives in the session, so once the session has expired the first write fails the CSRF check before authentication is looked at, and Spring answers 403. The page shows "forbidden" for what is an expired login. Answer 401 for a CSRF failure on a request whose session is no longer valid; a valid session with a bad token still gets 403.
+
+```js
+const client = httpc.HttpClient.builder()
+    .withInterceptors({
+        intercept: async (url, request, chain) => {
+            request.headers.set('X-Requested-With', 'XMLHttpRequest');
+            return await chain.proceed(url, request);
+        },
+    })
+    .withCsrfToken()
+    .withRedirectOnUnauthorized('/login')
+    .build();
+```
+
+```java
+http.exceptionHandling(eh -> {
+    eh.defaultAuthenticationEntryPointFor(
+        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+        new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest"));
+    final var forbidden = new AccessDeniedHandlerImpl();
+    eh.accessDeniedHandler((request, response, e) -> {
+        if (e instanceof CsrfException && request.getRequestedSessionId() != null && !request.isRequestedSessionIdValid()) {
+            response.sendError(HttpStatus.UNAUTHORIZED.value());
+            return;
+        }
+        forbidden.handle(request, response, e);
+    });
+});
+```
+
+A page configuring ful passes this client as the plugin's `httpClient`, so forms, selects and tables use it too.
+
 ```mermaid
 flowchart TD
     B["request builder<br/>(params, headers, body)"] --> I1["client interceptors"]

@@ -186,6 +186,55 @@ class DraftLoader {
 }
 ```
 
+### Sending files
+
+The default loader posts the values as json, so a `ful-input-file` contributes its file names. A loader that sends the files themselves builds a multipart request: the values as one json part, each file field's selection as file parts under its name.
+
+```js
+class MultipartFormLoader {
+    static create(el) {
+        return new MultipartFormLoader(el.component('http-client'), el.declared('method') ?? 'POST', el.declared('action'));
+    }
+    constructor(http, method, url) {
+        this.http = http;
+        this.method = method;
+        this.url = url;
+    }
+    prepare(values, form) {
+        const files = [...form.querySelectorAll('ful-input-file')].map((field) => [field.getAttribute('name'), [...field.files]]);
+        const names = new Set(files.map(([name]) => name));
+        const rest = Object.fromEntries(Object.entries(values).filter(([name]) => !names.has(name)));
+        return { values: rest, files };
+    }
+    async submit({ values, files }) {
+        return await this.http
+            .request(this.method, this.url)
+            .multipart((parts) => {
+                parts.json('request', values);
+                for (const [name, selection] of files) {
+                    parts.blobs(name, selection);
+                }
+            })
+            .fetchJson();
+    }
+    transform(response) {
+        return response;
+    }
+}
+
+ftl.registry.defineComponent('loaders:multipart', MultipartFormLoader);
+```
+
+```html
+<ful-form loader="loaders:multipart" action="/api/documents">
+    <ful-input name="title">Title</ful-input>
+    <ful-input-file name="attachments" multiple>Attachments</ful-input-file>
+    <button type="submit">Upload</button>
+</ful-form>
+```
+
+The server reads the `request` part as json and the files under their field names; with Spring, `@RequestPart("request")` and `@RequestPart("attachments") List<MultipartFile>`. Problems it answers route to the fields as for any other form.
+
 ## Testing a loader on its own
 
 The select's built-in loaders can be built from a plain configuration, without an element:

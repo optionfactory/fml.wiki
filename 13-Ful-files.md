@@ -83,6 +83,8 @@ await form.submit();          // the default loader posts json: the field contri
                               // give the form a loader that submits multipart to send the files themselves
 ```
 
+[Sending files](23-Extending-loaders#sending-files) has a form loader that does.
+
 ## Constraints
 
 On every selection change (picker, drop, programmatic), violations are enforced and reported:
