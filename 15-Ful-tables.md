@@ -160,6 +160,14 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 
 `ful-filter-*` are form fields like any other: give them a `name`, put them in the table's `filters` slot (any other named control works there too, plain inputs and multiple selects included), and their value joins the request. Their `change` fires as usual; the **filter request** is the slot form's `values` at submit (or at first load, since pre-filled controls participate immediately).
 
+To load again with the filters as they are now, after code has set one or cleared them all, submit the `ful-form` the table wraps its slot in: it loads the first page with the current values, exactly as the search button does.
+
+```js
+table.querySelector(':scope > ful-form').submit();
+```
+
+`reload()` repeats the last request, filters included, so it does not see a value written since; `resetWithFilter(values)` loads the first page with values you pass rather than the form's. Reaching for the native `<form>` inside `ful-form` and calling `requestSubmit()` on it also works today, but depends on markup the element renders; `submit()` is the documented call.
+
 | Element | Widget | Operators | Default | Value tuple |
 |---|---|---|---|---|
 | `ful-filter-text` | text | `EQ NEQ LT GT LTE GTE BETWEEN CONTAINS STARTS_WITH ENDS_WITH` | `CONTAINS` | `[op, sensitivity, operand(s)]` |

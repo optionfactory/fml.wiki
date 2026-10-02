@@ -196,6 +196,30 @@ set value(v) { this.#value = v ?? null; /* paint */ }
 
 A **composite** field that owns a whole subtree can override `setCustomValidity(msg, context)`: the form's error mapping hands it the part of the problem's context below its own name (`''` for an exact match), so it can route the message to an inner control.
 
+### Composite fields
+
+A field whose value lives in fields of its own, a `ful-select` or a `ful-input` it renders, meets the upgrade order. The base applies the declared attributes to your setters as soon as your render resolves, and the inner fields upgrade later, so a setter writing into them would write before they exist. Wait for them at the end of the render:
+
+```js
+async render(conf) {
+    await super.render(conf);
+    await ftl.Rendering.waitForChildren(this);
+}
+```
+
+`super.render` has adopted the fragment by then, so the inner fields are in the document and queued; `waitForChildren` resolves once every element below the host has upgraded, and rejects with the first that failed.
+
+A setter that should behave differently while the base applies the declared state, not fetching defaults over a value that is about to arrive, for instance, reads `this.rendered`: it is `false` while those declared values are applied and turns `true` just after, so it is the "still upgrading" signal and no flag of your own is needed.
+
+```js
+set department(v) {
+    this.#department = v;
+    if (this.rendered) {
+        this.#loadDefaults();
+    }
+}
+```
+
 ## Guarding gestures
 
 Chrome is not a form control. A badge, a dropzone, a menu button or a label click has to ask before acting:
