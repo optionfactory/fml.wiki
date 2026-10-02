@@ -249,4 +249,14 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels are `ful-empty` inside a `tbody` named by `data-ref`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
 
+A table that should fill a panel instead of growing with its rows carries the `ful-fill` class: it takes the height its container gives it, as a flex item or through a height of its own, scrolls its rows inside that height in both directions, and keeps its filters above and its pagination below in view. The header then sticks to the top of the scrolled rows.
+
+```html
+<section style="display: flex; flex-direction: column; height: 60vh">
+    <ful-table class="ful-fill" src="/api/tasks" autoload>…</ful-table>
+</section>
+```
+
+It is a class and not the default because a scrolling wrapper becomes what the sticky header sticks to: on a table left to grow, the header follows the page as it scrolls, and a wrapper of its own would stop that. Like every ful rule it sits in a layer, so a page rule of yours giving `ful-table` a `display` of its own outside a layer overrides it.
+
 The header cells are sticky: in a scrolling container they stay at its top while the rows scroll under them, and on a page that scrolls they stay at the top of the viewport. They are painted with `--ful-bg` so the rows do not show through; a table on a surface of another colour sets the background of `ful-table-wrapper thead th` to match. A page with a fixed header of its own offsets them with `inset-block-start` on the same selector.
