@@ -60,7 +60,7 @@ The current step is the `aria-current="step"` claim, carried in lockstep by a st
 
 ### Moving
 
-`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `change` event carrying `detail.index` and `detail.step`.
+`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
 
 The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name.
 
@@ -75,7 +75,7 @@ By default the progress shows the current step alone; a counter or any other dre
 | `dots` | one dot per step |
 | `none` | no progress chrome |
 
-The moves, the focus handling and the `change` events are identical in every shape. The progress announces itself through the localized `wizard.progress`, and the chrome anchors on the `ful-steps` tag.
+The moves, the focus handling and the `wizard:change` events are identical in every shape. The progress announces itself through the localized `wizard.progress`, and the chrome anchors on the `ful-steps` tag.
 
 ### The form-driven step
 
