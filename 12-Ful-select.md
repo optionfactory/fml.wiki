@@ -77,6 +77,8 @@ Its `load`, `exact`, `prefetch` and `invalidate` methods, and a complete remote 
 
 Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`.
 
+`select.query` answers the text typed to search, what the dropdown was last asked to match, and `''` while the field shows its selection instead. A "create a new one" action next to a select prefills from it rather than reading the inner input.
+
 ### A select that depends on another control
 
 When one select's options depend on another control, the linkage is yours: one `change` listener. Where the vocabulary lives at an address that depends on the other control, write `src`, which stays live after the upgrade, as does `method`:
