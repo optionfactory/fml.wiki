@@ -2,7 +2,9 @@
 
 The date/time family wraps the native `date`, `time` and `datetime-local` widgets, normalizing their string protocols, and adds two read-only display elements. All inputs are `ful-input`s at heart: same slots, `change` events, `readonly`/`required`, `input-*` forwarding, Enter submits.
 
-`change` fires once the value is committed, as on a text field: when the field is left or Enter is pressed, and at once for a value picked from the browser's picker. The native widgets fire their own `change` while the segments are typed (Chromium on every digit of the year), which a page reloading on `change` would act on with a year of 0002; the field does not pass those on, and never reports a half-typed value.
+`change` fires once the value is committed, as on a text field: when the field is left or Enter is pressed, and at once for a value picked from the browser's picker. The native widgets fire their own `change` while the segments are typed (Chromium on every digit of the year), which a page reloading on `change` would act on with a year of 0002; the field does not pass those on, so a page never sees the dates a year passes through while it is typed.
+
+A field left incomplete, a date missing its year for instance, reads as `null`, as the native control does: the browser exposes neither the segments typed nor anything but an empty value. Leaving it reports `null` like clearing it would, and a form submits it as empty. A required field then gets the server's problem for a missing value; an optional one is saved without it.
 
 ![temporal inputs: local date, instant, local time, with affixes and states](images/temporals.png)
 
