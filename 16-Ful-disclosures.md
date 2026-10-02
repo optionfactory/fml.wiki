@@ -91,6 +91,20 @@ A dialog with a `header` names itself through its heading, which is what a reade
 
 `close(result)` closes the dialog from code. A result answers as the button carrying that `data-result` would; no result, or an empty one, is a dismissal.
 
+### Refusing a dismissal
+
+Before the close button, Escape or a backdrop click closes it, the dialog dispatches `dialog:dismiss` on itself: cancelable, not bubbling, with `detail.reason` set to `button`, `escape` or `backdrop`. Calling `preventDefault()` keeps the dialog open, which is how a form with unsaved edits asks before letting go:
+
+```js
+dialog.addEventListener('dialog:dismiss', (e) => {
+    if (form.dirty && !window.confirm('Discard your changes?')) {
+        e.preventDefault();
+    }
+});
+```
+
+A `data-result` button, `close-on-submit` and `close()` answer the dialog rather than dismiss it, and dispatch nothing. The platform lets a page refuse Escape once per interaction: a second Escape with no click or keystroke in between closes the dialog whatever the page does, `requires-answer` included. That close is still announced, by a `dialog:dismiss` that is not cancelable, so a listener can tell it did not keep the dialog.
+
 ### Asking from a button
 
 The dialog above lives in the page. A question asked from code, with no markup of its own, is two static calls: `Dialog.ask` builds, shows, answers and removes a transient one, and `Dialog.confirm` asks a yes/no question where the cancel button, the close button and Escape all answer the negative.
@@ -203,6 +217,8 @@ Overlapping updates do not interfere: a superseded delivery paints nothing at al
 ```
 
 `placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
+
+Before the close button, Escape or a backdrop click closes it, the drawer dispatches `drawer:dismiss` with the same shape as the dialog's `dialog:dismiss`, and `preventDefault()` keeps it open (see [Refusing a dismissal](#refusing-a-dismissal)). `close()` and `close-on-submit` dispatch none. A second Escape with no interaction in between closes it at once, without the slide, announced by a `drawer:dismiss` that is not cancelable.
 
 The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
 
