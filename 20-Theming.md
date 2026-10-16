@@ -58,25 +58,23 @@ Dark mode is `light-dark()`. The palette flips when the page declares `color-sch
 
 The theme's ink pairs hold WCAG AA in both schemes, and a test suite computes the ratios on every run so they keep holding. Wherever the accent must be **read** rather than filled, use `--ful-accent-ink`: raw `--ful-active-bg` as text drops to 2.7:1 on the dark surface.
 
-### The overlay geometry is not on `:root`
+### The overlay geometry
 
-Three tokens are declared **on the component itself**, not on `:root`, because each is a default the component needs whether or not the page sets one:
+Three tokens size the overlays. The library declares none of them, reading each with its default as the fallback, so the page sets them wherever it likes: on `:root` for every overlay, or on one host, a class of its own included, for one of them.
 
-| token | declared on | override on |
+| token | sizes | default |
 |---|---|---|
-| `--ful-dialog-width` | `dialog.ful-dialog` | `dialog.ful-dialog` |
-| `--ful-drawer-width` | `dialog.ful-drawer` | `dialog.ful-drawer` |
-| `--ful-toasts-max-width` | whatever hosts the toasts | `ful-toasts` |
-
-A local declaration beats an inherited one, so setting the first two on `:root` has **no effect at all**: the component's own declaration wins. Override them where they are declared.
+| `--ful-dialog-width` | the width of a `ful-dialog` | `min(90vw, 32rem)` |
+| `--ful-drawer-width` | the width of a `ful-drawer` | `min(90vw, 28rem)`, `100vw` below 30rem of viewport |
+| `--ful-toasts-max-width` | the max width of the toasts region | `min(90vw, 24rem)` |
 
 ```css
-dialog.ful-dialog { --ful-dialog-width: min(90vw, 44rem); }
-dialog.ful-drawer { --ful-drawer-width: min(90vw, 40rem); }
-ful-toasts       { --ful-toasts-max-width: min(90vw, 30rem); }
+:root           { --ful-dialog-width: min(90vw, 44rem); }
+ful-drawer.wide { --ful-drawer-width: min(90vw, 60rem); }
+ful-toasts      { --ful-toasts-max-width: min(90vw, 30rem); }
 ```
 
-`--ful-drawer-width` additionally collapses to `100vw` below 30rem of viewport, so a phone gets a full-width drawer; override inside the same media query if you do not want that.
+Below 30rem of viewport the default drawer fills the screen, so a phone gets a full-width panel; a width the page sets holds there too, capped at the viewport, so set it inside a media query of your own to keep the phone's full width.
 
 ## Per-component namespaces
 

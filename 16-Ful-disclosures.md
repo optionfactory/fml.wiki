@@ -87,23 +87,39 @@ Three facts do not fit in one slot, which is why the answer is an object rather 
 
 A dialog with a `header` names itself through its heading, which is what a reader announces on opening; one without a heading is yours to name, through `aria-label` of your own on the host. The `header` slot puts content in the header before the title.
 
-`requires-answer` is for a dialog that must be answered: the close button is not rendered, and Escape and a backdrop click do not close it, so it closes only through a button carrying a `data-result` or through `close()` from code.
+`requires-answer` is for a dialog that must be answered: the close button is not rendered, and Escape and a backdrop click do not close it, so it closes only through a button carrying a `data-result` or from code, through `close()` or `dismiss()`.
 
 `close(result)` closes the dialog from code. A result answers as the button carrying that `data-result` would; no result, or an empty one, is a dismissal.
 
 ### Refusing a dismissal
 
-Before the close button, Escape or a backdrop click closes it, the dialog dispatches `dialog:dismiss` on itself: cancelable, not bubbling, with `detail.reason` set to `button`, `escape` or `backdrop`. Calling `preventDefault()` keeps the dialog open, which is how a form with unsaved edits asks before letting go:
+Before the close button, Escape or a backdrop click closes it, the dialog dispatches `dialog:dismiss` on itself: cancelable, not bubbling, with `detail.reason` set to `button`, `escape` or `backdrop`. Calling `preventDefault()` keeps the dialog open:
 
 ```js
 dialog.addEventListener('dialog:dismiss', (e) => {
-    if (form.dirty && !window.confirm('Discard your changes?')) {
+    if (uploading) {
         e.preventDefault();
     }
 });
 ```
 
-A `data-result` button, `close-on-submit` and `close()` answer the dialog rather than dismiss it, and dispatch nothing. The platform lets a page refuse Escape once per interaction: a second Escape with no click or keystroke in between closes the dialog whatever the page does, `requires-answer` included. That close is still announced, by a `dialog:dismiss` that is not cancelable, so a listener can tell it did not keep the dialog.
+`dismiss(reason)` is the same dismissal made from code, for a page that closes the dialog on the user's behalf, on a navigation for instance: it dispatches `dialog:dismiss` with the reason it is given, goes through the same guard, and resolves whether the dialog closed.
+
+```js
+if (!await dialog.dismiss('navigation')) {
+    history.back();
+}
+```
+
+**Unsaved edits.** The edits of a form under [`track-changes`](10-Ful-forms#unsaved-edits) need no listener: `guard-dismiss` has a dismissal nobody refused, while a `ful-form` of the dialog is dirty, first ask the user, through `Dialog.confirm`, whether to close and drop them. The question is localized (`dialog.discard.header`, `dialog.discard.body`, `dialog.discard.confirm`, `dialog.discard.cancel`), and a form of a dialog nested in this one is that dialog's to guard.
+
+```html
+<ful-dialog header="Edit the entry" guard-dismiss close-on-submit>
+    <ful-form action="/entries/42" method="PUT" track-changes>…</ful-form>
+</ful-dialog>
+```
+
+A `data-result` button, `close-on-submit`, `close()` and `update()` answer the dialog or are the page deciding, so they dispatch nothing and ask nothing. The platform lets a page refuse Escape once per interaction: a second Escape with no click or keystroke in between closes the dialog whatever the page does, `requires-answer` and `guard-dismiss` included. That close is still announced, by a `dialog:dismiss` that is not cancelable, so a listener can tell it did not keep the dialog.
 
 ### Asking from a button
 
@@ -139,7 +155,11 @@ Any element carrying `dialog-target="confirm"` opens it, clones included, which 
 
 A dialog that leaves the document while open answers its waiters with a dismissal rather than leaving them pending forever.
 
-Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`. The width is declared on the dialog itself rather than on `:root`, so see [Theming](20-Theming#the-overlay-geometry-is-not-on-root) for where to override it.
+Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`, set wherever the page likes: on `:root`, or on one dialog, a class of yours on it included (see [Theming](20-Theming#the-overlay-geometry)).
+
+```css
+ful-dialog.wide { --ful-dialog-width: min(90vw, 60rem); }
+```
 
 Opening fires [`section:requested`](18-Async-sections) on the host, with the body as `detail.section`, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
 
@@ -207,7 +227,7 @@ Overlapping updates do not interfere: a superseded delivery paints nothing at al
 
 The content section scrolls under the header. Its last `footer`, whether a direct child or the last child of the `ful-form` the content holds, stays at the bottom of the panel: below a short form rather than under its last field, and in view while a long one scrolls.
 
-`close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds, and the `close` event carries how it ended, `{ dismissed, response }`, telling a save from the close button or Escape. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
+`close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
 
 ```html
 <ful-drawer id="edit" header="Edit the entry" close-on-submit>
@@ -218,11 +238,21 @@ The content section scrolls under the header. Its last `footer`, whether a direc
 </ful-drawer>
 ```
 
-`placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`; both are overridden where they are declared, which is not `:root`. See [Theming](20-Theming#the-overlay-geometry-is-not-on-root).
+The drawer ends as the dialog does. `open()` and `ask()` resolve with the same `{ dismissed, result, response }`, which the `close` event carries too: `response` is what the form answered with under `close-on-submit`, and `result` the `data-result` of a button inside the drawer, or the argument of `close(result)`, that closed it. A drawer that leaves the document while open answers its waiters with a dismissal. An `ask()` on a drawer that is already open shows nothing new and waits for the ending of that opening, which is how a caller learns how the drawer `update()` opened ended, with no listener left behind for the next opening:
 
-Before the close button, Escape or a backdrop click closes it, the drawer dispatches `drawer:dismiss` with the same shape as the dialog's `dialog:dismiss`, and `preventDefault()` keeps it open (see [Refusing a dismissal](#refusing-a-dismissal)). `close()` and `close-on-submit` dispatch none. A second Escape with no interaction in between closes it at once, without the slide, announced by a `drawer:dismiss` that is not cancelable.
+```js
+await drawer.update('Edit the entry', () => renderEntry(entry));
+const { dismissed, response } = await drawer.ask();
+if (!dismissed) {
+    table.reload();
+}
+```
 
-The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
+`placement` picks the side: `end` is the default, `start` its mirror, and the slide follows the writing direction. The width is `--ful-drawer-width`, the scrim `--ful-backdrop-color`, set wherever the page likes, as the dialog's are (see [Theming](20-Theming#the-overlay-geometry)).
+
+Dismissing works as the dialog's does (see [Refusing a dismissal](#refusing-a-dismissal)): before the close button, Escape or a backdrop click closes it, the drawer dispatches `drawer:dismiss`, with the dialog's shape, and `preventDefault()` keeps it open; `dismiss(reason)` makes the same dismissal from code, and `guard-dismiss` asks before a dismissal drops the unsaved edits of its forms. A `data-result` button, `close-on-submit`, `close()` and `update()` dispatch none and ask nothing. A second Escape with no interaction in between closes it at once, without the slide, announced by a `drawer:dismiss` that is not cancelable.
+
+The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `dismiss()`, a `data-result` button, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
 
 ## ful-menu
 

@@ -120,7 +120,13 @@ A submit, whether from a button or from Enter in a field, since the fields submi
 |  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }`. An httpc `Failure` additionally routes its `problems` into `errors` |
 | 11 | spinner off | always |
 
-`submit()` itself always resolves. The outcome is carried by the events listed at the top of this page, not by the call.
+`submit()` never rejects: the outcome is carried by the events listed at the top of this page, and the call resolves `true` after `submit:success`, `false` when the submit failed, was cancelled by a `submit` listener or was dropped for one in flight. That is enough for code that only needs to know whether to go on:
+
+```js
+if (await form.submit()) {
+    location.reload();
+}
+```
 
 ### States during submission
 
@@ -191,14 +197,27 @@ form.values = await http.get(`/api/ledger/${id}`).fetchJson();
 form.commit();
 ```
 
-A value the page writes on the user's behalf, as a "copy the address" button does, reports nothing by itself: `edited(el)` counts it.
+A value the page writes on the user's behalf, as a "copy the address" button does, reports nothing by itself: `edited(...els)` counts it, one control or several.
 
 ```js
 street.value = billing.street;
-form.edited(street);
+city.value = billing.city;
+form.edited(street, city);
 ```
 
-`reset()` counts as an edit of every control, so it leaves the form dirty when the defaults differ from what was committed. The leave guard is `PageLeave.guard(isDirty, signal)` underneath, usable on its own for anything that is not a form, such as saves still in flight.
+**Saving before an action.** An action that would lose the edits, one reloading the page after a change of status for instance, saves them first: `save()` submits only while the form is dirty, and resolves whether no unsaved edit is left, so a failed save, or an edit made while it was in flight, stops the action.
+
+```js
+if (!await form.save()) {
+    return;
+}
+await http.post(`/api/ledger/${id}/publish`).fetch();
+location.reload();
+```
+
+Without `track-changes` there is no telling what is unsaved, and `save()` always submits.
+
+`reset()` counts as an edit of every control, so it leaves the form dirty when the defaults differ from what was committed. The leave guard is `PageLeave.guard(isDirty, signal)` underneath, usable on its own for anything that is not a form, such as saves still in flight. A form in a drawer or a dialog is guarded by the overlay instead: `guard-dismiss` there asks before a dismissal drops the edits (see [Disclosures](16-Ful-disclosures#refusing-a-dismissal)).
 
 What dirty means here is deliberate: edited by the user and not saved, not the platform's dirty value flag, which a script assigning `value` sets too (see decision 0022 in the repository).
 
@@ -209,12 +228,13 @@ What dirty means here is deliberate: edited by the user and not saved, not the p
 | `values` | get/set, see above |
 | `form` | the inner `<form>` the children were moved into |
 | `errors` | setter, routes problems (no getter) |
-| `submit(submitter?)` | run the pipeline programmatically |
+| `submit(submitter?)` | run the pipeline programmatically, resolving whether it succeeded |
+| `save(submitter?)` | submit only while dirty (always without `track-changes`), resolving whether nothing unsaved is left |
 | `reset()` | the inner form's native reset (fields restore their markup `value`); under `track-changes` every control counts as edited |
 | `spinner(bool)` | toggle spinners and hold submit and reset buttons off |
 | `dirty` | getter, under `track-changes`: whether an edit holds a value other than the committed one; always `false` otherwise |
 | `commit()` | under `track-changes`, record the current values as saved |
-| `edited(el)` | under `track-changes`, count a value the page wrote as the user's edit |
+| `edited(...els)` | under `track-changes`, count the values the page wrote as the user's edits |
 
 ## Custom loaders
 
