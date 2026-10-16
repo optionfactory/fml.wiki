@@ -19,7 +19,7 @@ With `action` the form posts its values as json to that url, with `method` (`POS
 | `submit:success` | `{ submitter, values, request, response }` | no |
 | `submit:failure` | `{ submitter, values, request, exception }` | no |
 
-All bubble. The canonical remote pattern is `submit:success` → redirect/reload; the canonical local pattern is a `submit:requested` async listener that does the work and returns the outcome.
+All bubble. A form under `track-changes` also dispatches `dirty:change`, see [Unsaved edits](#unsaved-edits). The canonical remote pattern is `submit:success` → redirect/reload; the canonical local pattern is a `submit:requested` async listener that does the work and returns the outcome.
 
 The attributes are listed under [`ful-form`](24-Element-reference#ful-form) in the element reference. A `response-mapper` on a remote form receives the raw `Response`, so decoding it is the mapper's own job. `autocomplete` reaches the fields through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill).
 
@@ -169,6 +169,39 @@ form.errors = [
 
 The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exception.problems` has exactly this shape, so a `RemoteJsonFormLoader` form wired to an endpoint speaking `application/failures+json` needs no mapping code at all. A `Failure` is also the expected outcome of a refused submit, so it is not warned about: the console stays quiet on a server 422 whose problems just landed on the fields, and warns only when the failure is anything other than a `Failure`.
 
+## Unsaved edits
+
+`track-changes` has the form keep track of what the user edited and has not saved yet; `guard-leave` implies it and also asks, through the browser's own prompt, before the page is left while there is anything.
+
+```html
+<ful-form action="/api/ledger" track-changes guard-leave>
+    <ful-input name="description" value="Rent">Description</ful-input>
+    <button type="submit" class="ful-button">Save</button>
+</ful-form>
+```
+
+**What counts as an edit.** An edit is what the controls report as one: an `input` or a `change` bubbling from a named control of this form, which is what a field dispatches for the user's edits and only for them (assigning `value`, `reload()`, writing `src` dispatch nothing). So a select dropping a key its vocabulary no longer knows, a section delivering its fields when its tab is entered, a field the page fills after a fetch, a filter typed into in a table nested in the form: none of them is an edit, whatever their timing. An edit inside a composite field (rows of a field built on several inner controls) counts under the composite's name.
+
+**Dirty.** `dirty` is true while a name the user edited since the last commit holds values other than the committed ones, so an edit undone is clean again. A control the last commit did not see, as one a section delivered, compares with its values when it was first focused. While dirty the host matches `:state(dirty)`, its own submit buttons carry `data-ful-dirty`, which the stylesheet paints as a dot in their corner (`--ful-dirty-mark-color`), and each change of the state dispatches `dirty:change` with `{ dirty }`. The state and the mark follow an edit at the next frame; the property is exact at any time.
+
+**Committing.** The form commits once its fields have rendered, so what the page rendered is the saved state, and after each successful submit, before `submit:success`, with the values that submit sent: an edit made while it was in flight stays unsaved. A save of the page's own calls `commit()`, as does a page that writes the values it loaded:
+
+```js
+form.values = await http.get(`/api/ledger/${id}`).fetchJson();
+form.commit();
+```
+
+A value the page writes on the user's behalf, as a "copy the address" button does, reports nothing by itself: `edited(el)` counts it.
+
+```js
+street.value = billing.street;
+form.edited(street);
+```
+
+`reset()` counts as an edit of every control, so it leaves the form dirty when the defaults differ from what was committed. The leave guard is `PageLeave.guard(isDirty, signal)` underneath, usable on its own for anything that is not a form, such as saves still in flight.
+
+What dirty means here is deliberate: edited by the user and not saved, not the platform's dirty value flag, which a script assigning `value` sets too (see decision 0022 in the repository).
+
 ## Methods and properties
 
 | Member | Description |
@@ -177,8 +210,11 @@ The natural source is a `submit:failure` with an httpc `Failure`: `e.detail.exce
 | `form` | the inner `<form>` the children were moved into |
 | `errors` | setter, routes problems (no getter) |
 | `submit(submitter?)` | run the pipeline programmatically |
-| `reset()` | the inner form's native reset (fields restore their markup `value`) |
+| `reset()` | the inner form's native reset (fields restore their markup `value`); under `track-changes` every control counts as edited |
 | `spinner(bool)` | toggle spinners and hold submit and reset buttons off |
+| `dirty` | getter, under `track-changes`: whether an edit holds a value other than the committed one; always `false` otherwise |
+| `commit()` | under `track-changes`, record the current values as saved |
+| `edited(el)` | under `track-changes`, count a value the page wrote as the user's edit |
 
 ## Custom loaders
 

@@ -35,6 +35,8 @@ Wraps its content in a form, collects the values of the fields it contains and h
 | `clear-invalid-on-change` | `boolean` | Clears a field's custom validity as soon as that field changes again, so a server problem stops being shown the moment the user addresses it. |
 | `scroll-on-error` | `boolean` | Moves focus, and the viewport with it, to the topmost invalid field when errors land. The error live region is muted while focus moves, so each problem is announced once through the focused field rather than twice. |
 | `autocomplete` | `string` | The autofill token every field in the form takes unless it declares one of its own, copied onto the form element the host renders. A form cannot pass it down the way the platform would: each control carries form="" so that the host is the only thing that submits, which leaves it with no form owner to inherit through, so the fields read it off the form instead. |
+| `track-changes` | `boolean` | Keeps track of the edits not saved yet: dirty answers whether a field the user edited since the last commit holds another value, the host matches :state(dirty) and the submit buttons carry a dot while it does. A successful submit commits, and so does the form once its fields have rendered; commit() is for a save of the page's own. |
+| `guard-leave` | `boolean` | Asks before the page is left while the form holds edits not saved yet, through the browser's own prompt. Implies track-changes. |
 
 **Events**
 
@@ -44,6 +46,7 @@ Wraps its content in a form, collects the values of the fields it contains and h
 | `submit:requested` | Fired after the submit was accepted, to let a listener resolve the response itself. |
 | `submit:success` | Fired with the submitted values and the mapped response. |
 | `submit:failure` | Fired with the exception when the submit fails. The form does not rethrow. |
+| `dirty:change` | Fired under track-changes when the form starts or stops holding edits not saved yet, with dirty in the detail. |
 
 ## Fields
 
