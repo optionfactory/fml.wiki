@@ -68,7 +68,7 @@ Neither type localises the display. A value of `1.5` arriving from the server re
 
 #### Autofill
 
-Every field renders its control with `form=""` so that the host is the only thing that submits, and a control with no form owner cannot inherit `autocomplete` the way the platform resolves it. The library closes that itself: a field reads the token off the nearest form when it declares none of its own, so `<ful-form autocomplete="off">` and a plain `<form autocomplete="off">` both reach the fields inside them. A field that names its own token keeps it.
+Every field renders its control with `form=""` so that the host is the only thing that submits, and a control with no form owner cannot inherit `autocomplete` the way the platform resolves it. The library closes that itself: a field reads the token off the nearest form when it declares none of its own, so `<ful-form autocomplete="off">` and a plain `<form autocomplete="off">` both reach the fields inside them. A field that names its own token keeps it. A `form-autocomplete` on the `ful-form` is forwarded to the form it renders like any other `form-*` attribute, and has the last word over `autocomplete` there, as `input-autocomplete` has on a field.
 
 ```html
 <ful-form autocomplete="off">
