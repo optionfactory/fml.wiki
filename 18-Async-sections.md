@@ -22,7 +22,7 @@ The `#` marks the index form, so a positional listener can never be confused wit
 
 ## Answering
 
-Listeners are registered with `AsyncEvents.asyncOn`, which is what makes the component able to await them.
+Listeners are registered with `AsyncEvents.asyncOn`, which is what makes the component able to await them. One added with `addEventListener` still runs, but the component does not wait for it: the section shows at once, without the loading ring, and a failed delivery paints nothing.
 
 ```js
 const http = wizard.component('http-client');

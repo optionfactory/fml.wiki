@@ -21,6 +21,14 @@ With `action` the form posts its values as json to that url, with `method` (`POS
 
 All bubble. A form under `track-changes` also dispatches `dirty:change`, see [Unsaved edits](#unsaved-edits). The canonical remote pattern is `submit:success` → redirect/reload; the canonical local pattern is a `submit:requested` async listener that does the work and returns the outcome.
 
+That listener is registered through `ful.AsyncEvents.asyncOn`, which is what lets the form await it. One added with `addEventListener` runs, but nobody awaits it: the form reports `submit:success` at once, before the work is done, and a failure ends as an unhandled rejection instead of a `submit:failure` with its problems on the fields.
+
+```js
+ful.AsyncEvents.asyncOn(form, 'submit:requested', async (e) => {
+    return await http.post('/api/tickets').json(e.detail.request).fetchJson();
+});
+```
+
 The attributes are listed under [`ful-form`](24-Element-reference#ful-form) in the element reference. A `response-mapper` on a remote form receives the raw `Response`, so decoding it is the mapper's own job. `autocomplete` reaches the fields through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill).
 
 ## Structure
