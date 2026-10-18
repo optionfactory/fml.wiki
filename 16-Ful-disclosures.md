@@ -293,6 +293,33 @@ The menu is the popover itself, so the platform gives it light dismiss and Escap
 
 `for` is read once, when the menu upgrades, and a `for` naming nothing is an error rather than a menu nobody can open, so the invoker must already be in the page by then. The usual order, the button and then the menu, does that on its own.
 
+### One menu for many invokers
+
+A list where every row has its own "more" button wants one menu, not one per row. Leave `for` out and open it from the page with `showFor(invoker)`:
+
+```html
+<ul class="invoices">
+    <li>2026/001 <button type="button" data-row="2026/001" aria-label="Actions for 2026/001">⋯</button></li>
+    <li>2026/002 <button type="button" data-row="2026/002" aria-label="Actions for 2026/002">⋯</button></li>
+</ul>
+<ful-menu id="row-menu">
+    <button data-action="open">Open</button>
+    <button data-action="duplicate">Duplicate</button>
+</ful-menu>
+```
+
+```js
+const menu = document.getElementById('row-menu');
+document.querySelector('.invoices').addEventListener('click', (e) => {
+    const invoker = e.target.closest('[data-row]');
+    if (invoker) {
+        menu.showFor(invoker);
+    }
+});
+```
+
+`showFor` places the menu below that invoker, or above it where there is no room below, and opens it; called while the menu is open for another row, it moves it there. The keyboard is the same as above, and Escape gives the focus back to the invoker that opened it. The invoker carries `aria-haspopup` and an `aria-expanded` that reads true while the menu is open for it. A second press on the same button closes the menu, as a `for` invoker's does. The placement is made once, the way [`Anchors.show`](#your-own-anchored-popover) makes it, so the menu does not follow a scroll while open. Which row the command is for is the page's to remember: keep it as you call `showFor`, as the example in `examples/ful/disclosures.html` does. A menu with `for` belongs to its invoker, and `showFor` on it is an error.
+
 A menu whose items a page fills later needs no rewiring: they are read on every gesture, and one added after the render is walked and marked like the rest.
 
 For styling, the menu is the `ful-menu` tag, its items the buttons and links inside it, and `hr` draws a separator.
@@ -366,7 +393,7 @@ It names the invoker as an anchor and points the popover at it, makes the invoke
 
 Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true`, in the script placement, widens the popover to at least its invoker, capped by its own `max-width`, and flips above where the viewport leaves no room below, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
 
-`wire` pairs a popover with one invoker for its lifetime. A popover shared by many invokers, each open handing over its own, wants the one-shot `Anchors.show` instead, and so does an anchor that is a rectangle rather than an element, one read out of an `iframe` being the case a paired invoker could never cover:
+`wire` pairs a popover with one invoker for its lifetime. A popover shared by many invokers, each open handing over its own, wants the one-shot `Anchors.show` instead (for a menu of commands that is already a [`ful-menu` without `for`](#one-menu-for-many-invokers)), and so does an anchor that is a rectangle rather than an element, one read out of an `iframe` being the case a paired invoker could never cover:
 
 ```js
 ful.Anchors.show(menu, button, { flip: true, gap: 4 });
