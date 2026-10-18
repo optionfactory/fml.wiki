@@ -172,7 +172,7 @@ const body = await dialog.update(async () => {
 });
 ```
 
-It resolves with the body, already in the document, which is where you wire what you just rendered. Overlapping updates claim the opening, so a superseded delivery paints nothing. The title stays the `header` attribute, so what the call owns is the body.
+It resolves with the body, already in the document, which is where you wire what you just rendered. Overlapping updates claim the opening, so a superseded delivery paints nothing, and its call resolves `null` rather than handing over the body the newer call filled. The title stays the `header` attribute, so what the call owns is the body.
 
 ### Closing on a save
 
@@ -221,7 +221,15 @@ const content = await drawer.update('The counterpart', async () => {
 
 It resolves with the content section, already in the document, which is where you wire up whatever you just rendered. A rejection instead renders the problems' reasons in the drawer's alert section.
 
-Overlapping updates do not interfere: a superseded delivery paints nothing at all, and a superseded rejection still reaches its own caller without touching the drawer.
+Overlapping updates do not interfere: a superseded delivery paints nothing at all and its call resolves `null`, so a caller wiring what it rendered checks for it rather than wiring the newer call's content; a superseded rejection still reaches its own caller without touching the drawer.
+
+```js
+const content = await drawer.update('Edit', render);
+if (content === null) {
+    return;
+}
+wire(content.querySelector('ful-form'));
+```
 
 `update()` owns its whole open-answer-deliver cycle and fires no event. A declarative open, whether through `dialog-target` or a bare `open()`, fires [`section:requested`](18-Async-sections) on the host instead, with the content section as `detail.section`, so the two ways of filling a drawer never both fire.
 
