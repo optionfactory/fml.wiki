@@ -209,6 +209,27 @@ async render(conf) {
 
 `super.render` has adopted the fragment by then, so the inner fields are in the document and queued; `waitForChildren` resolves once every element below the host has upgraded, and rejects with the first that failed.
 
+The pieces such a field hands the base are elements it rendered itself, native controls or wrappers of its own, and an inner ful field is not one: the base writes `readOnly` onto the claim pieces, which a ful field does not have, puts `aria-*` on `announces`, whose host role takes none, and names `control` through a label `for`, which would name the inner field's host instead of its control. So a composite built from ful fields wires them this way:
+
+- answer the inner field as `control`: `focus()` forwards to it, and it forwards to its own control;
+- let the inner field render the label, from the slot you pass into it, and answer `label: null` and `announces: null`, so the inner field names and announces its own control;
+- forward the claims in the setters, calling super first so the host keeps its attributes and its `:disabled`:
+
+```js
+_build({ slots }) {
+    const fragment = this.template().withOverlay({ slots }).render();
+    this.#select = fragment.querySelector('ful-select');
+    return { fragment, control: this.#select, error: fragment.querySelector('ful-field-error'), label: null, announces: null };
+}
+get readonly() { return super.readonly; }
+set readonly(v) {
+    super.readonly = v;
+    this.#select.readonly = v;
+}
+```
+
+`disabled` and `required` follow the same shape. The composite's own error region shows a problem routed to it; the inner control is not marked `aria-invalid` with it, which is the one thing this wiring does not carry.
+
 A setter that should behave differently while the base applies the declared state, not fetching defaults over a value that is about to arrive, for instance, reads `this.rendered`: it is `false` while those declared values are applied and turns `true` just after, so it is the "still upgrading" signal and no flag of your own is needed.
 
 ```js
