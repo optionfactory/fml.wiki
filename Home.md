@@ -67,6 +67,7 @@ The wiki has three entry points, depending on what you are doing.
 
 - [Element reference](24-Element-reference): every `ful-*` element's attributes, slots and events, generated from the source.
 - [client-errors](25-Client-errors): the standalone error reporter: the payload it posts, and the endpoint that receives it.
+- [Editor support](26-Editor-support): completion and error reporting in IntelliJ IDEA and VS Code for pages that load fml from a CDN.
 
 ### The project
 

@@ -40,6 +40,7 @@
 
 - [Element reference](24-Element-reference)
 - [client-errors](25-Client-errors)
+- [Editor support](26-Editor-support)
 
 **Project**
 
