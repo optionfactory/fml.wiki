@@ -62,6 +62,37 @@ Both editors read a `jsconfig.json` at the root of the project for the scripts. 
 - `include` names the application's own scripts: adjust the path to where they live.
 - The application's own import map names belong in `paths` too, so its imports resolve and navigate. An import map with `"app": "/assets/app.js"` and `"app/": "/assets/app/"` becomes `"app": ["./src/main/webapp/assets/app.js"]` and `"app/*": ["./src/main/webapp/assets/app/*"]`.
 
+### Scripts inline in templates
+
+`paths` reaches the `.js` files `include` names, not a `<script type="module">` written inside a template: there IntelliJ resolves a bare name the way node does, through `node_modules`, and finds no `ftl`, `ful` or `httpc` package. Install the same version under those names too, as npm aliases:
+
+```json
+    "devDependencies": {
+        "@optionfactory/fml": "9.0.0",
+        "ftl": "npm:@optionfactory/fml@9.0.0",
+        "ful": "npm:@optionfactory/fml@9.0.0",
+        "httpc": "npm:@optionfactory/fml@9.0.0"
+    }
+```
+
+Each alias is the whole package, whose root declarations re-export ftl, httpc and ful: `ftl.` completes the three of them rather than ftl's names alone, a looser fit than the `.js` files get, but every name it offers exists.
+
+The application's own import map names need a package of their own. A `package.json` in the folder the import map points at names it, and maps the subpaths the way the import map does:
+
+```json
+{
+    "name": "app",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./app.js",
+        "./*": "./app/*"
+    }
+}
+```
+
+and the root `package.json` installs it with `"app": "file:src/main/webapp/assets"`, which npm links rather than copies, so the editor reads the live sources. That `package.json` sits among the served assets: it is harmless there, and a build that packages the folder can leave it out.
+
 A page loading the IIFE bundles through script tags uses the globals `ftl`, `ful` and `httpc` instead of imports. Each declaration file names its global, so listing them in `include` is enough, with no `paths` needed for them:
 
 ```json
@@ -122,9 +153,9 @@ The path is relative to the folder VS Code opened, so open the project's root, t
 
 ## Upgrading fml
 
-The devDependency follows the CDN pin. An upgrade changes the urls and integrity hashes in the pages **and** the version in `package.json`, followed by `npm install` to update `package-lock.json`, in the same commit. Otherwise the editor completes against one version while the pages run another.
+The devDependency follows the CDN pin. An upgrade changes the urls and integrity hashes in the pages **and** the version in `package.json`, the `ftl`, `ful` and `httpc` aliases included, followed by `npm install` to update `package-lock.json`, in the same commit. Otherwise the editor completes against one version while the pages run another.
 
 ## Limits
 
-- The type checking covers the `.js` files `include` names. Scripts written inline in templates get less: IntelliJ completes them, VS Code gives them its plain JavaScript support only, without the `jsconfig.json` names. Code worth checking is worth a `.js` file.
+- The type checking covers the `.js` files `include` names. Scripts written inline in templates get less: IntelliJ completes them once the import map's names are installed as packages ([above](#scripts-inline-in-templates)), VS Code gives them its plain JavaScript support only, without the `jsconfig.json` names. Code worth checking is worth a `.js` file.
 - `data-tpl-*` expressions and `{{ }}` are strings to the editor: they are neither completed nor checked. A typo in one shows when the template renders, as a `RenderError` naming the node.
