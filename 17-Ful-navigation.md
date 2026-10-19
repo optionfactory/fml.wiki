@@ -22,7 +22,15 @@ The rendered tabs are real buttons with a roving tabindex and automatic activati
 
 Entering a panel fires [`section:requested`](18-Async-sections) on the tabs, with the panel as `detail.section`, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
 
-The chrome anchors on the `ful-tablist` tag, so a subclass or foreign markup built from the same structure keeps the look.
+The tablist stays on one line, however many the tabs. When they do not fit it scrolls sideways, by touch, trackpad or wheel, and a previous and a next button appear at the side that has more tabs:
+
+![eight tabs in a narrow column, scrolled to the active one, with a button at each side](images/tabs-scroll.png)
+
+Each button brings the next hidden tab wholly into view, one tab at a time, rather than paging by the tablist's width, so the tab you were reading never jumps away. The buttons are for the pointer and stay out of the tab order: the keyboard already walks the tabs with the arrow keys, `Home` and `End`. The active tab is kept in view, whether it changed through a click, a key or the `active` property, and when the tablist changes width. Tabs that fit show no button and look as they always did, so there is nothing to switch on.
+
+The fade under the buttons is painted with `--ful-tabs-scroll-bg`, which falls back to `--ful-bg`: tabs laid on a surface of another color set it to that color, on the host or anywhere above it.
+
+The chrome anchors on the `ful-tablist` tag, so a subclass or foreign markup built from the same structure keeps the look. Next to it the host renders the two scroll buttons, `.ful-tabs-scroll`: select the tabs by `[role="tab"]`, not by `button`.
 
 ## ful-accordion
 

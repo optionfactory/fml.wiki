@@ -76,6 +76,8 @@ ful-toasts      { --ful-toasts-max-width: min(90vw, 30rem); }
 
 Below 30rem of viewport the default drawer fills the screen, so a phone gets a full-width panel; a width the page sets holds there too, capped at the viewport, so set it inside a media query of your own to keep the phone's full width.
 
+`--ful-tabs-scroll-bg` follows the same rule: the library reads it with `--ful-bg` as the fallback, to paint the fade under the scroll buttons of a `ful-tabs` whose tabs do not fit. Set it to the surface the tabs sit on when that is not `--ful-bg`.
+
 ## Per-component namespaces
 
 Components alias or extend the base tokens under their own prefixes, so one widget can be retuned without touching the system.

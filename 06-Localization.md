@@ -87,6 +87,7 @@ The keys of the `l10n` overlay the ful plugin bakes, each overridable through `t
 | `drawer.close` | `ful-drawer` |
 | `dialog.discard.header`, `dialog.discard.body`, `dialog.discard.confirm`, `dialog.discard.cancel` | the question `guard-dismiss` asks on a `ful-dialog` or a `ful-drawer` before a dismissal drops unsaved edits |
 | `spinner.loading` | the label of a `ful-spinner` in a submitting `ful-form`, a loading `ful-table`, `ful-select`, `ful-dialog` and `ful-drawer` |
+| `tabs.previous`, `tabs.next` | the scroll buttons of a `ful-tabs` whose tabs do not fit |
 | `toast.region`, `toast.dismiss` | `ful-toasts` |
 | `wizard.progress` | `ful-wizard` |
 | `failure.no-reason` | `Localization.failure`, for a problem with no reason |
