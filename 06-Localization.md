@@ -13,7 +13,7 @@ Localization is a plain template module: one flat translations map per page, nam
 ```
 
 - flat, dotted keys, with no nesting.
-- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones. A placeholder name is letters, digits and underscores: `{amount}` interpolates, `{user-name}` stays literal.
+- `{name}` placeholders interpolate the named arguments; `{0}`, `{1}`… interpolate positional ones. A single plain object argument (an object literal, or one with a null prototype) is the named arguments; any other single argument, a `Date` or an `Error` among them, fills `{0}`. A placeholder name is letters, digits and underscores: `{amount}` interpolates, `{user-name}` stays literal.
 - a plural leaf is an object keyed by CLDR plural category (`zero`, `one`, `two`, `few`, `many`, `other`); `other` is required, the rest fall back to it. The category is selected with `Intl.PluralRules` over a numeric `{count}` argument.
 
 Failures do not throw: a missing key returns the key itself, a missing placeholder stays literal, a plural without `{count}` falls back to `other`. Each is warned once per page on the console.
