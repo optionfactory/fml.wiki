@@ -113,6 +113,8 @@ const response = await client.request('OPTIONS', '/api/users')
     .exchange();
 ```
 
+`get`, `head`, `post`, `put`, `patch` and `delete` each start a builder for their method, and `request(method, uri)` any other. A builder sends nothing until one of the terminals below is called: a chain that ends in `.json(...)` or `.param(...)` builds a request and drops it.
+
 Builder methods (all chainable): `headers(hs)`, `header(k, v)`, `params(ps)`, `param(k, ...vs)`, `body(data)`, `json(value)`, `multipart(cb)`, `options(kvs)`, `option(k, v)`, `interceptor(i)`, `interceptors(is)`.
 
 ### Terminals
@@ -155,7 +157,7 @@ Failures that never reached a status get `status: 0` and a type that says where 
 
 | type | raised when |
 |---|---|
-| `CONNECTION_PROBLEM` | the transport itself refused to deliver, meaning `fetch` rejected. This is the only place it is raised, at the bottom of the chain |
+| `CONNECTION_PROBLEM` | the transport itself refused to deliver, meaning `fetch` rejected. This is the only place it is raised, at the bottom of the chain. It covers every `fetch` rejection, a caller's abort and an invalid request included; the error's `cause` is what `fetch` rejected with, and its `name` tells them apart: `AbortError` for an abort, `TimeoutError` for `AbortSignal.timeout`, `TypeError` for a network failure or a request `fetch` refused (an abort with a reason of your own rejects with that reason) |
 | `UNMARSHALING_PROBLEM` | the response arrived and its body could not be decoded as the type asked for |
 | `UNEXPECTED_PROBLEM` | anything else thrown inside the chain: an interceptor's own bug, a mapper that blew up |
 
