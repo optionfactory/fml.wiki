@@ -104,7 +104,7 @@ The `info` slot is placed, not announced: content there is read by anyone who ca
 
 ### Events
 
-`change`, with `{ value }` in its detail, when the user commits a new value: the inner input's change, republished from the host. A date, time, datetime-local, month or week control fires its native `change` while its segments are typed, as soon as they make a valid value, so for those types the field waits for the commit a text input waits for: it reports when the field is left or Enter is pressed, at once for a value picked from the browser's picker, never with the dates a year passes through while it is typed. A field left incomplete reads as `null`, as the native control does.
+`change`, with `{ value }` in its detail, when the user commits a new value: the inner input's change, republished from the host. A date, time, datetime-local, month or week control fires its native `change` while its segments are typed, as soon as they make a valid value, so for those types the field waits for the commit a text input waits for: it reports when the field is left or Enter is pressed, at once for a value picked from the browser's picker, never with the dates a year passes through while it is typed, and not for a value the page wrote while the field had the focus. A field left incomplete reads as `null`, as the native control does.
 
 ## ful-checkbox
 
