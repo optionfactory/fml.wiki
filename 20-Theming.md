@@ -20,7 +20,7 @@ Base palette, defined on `:root`:
 | `--ful-disabled-bg` | `light-dark(#e9ecef, #343a40)` | disabled surfaces, scrollbar track |
 | `--ful-selected-bg` | `light-dark(#f8f9fa, #343a40)` | selected rows, chips (`ful-badge`) and selected dropdown items. Checked radio cards carry their own `--ful-radio-group-label-checked-bg` |
 | `--ful-active-color` / `--ful-active-bg` | `white` / `#007376` | the accent: active options, buttons, pagination; `--ful-active-color` also paints the switch knob |
-| `--ful-accent-ink` | the accent in light, lifted 55% toward white in dark | the accent **as text**: ghost outlines, done steps, success toasts, hover chips |
+| `--ful-accent-ink` | the accent in light; in dark, the accent mixed 45% toward white (55% accent, 45% white) | the accent **as text**: ghost outlines, done steps, success toasts, hover chips |
 | `--ful-muted-color` | `light-dark(#495057, #adb5bd)` | muted ink (resting tabs, quiet labels) |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
 | `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `light-dark(#dc3545, #ea868f)` + derived | the invalid ring and error text |
@@ -194,7 +194,7 @@ Components render structure, classes are yours to add. The hooks that carry styl
 - `.ful-sr-only` on any element hides it visually and leaves it in the accessibility tree, as ful does for the spinner's localized label.
 - internal parts also carry `data-ref` attributes such as `[data-ref=dropzone]` and `[data-ref=value1]`. They are handy for targeted overrides, but they are the components' internals rather than a promised api, so prefer the tokens and the tags.
 - the disclosure and navigation family adds its own: `ful-note` (the tooltip bubble, or its `.ful-note` class on any element, sized by `--ful-note-gap` and `--ful-note-callout-size`), `ful-toast` (a toast item, whoever hosts them being the region), `ful-tablist`, `ful-accordion-group`, `ful-steps`, `ful-table-wrapper`, `ful-pagination-bar`, `ful-radio-list` and `ful-empty` (the stand-in for content that is not there, in an empty table and an empty dropdown alike).
-- `ful-spinner` is a style-only tag entirely: the glyph is its own pseudo-element, the label its light-dom children, `role="status"` (and any name) the author's to carry.
+- `ful-spinner` is a style-only tag entirely: the glyph is its own pseudo-element, the label its light-dom children, `role="status"` (and any name) the author's to carry, except inside a submitting `ful-form`, which gives its spinners that role and a label (see [Forms](10-Ful-forms#states-during-submission)). Four classes resize or place it: `.centered` centers it in a row of its own, `.big` and `.bigger` draw a 2rem and a 4rem glyph, and `.backdrop` covers the viewport with a translucent layer and a large glyph in a card, and while a backdrop spinner is not `hidden` the page behind it does not scroll.
 
 A `ful-item-list` row is as tall as a control, so a readonly field showing nothing but its list lines up with an ordinary input beside it. The height follows `--ful-controls-height` and `--ful-controls-border-width`, so a denser theme takes the rows with it. A focused row is outlined in `--ful-active-bg` rather than wearing `--ful-focus-box-shadow`, the one place the library departs from that ring: the row is filled with the accent, and a translucent ring of the same accent would be hard to see against it.
 
