@@ -43,7 +43,7 @@ One `POST` per event, `application/json`, to your uri:
 |---|---|
 | `page` | `window.location.href`, or the string `"unknown"` |
 | `filename` / `line` / `col` | the `ErrorEvent`'s own. **Absent for a rejection**, which carries no position |
-| `message` | the `cause` chain, joined (below) |
+| `message` | the `cause` chain, joined (below). For a thrown error the first line is the `ErrorEvent`'s own message, which carries the browser's prefix (`Uncaught Error: could not load the ledger` on Chromium); a rejection's starts at the error's message |
 | `stack` | the thrown error's `stack`, split on newlines. Absent when there is none |
 
 Every field except `page` can be missing, so treat them all as optional on the server.
