@@ -38,7 +38,7 @@ That is the whole subclass. `value`, `placeholder`, the claims and the slots are
 
 **Declaration order is application order.** The base's attributes are applied before the subclass's, and within your own list, top to bottom. `ful-input-local-date` declares `['step', 'min', 'max']` so that `step` lands first, and `ful-input-local-time` inherits that list and relies on it, because on a time input the bounds are snapped to the step grid.
 
-If your field's `value` needs normalising, whether trimming, coercing or formatting, override the `value` pair. Everything goes through it: form extraction, `values =` assignment, the `change` detail and `formResetCallback`.
+If your field's `value` needs normalising, whether trimming, coercing or formatting, override the `value` pair. Everything goes through it: form extraction, `values =` assignment, the `change` detail and `formResetCallback`. The inherited pair already works before the render; an override reading `this._input` answers from `_heldValue()` and holds a write with `_holdValue(value)` while there is no `this._input` yet, as `ful-input-instant` does (see [Value, change, validity](#value-change-validity)).
 
 You do not need a subclass at all just to change the type: `<ful-input type="url">` already works. Subclass when you add attributes, normalise values, or wrap a different control.
 
@@ -97,9 +97,13 @@ class Rating extends ful.Field {
     }
 
     get value() {
-        return this.#value;
+        return this.#stars ? this.#value : (this._heldValue() ?? null);
     }
     set value(v) {
+        if (!this.#stars) {
+            this._holdValue(v);
+            return;
+        }
         this.#value = v ?? null;
         for (const star of this.#stars.children) {
             const on = this.#value !== null && Number(star.dataset.star) <= this.#value;
@@ -187,10 +191,17 @@ if (field?.describedBy(this.note)) {
 ## Value, change, validity
 
 ```js
-get value() { return this.#value; }
-set value(v) { this.#value = v ?? null; /* paint */ }
+get value() { return this.#stars ? this.#value : (this._heldValue() ?? null); }
+set value(v) {
+    if (!this.#stars) {
+        this._holdValue(v);
+        return;
+    }
+    this.#value = v ?? null; /* paint */
+}
 ```
 
+- **The pair works before the render**, as on the library's fields: until `_build` has made the pieces, the setter hands the value to `_holdValue(value)` and returns, and the getter shapes what `_heldValue()` answers, which is the value last held or else the declared `value` attribute read through its mapper. Once the field has rendered the base writes the held value through your setter, over the declared one. Holding leaves the `value` attribute alone, so a reset still restores it.
 - **`null` is empty**, never `undefined`, as on [every field](09-Ful-fields#the-value).
 - **`_notifyChange()`** publishes the host's `change`: bubbling, not cancelable, `{ value }` in the detail. Call it for gestures the *user* made. A field with more to say passes extras, the way `ful-select` adds the labelled `entry` beside the keys, but the detail always carries `value`, so `el.value === evt.detail.value` holds everywhere.
 - **`setCustomValidity(msg)`** is inherited: it sets the custom error, marks `aria-invalid` on the announcing element, and renders the message into your `error` piece.

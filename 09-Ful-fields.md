@@ -77,6 +77,8 @@ Where there is none, because the control has no editable text to protect, as on 
 
 `value` is a plain property, and `null` means empty, never `undefined`: every field answers `null` for "nothing here". Form extraction, `values =` assignment, the `change` detail and a form reset all go through the property. A form reset restores the value the `value` attribute declares, as a native control restores its markup default.
 
+`value` also works before the field has rendered, on `ful-input` and its subclasses, `ful-checkbox` and `ful-radio-group`: the getter answers what the rendered field would, from the last value written or else the `value` attribute, and a write is held for the render to apply. Such a write leaves the `value` attribute alone, so a reset still restores the declared value. `ful-input-file` answers no files until it has rendered.
+
 ## The change event
 
 Every field stops the inner control's native `change` and republishes it from the host: it **bubbles**, it is not cancelable, and its detail is `{ value }`, carrying the same value the form extracts, so `el.value === evt.detail.value` holds for every field:
@@ -93,7 +95,7 @@ form.addEventListener('input', e => console.log(e.target.closest('ful-input').va
 
 ## focus()
 
-`focus(options)` delegates to the field's control, and a focus asked before the field has rendered is remembered and lands once the control exists, so a panel that rebuilds its fields and puts the focus back in one needs no timing of its own.
+`focus(options)` delegates to the field's control, and a focus asked before the field has rendered is remembered and lands once the control exists, as a `value` written then is, so a panel that rebuilds its fields and puts the focus back in one needs no timing of its own.
 
 ## Enter submits the form
 
