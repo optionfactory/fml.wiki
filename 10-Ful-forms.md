@@ -234,7 +234,7 @@ location.reload();
 
 Without `track-changes` there is no telling what is unsaved, and `save()` always submits.
 
-`reset()` counts as an edit of every control, so it leaves the form dirty when the defaults differ from what was committed. The leave guard is `PageLeave.guard(isDirty, signal)` underneath, usable on its own for anything that is not a form, such as saves still in flight. A form in a drawer or a dialog is guarded by the overlay instead: `guard-dismiss` there asks before a dismissal drops the edits (see [Disclosures](16-Ful-disclosures#refusing-a-dismissal)).
+`reset()`, or a native `<button type="reset">` in the form, counts as an edit of every control, so it leaves the form dirty when the defaults differ from what was committed. The leave guard is `PageLeave.guard(isDirty, signal)` underneath, usable on its own for anything that is not a form, such as saves still in flight. A form in a drawer or a dialog is guarded by the overlay instead: `guard-dismiss` there asks before a dismissal drops the edits (see [Disclosures](16-Ful-disclosures#refusing-a-dismissal)).
 
 What dirty means here is deliberate: edited by the user and not saved, not the platform's dirty value flag, which a script assigning `value` sets too (see decision 0022 in the repository).
 
