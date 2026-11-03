@@ -13,7 +13,7 @@ There is deliberately **no module build of it**. A module script is deferred by 
     referrerpolicy="no-referrer"></script>
 ```
 
-That attribute is the whole configuration. The script finds it by querying for `script[data-report-client-errors-uri]`, so it does not have to be on the script's own tag, though keeping it there is the obvious place. Without it, nothing is sent and the console says so once.
+That attribute is the whole configuration. The script finds it by querying for `script[data-report-client-errors-uri]`, so it does not have to be on the script's own tag, though keeping it there is the obvious place. Without it, or with it empty, nothing is sent and the console says so once.
 
 ## What it listens to
 
@@ -67,7 +67,7 @@ This is what makes the reporter worth having in front of ftl and httpc: a render
 | option | value | why |
 |---|---|---|
 | `mode` / `credentials` | `same-origin` | the endpoint is yours; a cross-origin report is not attempted |
-| `keepalive: true` |  | a report started during unload still goes out |
+| `keepalive` | `true` when the body fits the 64KiB keepalive quota | a report started during unload still goes out; a larger one is sent without `keepalive`, since `fetch` refuses a keepalive body over the quota |
 | `cache: 'no-cache'` |  | reports are never served from cache |
 | `redirect: 'error'` |  | a redirected report fails rather than posting the body somewhere else |
 | `referrerPolicy` | `no-referrer-when-downgrade` | the full page url is sent as the referrer; for a same-origin post the platform default, `strict-origin-when-cross-origin`, sends the same |
