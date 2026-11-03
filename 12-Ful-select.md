@@ -25,7 +25,7 @@ Where options come from is the `loader` attribute (registry component key, defau
 | `src` (+ `method`, default `POST`) | **remote**: fetched once through the `http-client` component, kept in memory |
 | `src` + `mode="chunked"` | **partial remote**: one request per search (`load(needle)`) and one per key lookup (`exact(...keys)`) |
 
-In chunked mode each request goes to `src` with the configured `method` and carries its question as query parameters: a search sends the typed text as `s` (omitted for the empty search), a key lookup sends every key as a repeated `k` (`?k=it&k=fr`). The response goes through the same mapping as a whole-vocabulary fetch.
+In chunked mode each request goes to `src` with the configured `method` and carries its question as query parameters: a search sends the typed text as `s` (an empty `s`, `?s=`, for the empty search), a key lookup sends every key as a repeated `k` (`?k=it&k=fr`). The response goes through the same mapping as a whole-vocabulary fetch.
 
 The remote attributes, `preload`, `revision`, the `k-expr`, `l-expr`, `m-expr` and `d-expr` expressions and `response-mapper`, are listed under [`ful-select`](24-Element-reference#ful-select) in the element reference.
 
@@ -73,7 +73,7 @@ A valueless `revision` with no `revision` component defined logs a console warni
 <ful-select loader="loaders:countries" name="country">Country</ful-select>
 ```
 
-Its `load`, `exact`, `prefetch` and `invalidate` methods, and a complete remote one, are under [the select loader](23-Extending-loaders#the-select-loader). `exact` is the one that is easy to forget and the one that shows: without it a value assigned through `form.values` displays the raw key until someone opens the list.
+Its `load`, `exact`, `prefetch` and `invalidate` methods, and a complete remote one, are under [the select loader](23-Extending-loaders#the-select-loader). `exact` is the one that is easy to forget, and it is required: the select calls it to label every value assigned without going through the list, `form.values` included, and with a loader that lacks it each such assignment throws.
 
 Live access from javascript: `await select.withLoader(async loader => loader.load('ita'))`. The in-memory loader also exposes `update(data)`.
 
@@ -138,7 +138,7 @@ This matters most where the value is text somebody typed rather than a key from 
 
 ![a multiple select carrying two chips](images/select-multiple.png)
 
-`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` additionally renders the selection as a `ful-item-list` under the field. An empty multiple select submits `[]`.
+`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` renders the selection as a `ful-item-list` under the field in place of the chips, which it hides. An empty multiple select submits `[]`.
 
 With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either claim, both refusing the gesture behind it.
 

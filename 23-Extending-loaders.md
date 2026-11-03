@@ -98,7 +98,7 @@ class CountryLoader {
 
 The `dropdown` slot is the option template. It iterates the entries itself with `data-tpl-each="self"`, so each entry's own fields are in scope directly: `key`, `label`, `metadata`, plus the `index` the select needs on `data-tpl-value`. See [ful-select](12-Ful-select#the-dropdown-template).
 
-**`exact` matters more than it looks.** A form that populates itself with `form.values = { country: 'IT' }` hands the select a key and nothing else. Without `exact` the field would show the raw key until someone opened the list.
+**`exact` matters more than it looks.** A form that populates itself with `form.values = { country: 'IT' }` hands the select a key and nothing else. The select calls `exact` to label it, so a loader without `exact` makes that assignment throw: it is required, and only `prefetch` and `invalidate` are optional.
 
 Your loader reads its own configuration with `getAttribute`, as `region` does above. `declared(name)` answers for the element's *own* declared vocabulary only and will tell you so if you ask it for anything else.
 
