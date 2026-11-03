@@ -155,7 +155,7 @@ sequenceDiagram
     Note over F: dispatches submit, then submit:requested
     F->>L: submit(request, form, response)
     F->>L: transform(response, form)
-    Note over F: dispatches submit:success with the result
+    Note over F: settles, then dispatches submit:success with the result
 ```
 
 | method | contract |
@@ -164,7 +164,7 @@ sequenceDiagram
 | `submit(request, form, response)` | perform it and return the response. The third argument is whatever a `submit:requested` listener already answered, which is how a loader with nothing to send returns it unchanged |
 | `transform(response, form)` | turn that response into the `response` field of the `submit:success` detail |
 
-A rejection from any of the three is reported as `submit:failure`. If it is a `Failure`, as the `HttpClientError` the http client rejects with is, the form routes each problem to the field its `context` names and puts the rest in the `ful-errors` banner. See [Forms](10-Ful-forms#error-mapping).
+A rejection from any of the three is reported as `submit:failure`. If it is a `Failure`, as the `HttpClientError` the http client rejects with is, the form first routes each problem to the field its `context` names and puts the rest in the `ful-errors` banner. See [Forms](10-Ful-forms#error-mapping).
 
 ```js
 class DraftLoader {
