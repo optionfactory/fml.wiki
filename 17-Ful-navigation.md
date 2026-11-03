@@ -70,7 +70,7 @@ The current step is the `aria-current="step"` claim, carried in lockstep by a st
 
 `next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`; a name no section carries, or one carried by a section with no `<step>` paired to it, warns on the console and stays where it is. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`, which does not bubble. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
 
-The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name.
+The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name. `refresh(name)` or `refresh(section)` asks again for a section, current or not; like `move`, it warns and delivers nothing for a section with no `<step>` paired to it.
 
 ### Progress shapes
 
