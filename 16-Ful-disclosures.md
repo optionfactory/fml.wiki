@@ -200,7 +200,7 @@ One platform detail worth knowing when you place a dialog. Form ownership follow
 
 ![a panel filling the inline end side of the viewport, titled, with a close button and delivered content](images/drawer.png)
 
-The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading.
+The same `<dialog>` platform, shaped as a side panel: a header with a title and a close button, and a body that `update()` opens in a loading state. The title is the `header` attribute, as on the dialog, and the panel names itself through its heading.
 
 `update(header, callback)` is the method that makes it useful. It opens the drawer, runs your callback, and shows what it returns.
 
@@ -290,6 +290,8 @@ document.addEventListener('click', (e) => {
 The keyboard is the ARIA menu protocol: the focus moves onto the first item as the menu opens, ArrowDown and ArrowUp walk the items and wrap at both ends, Home and End jump to the ends, typing walks to the item whose text starts with what you typed (one letter repeated cycles the items sharing it), Enter and Space activate the focused item, and Escape closes with the focus back on the invoker. A close of any other kind hands the focus back only where the menu held it, so a click elsewhere leaves the focus where it went. The invoker carries `aria-haspopup` and an `aria-expanded` kept in step.
 
 The menu is the popover itself, so the platform gives it light dismiss and Escape, and `ful-menu` is placed against its invoker the way the library's own menus are. A disabled or hidden item stays an item to a reader and leaves the walk. The items are the menu's own children: a wrapper between the menu and an item would have to carry `role="none"` to keep the menu's semantics, which is more markup than a menu is worth.
+
+That sets the limits of what a menu holds. Its items are its direct `button` and `a[href]` children, and nothing else is walked; an `<hr>` between them draws a rule. There are no submenus, no group headers, and no checkable items: the menu keeps no checked state, so an item with `aria-checked` is the page's to keep in step.
 
 `for` is read once, when the menu upgrades, and a `for` naming nothing is an error rather than a menu nobody can open, so the invoker must already be in the page by then. The usual order, the button and then the menu, does that on its own.
 
@@ -386,10 +388,14 @@ It names the invoker as an anchor and points the popover at it, makes the invoke
 
 ```css
 #downloads {
+    inset: auto;
+    margin: 0;
     top: anchor(bottom);
     left: anchor(left);
 }
 ```
+
+`inset: auto` and `margin: 0` clear the user agent's popover defaults, `inset: 0` and `margin: auto`, which centre it in the viewport: without them the popover keeps those offsets and margins and does not land against the anchor.
 
 Without it the popover lands wherever the user agent puts one, which is not beside the button. `stretch: true`, in the script placement, widens the popover to at least its invoker, capped by its own `max-width`, and flips above where the viewport leaves no room below, which is what a combobox dropdown wants; `handPlace: true` takes the placement in script on every platform, which a popover needs only when it has to know where its invoker ended up.
 
