@@ -17,7 +17,7 @@ An icon button that toggles a short explanation. Its usual home is a field's `in
 </ful-input>
 ```
 
-The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`. `placement` picks the side, `top` being the default, since a note opening downwards covers the control the marker explains, and `bottom`, `left` and `right` the alternatives.
+The explanation is a native popover, so the platform provides light dismiss and Escape; the wiring announces the open state through `aria-expanded`, and a second click on the marker closes it. `placement` picks the side, `top` being the default, since a note opening downwards covers the control the marker explains, and `bottom`, `left` and `right` the alternatives.
 
 The marker is an info circle, which `Tooltip.config.icon` changes for the whole page. A single tooltip that means something else takes `icon`, naming a `ful-icon`:
 
@@ -91,6 +91,8 @@ A dialog with a `header` names itself through its heading, which is what a reade
 
 `close(result)` closes the dialog from code. A result answers as the button carrying that `data-result` would; no result, or an empty one, is a dismissal.
 
+A `data-result` button answers the dialog it stands in: one inside a dialog nested in the body of a `ful-dialog`, or in the content of a `ful-drawer`, belongs to that nested dialog and leaves the outer one open.
+
 ### Refusing a dismissal
 
 Before the close button, Escape or a backdrop click closes it, the dialog dispatches `dialog:dismiss` on itself: cancelable, not bubbling, with `detail.reason` set to `button`, `escape` or `backdrop`. Calling `preventDefault()` keeps the dialog open:
@@ -149,11 +151,11 @@ const answer = await ful.Dialog.ask('Pick a page', tree, [
 
 The body is yours, so there is no hook to read it through: you still hold the node after the promise resolves, and a detached field keeps its value.
 
-Without a `buttons` slot, a localized acknowledge button is rendered, answering `acknowledged`, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, since its answer comes from there.
+Without a `buttons` slot, a localized acknowledge button is rendered, answering `acknowledged`, so a dialog that only announces something still closes properly. A dialog that closes on its form renders none, and no empty footer either, since its answer comes from there.
 
 Any element carrying `dialog-target="confirm"` opens it, clones included, which is what makes a dialog usable from a table row without wiring each row. The `close` event, which does not bubble, carries the same object the promise resolves with, and fires before the pending calls resolve.
 
-A dialog that leaves the document while open answers its waiters with a dismissal rather than leaving them pending forever.
+A dialog that leaves the document while open answers its waiters with a dismissal rather than leaving them pending forever. One the page moves elsewhere while open opens as a modal again on the next `ask()`, `open()` or `update()`.
 
 Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`, set wherever the page likes: on `:root`, or on one dialog, a class of yours on it included (see [Theming](20-Theming#the-overlay-geometry)).
 
@@ -192,7 +194,7 @@ It resolves with the body, already in the document, which is where you wire what
 
 The dialog closes when that form succeeds, answering with its response. Its buttons live inside the form, because the `buttons` slot renders into the dialog's own footer, outside the body: a submit button put there owns no form and submits nothing. Such a dialog renders no acknowledge button either, its answer coming from the form, so the footer you write is the only one. A cancel is a button carrying `data-result=""`, which closes with a dismissal. Give that footer the `ful-dialog-footer` class and it is dressed like the dialog's own, the body holding the side padding for it so its buttons line up with the header above them. A dialog taller than the viewport scrolls its body alone: the header stays at the top, and the dialog's footer, or that last footer of the body, stays at the bottom. A plain `<dialog class="ful-dialog">` whose header, body and footer sit inside a form of its own scrolls the same way. Success alone closes it: `submit` is cancelable and fires before the work happens, and a failure leaves the dialog open, the form having just pinned the problems onto its own fields, where a closed dialog would throw them away. So refusing to close is refusing to succeed, either by preventing the `submit` or by throwing from a `submit:requested` listener.
 
-The form is the body's own. A `ful-table` wraps its filter slot in a `ful-form` of its own and those events bubble, so a dialog holding a table is not answered by someone searching it.
+The form is the body's own: every `ful-form` standing directly in the body closes the dialog when it succeeds, and a form nested deeper does not. A `ful-table` in the body wraps its filter slot in a `ful-form` of its own, and that form's events bubble through the body, but it stands inside the table, so searching the table does not answer the dialog. A listener of your own on the dialog hears those submits too, and checks `e.target` (see [ful-form](10-Ful-forms)).
 
 One platform detail worth knowing when you place a dialog. Form ownership follows the DOM, and a modal `<dialog>` stays where it sits in the tree, so bare fields inside a dialog declared within another form join **that** form's values. Give the dialog its own `ful-form`, as above, or declare it outside the page's form.
 
@@ -235,7 +237,7 @@ wire(content.querySelector('ful-form'));
 
 The content section scrolls under the header. Its last `footer`, whether a direct child or the last child of the `ful-form` the content holds, stays at the bottom of the panel: below a short form rather than under its last field, and in view while a long one scrolls.
 
-`close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: the form the content holds directly closes the drawer when it succeeds. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
+`close-on-submit` works here too, on the same terms as the dialog's, its buttons living inside the form for the same reason: every form the content holds directly closes the drawer when it succeeds. A form delivered by `update()` is covered as well, the listener sitting on the content section rather than on any one form. A drawer is where an application usually edits, so this is the attribute that removes the hand-written close after every save.
 
 ```html
 <ful-drawer id="edit" header="Edit the entry" close-on-submit>
@@ -246,7 +248,7 @@ The content section scrolls under the header. Its last `footer`, whether a direc
 </ful-drawer>
 ```
 
-The drawer ends as the dialog does. `open()` and `ask()` resolve with the same `{ dismissed, result, response }`, which the `close` event carries too: `response` is what the form answered with under `close-on-submit`, and `result` the `data-result` of a button inside the drawer, or the argument of `close(result)`, that closed it. A drawer that leaves the document while open answers its waiters with a dismissal. An `ask()` on a drawer that is already open shows nothing new and waits for the ending of that opening, which is how a caller learns how the drawer `update()` opened ended, with no listener left behind for the next opening:
+The drawer ends as the dialog does. `open()` and `ask()` resolve with the same `{ dismissed, result, response }`, which the `close` event carries too: `response` is what the form answered with under `close-on-submit`, and `result` the `data-result` of a button inside the drawer, or the argument of `close(result)`, that closed it. A drawer that leaves the document while open answers its waiters with a dismissal, and one the page moves while open opens as a modal again on the next call. An `ask()` on a drawer that is already open shows nothing new and waits for the ending of that opening, which is how a caller learns how the drawer `update()` opened ended, with no listener left behind for the next opening:
 
 ```js
 await drawer.update('Edit the entry', () => renderEntry(entry));
@@ -260,7 +262,7 @@ if (!dismissed) {
 
 Dismissing works as the dialog's does (see [Refusing a dismissal](#refusing-a-dismissal)): before the close button, Escape or a backdrop click closes it, the drawer dispatches `drawer:dismiss`, with the dialog's shape, and `preventDefault()` keeps it open; `dismiss(reason)` makes the same dismissal from code, and `guard-dismiss` asks before a dismissal drops the unsaved edits of its forms. A `data-result` button, `close-on-submit`, `close()` and `update()` dispatch none and ask nothing. A second Escape with no interaction in between closes it at once, without the slide, announced by a `drawer:dismiss` that is not cancelable.
 
-The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `dismiss()`, a `data-result` button, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once.
+The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `dismiss()`, a `data-result` button, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once. A drawer opened again while it slides out forgets the result it was closing with, so a later dismissal answers a dismissal.
 
 ## ful-menu
 
@@ -382,7 +384,7 @@ What the platform does not give you is placement. `Anchors.wire` is the piece th
 ful.Anchors.wire(button, menu, { prefix: 'app-downloads', invoke: true, expanded: true });
 ```
 
-It names the invoker as an anchor and points the popover at it, makes the invoker toggle the popover under `invoke` (a `popovertarget` on a `button` or `input`, a click and Enter and Space on anything else), keeps `aria-expanded` in step under `expanded`, and where the platform has no css anchor positioning it places the popover beside its invoker itself, clamped into the viewport and following it on scroll and resize.
+It names the invoker as an anchor and points the popover at it, makes the invoker toggle the popover under `invoke` (a `popovertarget` on a `button` or `input`, a click and Enter and Space on anything else, where a second click closes it as on a button), keeps `aria-expanded` in step under `expanded`, and where the platform has no css anchor positioning it places the popover beside its invoker itself, clamped into the viewport and following it on scroll and resize.
 
 **Writing the css is your half.** Where anchor positioning works the library sets the names and your stylesheet does the placing, the way ful's own menus do:
 
