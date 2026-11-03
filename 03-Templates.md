@@ -63,6 +63,8 @@ Inside text nodes:
 
 Multiple interpolations can share a text node. A `{` not followed by another `{` is literal text, and a backslash writes the character after it as it is: `\{{ x }}` shows the braces, `\\` a backslash, and a text ending in a lone backslash does not parse. A quoted string inside an expression has no escapes. `{{{ }}}` accepts any value: non-strings are stringified, and `null`/`undefined` render nothing in all three forms.
 
+`{{{{ }}}}` inserts the node itself, not a copy, so the node moves: rendering it a second time, in another `data-tpl-each` row or another render, takes it away from where it was. A node shown in several places is passed as a fresh copy each time (`node.cloneNode(true)`).
+
 ## Command attributes
 
 Commands are `data-tpl-*` attributes, evaluated in this order on each element:
