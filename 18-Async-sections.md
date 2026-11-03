@@ -68,9 +68,11 @@ The component awaits the union of every answer, and handles four things you woul
 
 **A failure paints, and rejects where someone is waiting.** The section shows the problems the rejection carried. `wizard.move()` rejects too, since it has a caller; a tab click and a dialog open have none, so the chrome reports and that is the end of it.
 
-**A superseded delivery owns nothing.** Activate the same section again while the first answer is still in flight and the older one is discarded rather than painted over the newer.
+**A superseded delivery owns no chrome.** Activate the same section again while the first answer is still in flight and the older one no longer touches the loading state, `aria-busy` or the error. Its content is another matter: whatever the older listener writes into the section still lands, so a listener that can be overtaken guards its own writes, by checking it is still the latest request before writing.
 
 **`first` is spent only by a listened activation.** An activation nobody answered does not consume it, so a listener attached later still sees `first: true` on its first real entry.
+
+While an answer pends the section carries the `loading` attribute and `aria-busy="true"`, which the stylesheet draws as the ring, and a failure prepends a `.ful-section-error` with the `alert` role to the section, holding the problems' reasons one per line. Those are the hooks for css of your own.
 
 ## Re-entering
 
