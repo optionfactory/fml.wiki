@@ -22,7 +22,7 @@ The rendered tabs are real buttons with a roving tabindex and automatic activati
 
 Entering a panel fires [`section:requested`](18-Async-sections) on the tabs, with the panel as `detail.section`, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
 
-The tablist stays on one line, however many the tabs. When they do not fit it scrolls sideways, by touch, trackpad or wheel, and a previous and a next button appear at the side that has more tabs:
+The tablist stays on one line, however many the tabs. When they do not fit it scrolls sideways, by touch, trackpad or wheel, and a previous and a next button appear at the side that has more tabs, the side being mirrored under `dir="rtl"`, chevrons and fade included:
 
 ![eight tabs in a narrow column, scrolled to the active one, with a button at each side](images/tabs-scroll.png)
 
@@ -68,7 +68,7 @@ The current step is the `aria-current="step"` claim, carried in lockstep by a st
 
 ### Moving
 
-`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`, which does not bubble. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
+`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`; a name no section carries, or one carried by a section with no `<step>` paired to it, warns on the console and stays where it is. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`, which does not bubble. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
 
 The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name.
 
