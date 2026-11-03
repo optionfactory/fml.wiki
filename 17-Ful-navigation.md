@@ -18,7 +18,7 @@ Tabs are declared as `<tab>` elements in the `tabs` slot, pairing with the slotl
 
 The rendered tabs are real buttons with a roving tabindex and automatic activation. Arrow keys move and wrap, `Home` and `End` jump to the ends. The visible panel joins the tab order immediately after its tab; hidden panels stay out of it.
 
-`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `tabs:change` event carrying `detail.active` and `detail.previous`. The name is its own rather than the fields' `change`, because the panels are the host's children: every native `change` of an input inside them bubbles through the host, and a listener on one name would have to inspect `e.target` to tell the two apart. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
+`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `tabs:change` event carrying `detail.active` and `detail.previous`, except the first, which the element applies when it renders. The event does not bubble: listen on the `ful-tabs` element. The name is its own rather than the fields' `change`, because the panels are the host's children: every native `change` of an input inside them bubbles through the host, and a listener on one name would have to inspect `e.target` to tell the two apart. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
 
 Entering a panel fires [`section:requested`](18-Async-sections) on the tabs, with the panel as `detail.section`, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
 
@@ -68,7 +68,7 @@ The current step is the `aria-current="step"` claim, carried in lockstep by a st
 
 ### Moving
 
-`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
+`next()` and `prev()` walk and clamp at the ends; `move(name)` goes to a section by its `data-step`. Each landing moves the focus to the section that just became current, since the control that moved it has usually left the document, and fires a `wizard:change` event carrying `detail.index` and `detail.step`, which does not bubble. It is named apart from `change` for the reason `ful-tabs` uses `tabs:change`: a field's `change` bubbles out of the sections, and would otherwise reach the same listener.
 
 The moves resolve when the entered section is painted and reject when its delivery failed, which is what makes `submit:success → await move(...)` sequence honestly. Entering a step fires [`section:requested`](18-Async-sections) in all three forms: generic, `#index`, and its `data-step` name.
 

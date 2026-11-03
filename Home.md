@@ -78,5 +78,5 @@ The wiki has three entry points, depending on what you are doing.
 ## Conventions
 
 - **The page author is trusted.** Templates, modules, translations and markup are part of the page's source, and raw html is an explicit opt-in through `{{{ }}}`. The threat model is spelled out in the [README](https://github.com/optionfactory/fml#security-and-threat-model).
-- **Everything is observable.** Fields emit `change`, forms emit `submit`/`submit:success`/`submit:failure`, pagination emits `page:requested`, sorters emit `sort:requested`, disclosures emit `section:requested`. Custom events bubble.
+- **Everything is observable.** Fields emit `change`, forms emit `submit`/`submit:success`/`submit:failure`, pagination emits `page:requested`, sorters emit `sort:requested`, disclosures emit `section:requested`. Field, form, table, pagination, sorter and section events bubble; `tabs:change`, `wizard:change`, a dialog's or a drawer's `close`, `dialog:dismiss`, `drawer:dismiss` and `activechange` do not, so they are listened to on the element that fires them.
 - **Everything degrades to the platform.** `ful-*` fields are form-associated custom elements wrapping native controls, the disabled and readonly semantics are the native ones, the dom stays in the light tree, and the styles hook structural tags rather than classes.
