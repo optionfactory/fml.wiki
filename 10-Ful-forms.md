@@ -167,6 +167,8 @@ The name is then walked from the full path down, dropping one trailing segment a
 
 The remainder is what is left of the path below the element that caught it: `''` on an exact match, the inner path on a composite catch. That is how a composite field routes the problem to the inner control it names.
 
+Several problems landing on the same element with the same remainder all show: their reasons reach it in one `setCustomValidity` call, one per line.
+
 A field error whose context names no element at all joins the banner rather than vanishing, and so does one whose element cannot show it: an element counts only when it has a `setCustomValidity` of its own, so a form-associated element built on `ParsedElement` rather than on `ful.Field` passes its problems to a shorter prefix or to the banner.
 
 **Global errors** are everything else. Their reasons are joined by newline into every `ful-errors` banner, which is then unhidden.

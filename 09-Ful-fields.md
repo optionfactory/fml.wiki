@@ -33,7 +33,7 @@ field.form;  // the <form> the field submits to, or null
 
 Fields inside a `ful-form` are picked up automatically. A field in a plain `<form>` belongs to that form as well: it is in `form.elements`, Enter submits the form, and [`ful.Bindings`](10-Ful-forms#bindings-the-engine-underneath) reads and writes its value. A native submission of a plain form carries none of the fields' values, though, because the host sets no form value of its own: the values reach a server through `ful-form`, or through `Bindings` in a submit handler of yours.
 
-Each field renders its default slot as a real `<label>` (a `<legend>` on a radio group) and names its control from the markup: `for` pointing at the control where the control is an element a `for` may target, `aria-labelledby` where it is not. An accessibility audit and the browser's autofill therefore read the label too, not assistive technology alone.
+Each field renders its default slot as a real `<label>` (a `<legend>` on a radio group) and names its control from the markup: `for` pointing at the control where the control is an element a `for` may target, `aria-labelledby` where it is not. An accessibility audit and the browser's autofill therefore read the label too, not assistive technology alone. A field with no label content takes no row for its empty `<label>`, required or not, so it shows no required marker either.
 
 `Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
 
