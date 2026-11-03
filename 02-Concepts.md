@@ -24,7 +24,7 @@ Three decisions shape everything that follows.
 
 **The page author is trusted.** Templates, expressions, translations and markup are program source, not user input. Expressions are as powerful as a script tag, by design. Data arriving from a server is passed to them *as data* and never spliced into them as text. The full statement is in the [README's threat model](https://github.com/optionfactory/fml#security-and-threat-model).
 
-**Elements upgrade once, after the parser has seen their markup.** A component's children are its input, so it cannot render before they exist. The registry queues elements and upgrades them when the document is ready, which is why there is a `ftl:ready` event and a `Rendering.waitFor` rather than a constructor that renders.
+**Elements upgrade once, after the parser has seen their markup.** A component's children are its input, so it cannot render before they exist. The registry queues elements and upgrades each once the parser is past it, which is why there is a `ftl:ready` event and a `Rendering.waitFor` rather than a constructor that renders.
 
 ## The rendering model
 

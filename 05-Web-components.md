@@ -111,7 +111,7 @@ The test it uses instead follows from how the parser works. Nodes are appended i
 
 The test is one-directional. A `true` is reliable. A `false` only means "not known yet", because an element that is the last node in the document never gains a following sibling at all. That is why the wait uses `DOMContentLoaded` as a deadline rather than trusting the test alone.
 
-In practice it settles immediately for almost everything. Formatted markup puts a whitespace text node between an element and its parent's closing tag, and that node is itself a following sibling, so the element is complete the moment its own markup ends. Whitespace-free markup has no such node, and those elements upgrade at the deadline, when the document does. Nothing breaks either way; the difference is whether an element upgrades during the parse or at the end of it.
+In practice it settles immediately for almost everything. Formatted markup puts a whitespace text node between an element and its parent's closing tag, and that node is itself a following sibling, so the element is complete the moment its own markup ends. Whitespace-free markup has no such node, and there an element upgrades once the parser reaches a later sibling of any of its ancestors. Only the last such chain in the document, with nothing after it but closing tags, waits for the deadline. Nothing breaks either way; the difference is whether an element upgrades during the parse or at the end of it.
 
 An element inserted into an already-parsed page usually passes the test on the spot, since something already follows one of its ancestors.
 
@@ -205,6 +205,7 @@ ftl.registry
 | `ready()` | resolves once this registry's `ftl:ready` has been dispatched; never rejects |
 | `whenUpgraded(el)` | the pending upgrade of one element, `undefined` when it is not queued |
 | `pending()` | the elements whose upgrade is still pending, in queue order |
+| `settle(accept)` | waits for the queued upgrades `accept(el)` answers true for, those enqueued meanwhile included, and rejects with the first that failed: what `Rendering.waitFor` is built on |
 
 Definitions made before `configure()` are deferred, so import order never matters. An element resolves its templates and its components through **the registry that defined it**, and `this.component(name)` is how an element asks. A `new Registry()` can host its own elements with its own upgrade queue and dispatches its own `ftl:ready` on the document; the event does not say which registry sent it. `Rendering.waitFor` and `Rendering.waitForChildren` wait on `ftl.registry` alone, so an element defined by another registry is awaited through that registry's `whenUpgraded(el)` and `ready()`.
 
