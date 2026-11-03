@@ -217,7 +217,7 @@ The value becomes `["EQ", "7"]` instead of `["7"]`, and assigning either shape b
 
 ### What a filter is filtering on
 
-Every filter answers a `criterion`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters (and `null` before the filter has rendered), and otherwise `{ label, operator, operands }`.
+Every filter answers a `criterion`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters (and `null` before the filter has rendered), and otherwise `{ label, operator, operands }`. A filter's `value` does work before the render: it answers the tuple the rendered filter would, from the tuple written or the `value` attribute, and a tuple written then is applied at the render.
 
 | Key | Value |
 |---|---|

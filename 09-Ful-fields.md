@@ -77,7 +77,7 @@ Where there is none, because the control has no editable text to protect, as on 
 
 `value` is a plain property, and `null` means empty, never `undefined`: every field answers `null` for "nothing here". Form extraction, `values =` assignment, the `change` detail and a form reset all go through the property. A form reset restores the value the `value` attribute declares, as a native control restores its markup default.
 
-`value` also works before the field has rendered, on `ful-input` and its subclasses, `ful-checkbox` and `ful-radio-group`: the getter answers what the rendered field would, from the last value written or else the `value` attribute, and a write is held for the render to apply. Such a write leaves the `value` attribute alone, so a reset still restores the declared value. `ful-input-file` answers no files until it has rendered.
+`value` also works before the field has rendered, on every ful field, the `ful-select` and the `ful-filter-*` included: the getter answers what the rendered field would, from the last value written or else the `value` attribute, and a write is held for the render to apply. Such a write leaves the `value` attribute alone, so a reset still restores the declared value. `ful-input-file` answers no files until it has rendered. A `ful-select` answers its keys coerced by `k-type`, the first one unless it is `multiple`; a filter answers its tuple, with the operator narrowed by `operator` or `operators`. What the browser does to a native control's text is not reproduced: a `type="number"` input, or a number or date filter, given text that is not a number or a date answers that text until the render, where the rendered field answers `null`.
 
 ## The change event
 

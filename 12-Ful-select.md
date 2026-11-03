@@ -122,6 +122,8 @@ The `value` **attribute** is always a comma separated list of keys, single or mu
 <ful-select multiple value="it,fr">…</ful-select>  <!-- two keys -->
 ```
 
+Before the select has rendered, `value` answers the declared keys the same way, coerced by `k-type`; a value assigned then is applied at the render over the attribute, which stays as written, so a reset still restores it.
+
 **A key never contains a comma.** The attribute is the list, so a comma in a key is a key that cannot be written back into markup, and a server-rendered page could never preselect it. `value="a,b"` is two keys, and keys are trimmed.
 
 An empty attribute is not the same as an absent one. A single select reads a present but empty attribute as the key `''`, the one an `<option value="">` carries, where an absent attribute stays no selection; a multiple select reads it as no keys. A server-rendered "no category" needs no sentinel key mapped back on the client.
