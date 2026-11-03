@@ -157,12 +157,12 @@ Templates are html with `data-tpl-*` attributes; expressions in `{{ }}` are eval
 <div id="target"></div>
 
 <script>
-    const template = ftl.Template.fromSelector('#greeting');
+    const template = ftl.Templates.fromSelector('#greeting');
     template.withOverlay({ title: 'Hello world', morning: true }).renderToSelector('#target');
 </script>
 ```
 
-`withOverlay(...)` pushes data on the template's data stack; `renderToSelector` renders into the first match. The full command reference lives in [Templates](03-Templates), the expression language in [Expressions](04-Expressions).
+`ftl.Templates` binds the template to the registry, so its expressions can call the registry's modules, the ones [below](#expressions-call-modules) included. `withOverlay(...)` pushes data on the template's data stack; `renderToSelector` renders into the first match. The full command reference lives in [Templates](03-Templates), the expression language in [Expressions](04-Expressions).
 
 ## A first component
 
@@ -207,6 +207,8 @@ ftl.registry
 ```html
 <p>{{ #text:concat(' ', 'Hello', 'world') }}</p>
 ```
+
+Only a template bound to the registry sees its modules: one made with `ftl.Templates.*`, or a component's `this.template()`. A template made with `ftl.Template.*` has only the modules passed to its factory, and a template takes the modules defined at the moment it is bound, so define them first.
 
 There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {'count': 3})` comes from. See [Localization](06-Localization).
 

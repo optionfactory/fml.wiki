@@ -15,7 +15,7 @@ const t3 = ftl.Template.fromHtml('<h1>{{ title }}</h1>');
 const t4 = ftl.Template.fromFragment(fragment);
 ```
 
-Every factory accepts `(source, modules?, ...data)`. Templates bound to the registry's context are available through `ftl.Templates` (`Templates.fromSelector(...)` etc.), and inside a component through `this.template(name)`.
+Every factory accepts `(source, modules?, ...data)`. Templates bound to the registry's scope are available through `ftl.Templates` (`Templates.fromSelector(...)` etc.), and inside a component through `this.template(name)`.
 
 ## Data and rendering
 

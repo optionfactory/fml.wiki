@@ -22,11 +22,13 @@ The interpreter is not a sandbox. Member access follows the prototype chain as j
 
 There is no arithmetic and no unary minus: `a + 1`, `a - 1` and `-a` are parse errors, and a computed value comes from the data or from a module function. A negative number literal such as `-3` parses.
 
-The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: `{`{k}`: 1}` builds an entry named by the value of `k`):
+The elvis operator is the short "or default": `title ?: 'untitled'`. Template strings interpolate with `{name}` and skip `null`/`undefined` parts (they also serve as dict keys, evaluated: ``{`{k}`: 1}`` builds an entry named by the value of `k`):
 
 ```html
 <p>{{ `{user.first} {user.last}` }}</p>
 ```
+
+The placeholder is `{name}`, not javascript's `${name}`: in an ftl template string `${name}` renders a stray `$` before the value. In a `static template` written as a javascript template literal, a `${name}` never reaches ftl: javascript evaluates it once, when the class is defined, so a template there writes `{{ name }}`, and `{name}` inside an ftl template string.
 
 ## Identifiers and navigation
 
@@ -66,7 +68,7 @@ ftl.registry.defineModule('math', {
 <p>{{ #math:sum(1, 5, 3, 65) }}</p>   <!-- 74 -->
 ```
 
-A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this`, which is how `Localization` reads the active messages.
+Only templates bound to the registry see its modules: those made with `ftl.Templates.*`, and a component's `this.template()`. A template made with `ftl.Template.*` sees only the modules passed to its factory, and a bound template keeps the modules defined when it was bound, so `defineModule` comes first. A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this`, which is how `Localization` reads the active messages.
 
 ## Where expressions run
 
