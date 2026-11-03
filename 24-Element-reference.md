@@ -44,8 +44,8 @@ Wraps its content in a form, collects the values of the fields it contains and h
 |---|---|
 | `submit` | Cancelable. Fired before anything is sent: preventDefault aborts the submit. |
 | `submit:requested` | Fired after the submit was accepted, to let a listener resolve the response itself. Register it through AsyncEvents.asyncOn: the form awaits only such a listener, and one added with addEventListener is not waited for. |
-| `submit:success` | Fired with the submitted values and the mapped response. |
-| `submit:failure` | Fired with the exception when the submit fails. The form does not rethrow: submit() resolves false, as it resolves true after submit:success. |
+| `submit:success` | Fired with the submitted values and the mapped response, once the form has settled: the spinner is released, the buttons are no longer held off and a listener may submit again. |
+| `submit:failure` | Fired with the exception when the submit fails, once the form has settled: the spinner is released and the problems of a Failure are already shown, so a listener writing errors has the last word. The form does not rethrow: submit() resolves false, as it resolves true after submit:success. |
 | `dirty:change` | Fired under track-changes when the form starts or stops holding edits not saved yet, with dirty in the detail. |
 
 ## Fields
@@ -59,7 +59,7 @@ A labelled text input. Use type to pick any native input type, the keypad types 
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -163,7 +163,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. A single select reads a present but empty attribute as the empty key, the one an <option value=""> carries, where an absent attribute means no selection; a multiple select reads it as no keys. |
 | `multiple` | `boolean` | Selects any number of options rather than one: the value is a comma separated list of keys and the selection renders as ful-badge chips. |
-| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control. For a multiple select the list replaces the ful-badge chips, which it hides; a single select keeps its label in the field as well. |
 | `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. Stays live: writing it builds the loader again and reloads as reload() does, dropping a selected key the new vocabulary does not know. |
 | `method` | `string` | The method the vocabulary is fetched with; POST when absent. Stays live, as src does. |
 
@@ -208,7 +208,7 @@ A file input with an optional dropzone and a list of the selected files, enforci
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -254,7 +254,7 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -293,7 +293,7 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -332,7 +332,7 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -392,7 +392,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 | attribute | type | meaning |
 |---|---|---|
 | `loader` | `string` | The registered component name the table loads its rows through; loaders:table when absent. |
-| `autoload` | `boolean` | Loads the first page while upgrading, instead of waiting for a reload(). The load is not awaited, so a slow or failing loader cannot hold up the page. |
+| `autoload` | `boolean` | Loads the first page while upgrading, instead of waiting for a reload(). With a filters slot the load goes through the filter form's submit, so its submit listeners shape it as they shape the later loads. The load is not awaited, so a slow or failing loader cannot hold up the page. |
 | `page-size` | `number` | How many rows a page asks the loader for, 10 by default. Stays live: writing it reloads from the first page, a table that has not been asked to load yet only recording it. |
 | `src` | `string` | The url the default loader asks for rows; without it the table loads from an in-memory loader fed through withLoader. Stays live: writing it builds the loader again and reloads from the first page, keeping the sort and the filters. |
 | `method` | `string` | The http method the default loader sends, GET by default. Stays live, as src does. |
@@ -410,7 +410,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 
 | event | detail |
 |---|---|
-| `load:success` | Fired once a load has settled, after the rows are in place and the busy state is gone, carrying the page response and the three requests that asked for it. Not fired for a load a newer one superseded, which owns nothing. |
+| `load:success` | Fired once a load has settled, after the rows are in place, the elements in them have rendered and the busy state is gone, carrying the page response and the three requests that asked for it. Not fired for a load a newer one superseded, which owns nothing. |
 | `load:failure` | Fired when a load rejects, after the error row is shown, carrying the exception and the three requests. Telling this from an empty result is what the aria-busy attribute alone cannot do. |
 
 ### `<ful-pagination>`
@@ -457,7 +457,7 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -497,7 +497,7 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -563,7 +563,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -601,7 +601,7 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 |---|---|---|
 | `type` | `string` | Any native input type, the literal textarea to render one, or numeric and decimal, which render a text input carrying that inputmode and filter what can be typed: numeric takes digits and a leading minus, decimal one separator as well, answering it as a dot whatever the keyboard offered. Neither enforces min, max or step, which the native number type still does. Defaults to number under v-type=number, and a declared type wins. |
 | `v-type` | `string` | number decodes the value to a number on the way out: blank stays null and a value that does not decode is kept as it is. |
-| `keep` | `string` | A regular expression naming the characters that survive a keystroke, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class. |
+| `keep` | `string` | A regular expression naming what survives: on every input event the whole value is filtered to its matches, concatenated, so keep="[0-9]" is digits only. It matches rather than negating, so it takes a pattern and not only a character class, and the pattern must match each partial value typed on the way to a complete one. |
 | `reject` | `string` | The same filter from the other side: a regular expression naming what is stripped from the value on every keystroke. Declaring both applies keep and warns once. |
 | `uppercase` | `boolean` | Upper-cases the value on the way out, leaving what was typed alone. |
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
@@ -654,7 +654,7 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | Comma separated list of the selected keys. Empty contributes nothing, so the table drops the filter rather than sending an empty set. |
 | `multiple` | `boolean` | Always on for this element: a set of one is still a set, and a single selection would answer a bare key where the filter request wants an array. |
-| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control as well, in addition to the field itself (the label for a single select, the ful-badge chips when multiple). |
+| `item-list` | `boolean` | Shows the selection as a ful-item-list under the control. For a multiple select the list replaces the ful-badge chips, which it hides; a single select keeps its label in the field as well. |
 | `src` | `string` | The url the vocabulary is fetched from. Without it the slotted <option> elements are the whole vocabulary, held in memory. Stays live: writing it builds the loader again and reloads as reload() does, dropping a selected key the new vocabulary does not know. |
 | `method` | `string` | The method the vocabulary is fetched with; POST when absent. Stays live, as src does. |
 
@@ -722,7 +722,7 @@ A modal dialog on the native platform: header, body and buttons, the header attr
 | `dialog:dismiss` | Fired before the close button, Escape, a backdrop click or dismiss(reason) closes the dialog, with detail.reason (button, escape, backdrop or the one dismiss() was given): cancelable, so preventDefault() keeps it open. Not fired for a data-result button, close-on-submit or close(). A second Escape with no interaction in between closes the dialog whatever the page does, and its dialog:dismiss is then not cancelable. |
 
 ### `<ful-drawer>`
-A side panel drawer on the native dialog platform: a header with its title (the header attribute, or update()'s own) and close button, and a body that opens in a loading state, then shows either the content delivered by update(header, callback) (or the slotted one, when it is never updated) or the error a rejecting callback carries. placement picks the side, end by default, start its mirror. open()/ask() answer with how the drawer ended, as a ful-dialog's do, an ask() on a drawer update() opened waiting for that opening's ending; dismiss(reason) dismisses it as the close button would, refusable and guarded alike, answering whether it closed. Any element carrying dialog-target set to its id opens it too.
+A side panel drawer on the native dialog platform: a header with its title (the header attribute, or update()'s own) and close button, and a body that shows the slotted content or, under update(header, callback), opens in a loading state and then shows either the content the callback delivered or the error a rejecting callback carries. placement picks the side, end by default, start its mirror. open()/ask() answer with how the drawer ended, as a ful-dialog's do, an ask() on a drawer update() opened waiting for that opening's ending; dismiss(reason) dismisses it as the close button would, refusable and guarded alike, answering whether it closed. Any element carrying dialog-target set to its id opens it too.
 
 **Attributes**
 
