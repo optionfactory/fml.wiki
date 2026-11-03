@@ -17,7 +17,7 @@ const client = httpc.HttpClient.builder()
     .build();
 ```
 
-There are no client-level headers or base url: requests are self-contained. The 401 interceptor never settles its promise after navigating, so callers should not await a session that expired.
+There are no client-level headers or base url: requests are self-contained. `build()` hands the client a copy of the builder's interceptors, so one builder can build a client, gain more interceptors and build another, the first client keeping its own. The 401 interceptor never settles its promise after navigating, so callers should not await a session that expired.
 
 ### An expired session behind Spring Security
 
@@ -149,8 +149,8 @@ The response branch is chosen by content type:
 
 | Response `Content-Type` | Problems |
 |---|---|
-| `application/failures+json` | the body: a json **array of problems**, verbatim (a body that does not decode, or that is not an array, reports one `GENERIC_PROBLEM` carrying the status) |
-| `application/problem+json` | `body.problems` if present, else one `GENERIC_PROBLEM` from `title`/`detail` |
+| `application/failures+json` | the body: a json **array of problems**, verbatim (a body that does not decode, that is not an array or that is an empty array, reports one `GENERIC_PROBLEM` carrying the status) |
+| `application/problem+json` | `body.problems` when it is a non-empty array, else one `GENERIC_PROBLEM` from whichever of `title` and `detail` the body has (a body that does not decode to an object reports one `GENERIC_PROBLEM` too) |
 | anything else | one `GENERIC_PROBLEM` whose reason embeds status and body text (a body that cannot be read says so, keeping the status) |
 
 Failures that never reached a status get `status: 0` and a type that says where they came from:
@@ -161,7 +161,7 @@ Failures that never reached a status get `status: 0` and a type that says where 
 | `UNMARSHALING_PROBLEM` | the response arrived and its body could not be decoded as the type asked for |
 | `UNEXPECTED_PROBLEM` | anything else thrown inside the chain: an interceptor's own bug, a mapper that blew up |
 
-The reason the last two are distinct from the first is diagnosis: a `CONNECTION_PROBLEM` is the network, an `UNEXPECTED_PROBLEM` is your code, and telling them apart in a report matters. A `Failure` thrown by an interceptor deliberately, to short-circuit the call, reaches the caller untouched with the type it was given.
+The reason the last two are distinct from the first is diagnosis: a `CONNECTION_PROBLEM` is `fetch` refusing to deliver, whether for the network, an abort or an invalid request (its `cause` says which), an `UNEXPECTED_PROBLEM` is your code, and telling them apart in a report matters. A `Failure` thrown by an interceptor deliberately, to short-circuit the call, reaches the caller untouched with the type it was given.
 
 Whatever happens, the `fetch*` family rejects with a `Failure`, so a caller reading `problems` never has to check the shape first.
 
@@ -177,4 +177,4 @@ Continue with `chain.proceed(url, request)`; mutate `request.headers` on the way
 
 ## Encodings and media types
 
-`httpc.Base64` (`encode(arrayBuffer, dialect?)` / `decode(str, dialect?)`, unpadded output, url-safe alphabet by default, `Base64.STANDARD` for the classic one) and `httpc.Hex` (`encode(bytes, upper?)` / `decode(hex)`) operate on binary data. Both `decode`s reject invalid input (characters outside the dialect, misplaced padding, impossible lengths) instead of corrupting silently. `httpc.MediaType.parse('application/json; charset=utf-8')` yields `{ type, subtype, normalized }`.
+`httpc.Base64` (`encode(arrayBuffer, dialect?)` / `decode(str, dialect?)`, unpadded output, url-safe alphabet by default, `Base64.STANDARD` for the classic one) and `httpc.Hex` (`encode(bytes, upper?)` / `decode(hex)`, `bytes` being an `ArrayBuffer` or any typed array, a signed one included, written as two digits per byte) operate on binary data. Both `decode`s reject invalid input (characters outside the dialect, misplaced padding, impossible lengths) instead of corrupting silently. `httpc.MediaType.parse('application/json; charset=utf-8')` yields `{ type, subtype, normalized }`.
