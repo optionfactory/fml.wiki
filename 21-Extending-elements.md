@@ -198,7 +198,7 @@ class Callout extends ftl.ParsedElement {
                 <ful-icon data-tpl-name="tone == 'warning' ? 'alert' : 'info-circle-fill'"></ful-icon>
                 {{{{ slots.summary }}}}
             </button>
-            <ful-note data-ref="body" hidden>{{{{ slots.default }}}}</ful-note>
+            <div data-ref="body" hidden>{{{{ slots.default }}}}</div>
         </ful-control-group>`;
 
     #toggle;
@@ -234,4 +234,4 @@ class Callout extends ftl.ParsedElement {
 </x-callout>
 ```
 
-It reuses the structural tags, so it is themed, focus-ringed and dark-mode aware with no css of its own. See [Theming](20-Theming) for the tags and tokens, and [Extending fields](22-Extending-fields) when the thing you are building takes a value and belongs in a form.
+The body is a plain `div`: `ful-note` would not do, since its css keeps it hidden unless it is an open popover, and a button right before a `ful-note` is styled as the round info button. It reuses the other structural tags, so it is themed, focus-ringed and dark-mode aware with no css of its own. See [Theming](20-Theming) for the tags and tokens, and [Extending fields](22-Extending-fields) when the thing you are building takes a value and belongs in a form.
