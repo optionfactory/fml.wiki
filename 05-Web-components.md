@@ -49,7 +49,7 @@ Which of the two lists an attribute goes in is the first decision about any comp
 
 **Observed** attributes are live. After the render, writing the attribute sets the property and writing the property reflects the attribute. `value`, `disabled` and `current` are observed: they change while the page runs. A hyphenated attribute drives the camelCase property, by the rule `dataset` applies: `max-files` drives `maxFiles`.
 
-**Configuration** attributes are read once, when the element upgrades, and never again. `src`, `method`, `loader`, `placement` and `k-type` are configuration: they say how the element is built, not what it currently holds. Writing one after the upgrade does nothing: the element does not rebuild itself.
+**Configuration** attributes are read once, when the element upgrades, and never again. `loader`, `action`, `pages`, `placement` and `k-type` are configuration: they say how the element is built, not what it currently holds. Writing one after the upgrade does nothing: the element does not rebuild itself. A `ful-select`'s and a `ful-table`'s `src` and `method` are observed even though they configure the loader, because a page points them at another url while it runs: writing one builds a new loader and reloads.
 
 Both tiers are read through one accessor, `declared(name)`. For a configuration attribute it answers the value read at the upgrade, for the element's life. For an observed attribute it answers the value the base will apply while the render is still running, and the live attribute afterwards. Asking it for a name the class does not declare throws; an attribute that belongs to someone else is read with `getAttribute`.
 
