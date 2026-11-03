@@ -18,7 +18,7 @@ ful installs itself on the registry through a plugin, which registers every elem
 </script>
 ```
 
-Without an `httpClient`, the plugin builds one that sends the page's csrf token and navigates to `/` on a 401 response. `defineElement` and `defineModule` calls can chain after `plugin(...)` and before `configure()`, and everything upgrades together when `configure()` runs. [Localization](06-Localization#the-ful-plugin) covers `language` and `translations`.
+Without an `httpClient`, the plugin builds one that sends the page's csrf token and navigates to `/` on a 401 response. `defineElement` and `defineModule` calls can chain after `plugin(...)` and before `configure()`, and everything upgrades together when `configure()` runs. A `defineElement` there under a tag the plugin already registered replaces the plugin's class with yours, a subclass of it typically; after `configure()` the same call throws, since the platform defines a tag once. Modules belong there too: the custom slot templates of `ful-input-file` and `ful-select` are bound to the modules defined when the element upgrades, and keep them. [Localization](06-Localization#the-ful-plugin) covers `language` and `translations`.
 
 ful needs ftl and httpc loaded first, which the single bundle `fml.iife.min.js` or the ES modules take care of, and its stylesheet, `ful.css` (bundled in `fml.css` too). [Getting started](01-Getting-started#installing) shows every way to load them. [client-errors](25-Client-errors) is the optional error reporter, loaded by one script tag of its own.
 
