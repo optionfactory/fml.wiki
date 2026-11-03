@@ -38,7 +38,7 @@ The `schema` slot is required: a `<template slot="schema">` holding one `<schema
 picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
 ```
 
-A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
+The size may be a number or a string holding one, as a select's value is; a value that is not a number is ignored. A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
 
 Writing `src` or `method`, as attributes or as properties, builds the loader again through the same `loader` component and reloads from the first page, keeping the size, the sort and the filters. That is how one table follows a selection:
 
@@ -90,7 +90,7 @@ In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` an
 | Method | Description |
 |---|---|
 | `load(pageRequest, sortRequest, filterRequest)` | a full explicit load |
-| `reload()` | repeat the last request |
+| `reload()` | repeat the last request; before any load has loaded, submit the filter form instead (see [Filters](#filters)) |
 | `reconfigure({ src, method })` | write both, rebuild the loader and load once, from page 0 when either changed |
 | `resetWithFilter(filterRequest)` | page 0, keep size and sort |
 | `withLoader(async loader => ...)` | live access to the loader instance |
@@ -101,7 +101,7 @@ Loading states are built in: a localized "start searching" row until the first l
 
 | Event | Fired | Detail |
 |---|---|---|
-| `load:success` | a load settled: the rows are in place and `aria-busy` is gone | `{ pageRequest, sortRequest, filterRequest, response }` |
+| `load:success` | a load settled: the rows are in place, the elements in them have rendered and `aria-busy` is gone | `{ pageRequest, sortRequest, filterRequest, response }` |
 | `load:failure` | a load rejected, after the error row is shown and before the rethrow | `{ pageRequest, sortRequest, filterRequest, exception }` |
 
 Both bubble and neither is cancelable. A load a newer one superseded fires
@@ -152,7 +152,7 @@ The panel is one of four states and only ever one shows: the initial panel befor
   The page being shown carries `aria-current="page"` and is filled with `--ful-active-bg`. It stays enabled: clicking it asks for nothing rather than being a dead control.
 - `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`**, with `{ value: { sorter, order } }`.
 
-Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics.
+Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics. The filters a page, a sort or a size change carries are those of the last load asked for, even one still running or one that failed, so they are the ones the filter form shows. A `ful-table` nested in a cell or the footer of another one pages and sorts alone: its pager and its sorters do not drive the outer table.
 
 Used alone, neither moves itself: a click only asks. The `page:requested` listener shows the page and then calls `pagination.update({ current, total })`, the zero-based page shown and the number of pages, in one repaint (the `current` and `total` properties set one each); the `sort:requested` listener sorts and then sets the sorter's `order` to `detail.value.order`.
 
@@ -160,7 +160,7 @@ Used alone, neither moves itself: a click only asks. The `page:requested` listen
 
 ![a filled text filter with its operator and sensitivity buttons](images/filter.png)
 
-`ful-filter-*` are form fields like any other: give them a `name`, put them in the table's `filters` slot (any other named control works there too, plain inputs and multiple selects included), and their value joins the request. Their `change` fires as usual; the **filter request** is the slot form's `values` at submit (or at first load, since pre-filled controls participate immediately).
+`ful-filter-*` are form fields like any other: give them a `name`, put them in the table's `filters` slot (any other named control works there too, plain inputs and multiple selects included), and their value joins the request. Their `change` fires as usual; the **filter request** is what the slot form submits. The first load goes through that submit too: `autoload`, or a `reload()` before any load has loaded (and so a `src` or `method` write that reloads), submits the filter form, so pre-filled controls participate at once and a `submit` listener rewriting `detail.request` shapes the first load as it does the later ones. The filter form fires `submit` and `submit:success` for it, and a filter submit that is cancelled or fails loads nothing.
 
 To load again with the filters as they are now, after code has set one or cleared them all, submit the `ful-form` the table wraps its slot in: it loads the first page with the current values, exactly as the search button does.
 
@@ -168,7 +168,7 @@ To load again with the filters as they are now, after code has set one or cleare
 table.querySelector(':scope > ful-form').submit();
 ```
 
-`reload()` repeats the last request, filters included, so it does not see a value written since; `resetWithFilter(values)` loads the first page with values you pass rather than the form's. Reaching for the native `<form>` inside `ful-form` and calling `requestSubmit()` on it also works today, but depends on markup the element renders; `submit()` is the documented call.
+Once a load has loaded, `reload()` repeats the last request, filters included, so it does not see a value written since; `resetWithFilter(values)` loads the first page with values you pass rather than the form's. Reaching for the native `<form>` inside `ful-form` and calling `requestSubmit()` on it also works today, but depends on markup the element renders; `submit()` is the documented call.
 
 | Element | Widget | Operators | Default | Value tuple |
 |---|---|---|---|---|
@@ -217,7 +217,7 @@ The value becomes `["EQ", "7"]` instead of `["7"]`, and assigning either shape b
 
 ### What a filter is filtering on
 
-Every filter answers a `criterion`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters, and otherwise `{ label, operator, operands }`.
+Every filter answers a `criterion`: `null` while it contributes nothing, which is the same question the table asks when it drops falsy filters (and `null` before the filter has rendered), and otherwise `{ label, operator, operands }`.
 
 | Key | Value |
 |---|---|
@@ -243,6 +243,20 @@ Paint on `submit:success` rather than on `change` wherever the chips sit beside 
 table. A filter is an input, so Enter submits it, and the table reloads on that
 event and no other. Chips painted on `change` claim a filter the table has not
 applied yet.
+
+The autoload submits the filter form too, so the same listener paints the chips of
+the first load. The form is generated at the upgrade, which is also when the
+autoload starts, so a listener meant to hear that first submit sits on an ancestor
+in place beforehand, the document for instance, and checks the target, since every
+form in the page bubbles there:
+
+```js
+document.addEventListener('submit:success', (e) => {
+    if (e.target === table.querySelector(':scope > ful-form')) {
+        paint();
+    }
+});
+```
 
 
 Anything else in the slot, a submit button or a plain input, has no `criterion` and drops out of the same pass. The shape is structured rather than a finished sentence because which operators are worth showing, and how to join operands, are the page's decisions: a `CONTAINS` usually reads better left out. It is a `criterion` and not a description because a field already carries an accessible description, through `describedBy`.
