@@ -65,7 +65,7 @@ As with the size, a table that has not been asked to load yet only builds the ne
 ```
 
 - `<schema>` attributes land on both the header and the row `<tr>`.
-- `<column>` attributes land on the matching `<th>`/`<td>`, except `title` (header text, or a `<title>` child element for templated headers), `sorter` (the sort key) and `order` (`asc`/`desc`, the **first** column declaring one wins as the initial sort).
+- `<column>` attributes land on the matching `<th>`/`<td>`, except `title` (header text, or a `<title>` child element for templated headers), `sorter` (the sort key) and `order` (`asc`/`desc`: the **first** column declaring both `order` and `sorter` gives the initial sort; `order` without `sorter` draws the arrow and sorts nothing).
 - a column with `sorter` or `order` gets its title wrapped in a `ful-sorter`.
 - the column's children are the **cell template**.
 
@@ -83,7 +83,7 @@ GET /api/users?page=0&size=10&sort=id,asc&filters={"byName":["CONTAINS","IGNORE_
 
 `sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A `response-mapper` turns whatever the endpoint answers into `{ data, size }`; without one the body must already have that shape.
 
-In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))`. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
+In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` and `await table.reload()`: `update` only replaces the loader's rows, and the table shows them at its next load. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
 
 ## Methods
 
@@ -139,7 +139,7 @@ That line is the same sentence on every table in the application. Where a table 
 Several elements may carry `slot="empty"` and they land together, as above: a wrapper around them is not needed and costs the icon its size, `ful-empty` sizing the one that is its own child. The content is rendered **per load**, in the rows' own scope, so its expressions read `schema`, `pageRequest`, `filterRequest` and `pageResponse`: an empty state can tell nothing-there from a filter that matched nothing, which a static panel cannot. It may hold anything, a button that clears the filters included. `ful-empty` centres and mutes it, so the markup above needs no css of its own.
 
 ```html
-<p slot="empty">{{ filterRequest.byName ?? 'No pages yet' }}</p>
+<p slot="empty">{{ filterRequest.byName ? `Nothing matches "{filterRequest.byName[2]}"` : 'No pages yet' }}</p>
 ```
 
 The panel is one of four states and only ever one shows: the initial panel before the first load, the spinner, this one, and the error. A load that fails empties the rows but shows the failure, not an absence of results.
@@ -153,6 +153,8 @@ The panel is one of four states and only ever one shows: the initial panel befor
 - `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`**, with `{ value: { sorter, order } }`.
 
 Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics.
+
+Used alone, neither moves itself: a click only asks. The `page:requested` listener shows the page and then calls `pagination.update({ current, total })`, the zero-based page shown and the number of pages, in one repaint (the `current` and `total` properties set one each); the `sort:requested` listener sorts and then sets the sorter's `order` to `detail.value.order`.
 
 ## Filters
 
@@ -247,7 +249,7 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 ## Theming
 
-The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels are `ful-empty` inside a `tbody` named by `data-ref`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
 
 A table that should fill a panel instead of growing with its rows carries the `ful-fill` class: it takes the height its container gives it, as a flex item or through a height of its own, scrolls its rows inside that height in both directions, and keeps its filters above and its pagination below in view. The header then sticks to the top of the scrolled rows.
 
