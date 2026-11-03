@@ -52,7 +52,7 @@ The template renders once over the whole selection, with `files` bound to the li
 
 Two things your template must keep, and one it gets for free:
 
-- **`data-tpl-data-name="file.name"`**, since the field matches an item back to its file by that attribute.
+- **one `ful-item` per file**, rendered as direct children of the item list in the order of the files, since the field matches an item back to its file by its position.
 - **a `<button>` per item**, which the field's own click handler treats as the remove control. You do not wire it.
 - the registry's modules resolve inside the template, so `#l10n:bytes` and `#l10n:t` work exactly as in the stock row.
 
@@ -61,8 +61,13 @@ Because the whole `File` is in scope, anything a `File` carries is reachable, `t
 **Thumbnails need an object URL, and nothing revokes it.** There is no built-in blob helper: register one module and it is available to the template.
 
 ```js
-ftl.registry.defineModule('blob', { url: (f) => URL.createObjectURL(f) });
+ftl.registry
+    .plugin(new ful.Plugin())
+    .defineModule('blob', { url: (f) => URL.createObjectURL(f) })
+    .configure();
 ```
+
+Define it before `configure()`. The slotted template is bound to the registry's modules when the field upgrades, and a field in the page's markup upgrades at `configure()`, so a module defined later is missing from its template.
 
 The item list re-renders on every selection change, so each add or removal mints a fresh URL for every image and the old ones stay alive for the life of the document. That is acceptable for a short-lived form with a handful of files, and it is not acceptable for a long-lived page, where the preview belongs in a subclass that can revoke what it created.
 
