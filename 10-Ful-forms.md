@@ -128,6 +128,8 @@ A submit, whether from a button or from Enter in a field, since the fields submi
 |  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }`. An httpc `Failure` additionally routes its `problems` into `errors` |
 | 11 | spinner off | always |
 
+A `submit` listener may replace `detail.values` or `detail.request`: the `submit:requested` listener then receives the replacements, and the request is what the loader sends. The outcome events carry the values the form extracted, not a replaced `values`, and the request as it was last replaced: by `submit:requested` when its listener replaced it, else by `submit`, except that a failure thrown by the `submit:requested` listener carries the request `prepare` built.
+
 `submit()` never rejects: the outcome is carried by the events listed at the top of this page, and the call resolves `true` after `submit:success`, `false` when the submit failed, was cancelled by a `submit` listener or was dropped for one in flight. That is enough for code that only needs to know whether to go on:
 
 ```js
@@ -140,13 +142,13 @@ if (await form.submit()) {
 
 The two protocols meet here:
 
-**Busy.** While the pipeline runs the form carries `aria-busy="true"`, the same way `ful-table` and an async section declare themselves busy. Every `ful-spinner` inside it is revealed, and any that carries no text of its own is given `role="status"` and the localized `spinner.loading` label, so the wait is announced rather than only drawn. A spinner you labelled yourself is left exactly as you wrote it.
+**Busy.** While the pipeline runs the form carries `aria-busy="true"`, the same way `ful-table` and an async section declare themselves busy. Every `ful-spinner` inside it is revealed and, unless it carries a role of its own, given `role="status"`; one with no text of its own also gets the localized `spinner.loading` label, so the wait is announced rather than only drawn. A spinner you labelled yourself keeps your text. Outside a submitting form, a spinner's role is yours to set.
 
 **Held off.** Every submit and reset button inside the form is marked `aria-disabled="true"`, and a capturing handler refuses clicks on it. It is deliberately **not** the `disabled` property: the submitter is almost always the focused element when a submit starts, and disabling what holds the focus drops it to `<body>`, losing the user's place in the middle of the transaction the form has just announced. Held off this way the button keeps its focus and its name, and `.ful-button` dims it the same way it dims a disabled button. Nested submissions nest, so only the outermost one releases them.
 
 The real double-submit guard is not the button state at all: `submit()` drops a call while one is in flight, before anything is extracted or sent.
 
-**Disabled fields.** A field carrying its own `disabled` claim, or living in a disabled `<fieldset>`, is **absent from `values`**: extraction walks `form.elements` and skips anything matching `:disabled`. Buttons follow the platform's rule instead of the disabled one, so the submitter contributes its `name` and `value` and no other button does.
+**Disabled fields.** A field carrying its own `disabled` claim, or living in a disabled `<fieldset>`, is **absent from `values`**: extraction walks `form.elements` and skips anything matching `:disabled`. Only `:disabled` is skipped: a field hidden with `hidden` or css, but enabled, is still in `values` and is submitted. Buttons follow the platform's rule instead of the disabled one, so the submitter contributes its `name` and `value` and no other button does.
 
 **Readonly.** Readonly fields submit normally. Their values extract like anyone else's and only interaction is frozen, so a half-edited readonly field cannot go stale on you.
 
@@ -212,6 +214,8 @@ street.value = billing.street;
 city.value = billing.city;
 form.edited(street, city);
 ```
+
+Removing a row is not an edit either: `dirty` looks only at the names an edit touched, and a removal touches none. Call `form.edited(control)` on the row's controls before removing them, and their names, now holding nothing, compare against the committed values.
 
 **Saving before an action.** An action that would lose the edits, one reloading the page after a change of status for instance, saves them first: `save()` submits only while the form is dirty, and resolves whether no unsaved edit is left, so a failed save, or an edit made while it was in flight, stops the action.
 
