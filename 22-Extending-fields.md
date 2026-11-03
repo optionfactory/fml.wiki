@@ -55,7 +55,7 @@ class Rating extends ful.Field {
         <label>{{{{ slots.default }}}}</label>
         {{{{ slots.info }}}}
         <ful-control-group>
-            <ful-control data-ref="stars" role="radiogroup"></ful-control>
+            <ful-control data-ref="stars" role="radiogroup" tabindex="-1"></ful-control>
         </ful-control-group>
         <ful-field-error></ful-field-error>`;
 
@@ -87,12 +87,12 @@ class Rating extends ful.Field {
 
         return {
             fragment,
-            control: this.#stars.firstElementChild,
+            control: this.#stars,
             error: fragment.querySelector('ful-field-error'),
             label: fragment.querySelector('label'),
-            described: this,
             announces: this.#stars,
             freeze: this.#stars,
+            also: [...this.#stars.children],
         };
     }
 
@@ -113,6 +113,8 @@ class Rating extends ful.Field {
 ```html
 <ful-rating name="score" stars="5" value="3" required>How did it go?</ful-rating>
 ```
+
+The `control` is the radiogroup, not a star. A star is a `button`, which a label can point `for` at, and a click on the label would then press the first star and set the rating to 1. The radiogroup is not labelable, so the base names it through `aria-labelledby` and a click on the label only focuses it, which its `tabindex="-1"` allows without adding a tab stop. Being the control, it also carries the field's `aria-describedby`, and `also` hands the `disabled` claim on to the star buttons.
 
 The field is themed by the structural tags alone. The control group's border, the focus ring, the required marker, the invalid ring and the error message all come from `ful.css`. Only the stars themselves need css, and it is written against tokens rather than literal colours:
 
@@ -144,14 +146,14 @@ ful-rating [data-star].picked {
 | `described` | | carries `aria-describedby`, where no single control should |
 | `claims` | | a wrapper the claims act on, instead of the control |
 | `announces` | | the element whose role accepts `aria-readonly` and `aria-required`; `null` for a field whose control has no such role |
-| `freeze` | | for a field with no usable native `readOnly`: the base refuses gestures inside it while the claim holds |
+| `freeze` | | for a field with no usable native `readOnly`: the base cancels the default action of clicks inside it while the claim holds |
 | `also` | | further controls that mirror `disabled` and `readOnly` |
 
 Only `fragment`, `control` and `error` are structural. The rest say how *this* field differs from a plain input, and each exists for a reason worth knowing.
 
 **`announces`** exists because roles are picky about which ARIA attributes they accept. `aria-required` on a `<fieldset>` is invalid and gets dropped, so `ful-radio-group` announces on its own host, which carries `radiogroup`. A field whose control accepts neither, like the boolean filter's `<button>`, passes `null` and announces nowhere, rather than emitting an attribute the role refuses.
 
-**`freeze`** exists because `readOnly` is only meaningful on a text control. A rating, a checkbox, a file field or a filter menu has nothing to make read-only. The base installs one capturing click handler on the frozen piece and cancels the gesture while the claim holds, which leaves the control focusable and readable. That is deliberate and it is why this is not `inert`: a readonly field must still be reachable by a screen reader.
+**`freeze`** exists because `readOnly` is only meaningful on a text control. A rating, a checkbox, a file field or a filter menu has nothing to make read-only. The base installs one capturing click handler on the frozen piece and calls `preventDefault()` on the click while the claim holds, which leaves the control focusable and readable. It does not stop the event, so the field's own click handlers still run: each checks `_interactive()` first, as the rating's does. That is deliberate and it is why this is not `inert`: a readonly field must still be reachable by a screen reader.
 
 **`label`** is wired the way a plain form wires one wherever the platform allows it: the base gives your `control` an id and points the label's `for` at it. That needs `control` to be a labelable element, which means `button`, `input`, `meter`, `output`, `progress`, `select` or `textarea`. A composite control, a `ful-control` carrying `role="radiogroup"` for instance, cannot be the target of a `for`, so the base gives the *label* an id and sets `aria-labelledby` on the control instead, and adds a click handler that focuses it, `aria-labelledby` carrying the name but not the label's click.
 
