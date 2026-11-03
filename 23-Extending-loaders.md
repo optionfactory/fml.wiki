@@ -188,7 +188,7 @@ class DraftLoader {
 
 ### Sending files
 
-The default loader posts the values as json, so a `ful-input-file` contributes its file names. A loader that sends the files themselves builds a multipart request: the values as one json part, each file field's selection as file parts under its name.
+The default loader posts the values as json, so a `ful-input-file` contributes its file names. A loader that sends the files themselves builds a multipart request: the values as one json part, each file field's selection as file parts under its name. It reads the fields from `form.form.elements`, the inner form's own controls, so a file field of a nested form (a table's filters, say) stays out, and it skips a disabled one, as the values do. A dotted name such as `doc.scan` is nested in `values` (`{ doc: { scan: … } }`), so the file names are dropped at that path rather than by a top-level key.
 
 ```js
 class MultipartFormLoader {
@@ -201,10 +201,15 @@ class MultipartFormLoader {
         this.url = url;
     }
     prepare(values, form) {
-        const files = [...form.querySelectorAll('ful-input-file')].map((field) => [field.getAttribute('name'), [...field.files]]);
-        const names = new Set(files.map(([name]) => name));
-        const rest = Object.fromEntries(Object.entries(values).filter(([name]) => !names.has(name)));
-        return { values: rest, files };
+        const fields = [...form.form.elements]
+            .filter((el) => el instanceof ful.InputFile && el.hasAttribute('name') && !el.matches(':disabled'));
+        const rest = structuredClone(values);
+        for (const field of fields) {
+            const path = field.getAttribute('name').split('.');
+            const parent = path.slice(0, -1).reduce((node, key) => node?.[key], rest);
+            delete parent?.[path.at(-1)];
+        }
+        return { values: rest, files: fields.map((field) => [field.getAttribute('name'), [...field.files]]) };
     }
     async submit({ values, files }) {
         return await this.http
