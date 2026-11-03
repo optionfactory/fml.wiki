@@ -149,7 +149,7 @@ Append classes or attributes without overwriting:
 <li data-tpl-class-append="done ? 'strike muted' : null" data-tpl-attr-append="[['data-ref', id]]">
 ```
 
-`class-append` accepts a string (split on spaces) or an array; `attr-append` accepts a `[name, value]` tuple or a list of tuples. A nullish result appends nothing, which is what the ternary's else branch is for: the expression language has no one-armed ternary, and `a ? b` alone is a parse error.
+`class-append` accepts a string (split on spaces) or an array; `attr-append` accepts a `[name, value]` tuple or a list of tuples. A nullish result appends nothing, which is what the ternary's else branch is for: the expression language has no one-armed ternary, and `a ? b` alone is a parse error. A tuple whose value is `null` or `undefined` appends nothing either.
 
 ### `data-tpl-remove`
 

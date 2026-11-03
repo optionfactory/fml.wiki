@@ -113,7 +113,7 @@ The test is one-directional. A `true` is reliable. A `false` only means "not kno
 
 In practice it settles immediately for almost everything. Formatted markup puts a whitespace text node between an element and its parent's closing tag, and that node is itself a following sibling, so the element is complete the moment its own markup ends. Whitespace-free markup has no such node, and there an element upgrades once the parser reaches a later sibling of any of its ancestors. Only the last such chain in the document, with nothing after it but closing tags, waits for the deadline. Nothing breaks either way; the difference is whether an element upgrades during the parse or at the end of it.
 
-An element inserted into an already-parsed page usually passes the test on the spot, since something already follows one of its ancestors.
+An element inserted once the parser has finished the document does not wait on the test: it upgrades at once, even as the last child of `body`, which is where `Dialog.ask()` appends its dialog.
 
 ### The upgrade queue
 
