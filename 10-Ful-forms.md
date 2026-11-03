@@ -29,6 +29,8 @@ ful.AsyncEvents.asyncOn(form, 'submit:requested', async (e) => {
 });
 ```
 
+Because the events bubble, a listener on an ancestor of a `ful-form`, the document or an enclosing form, also hears the submits of every `ful-form` nested in it, a `ful-table`'s filter form included. Such a listener checks `e.target === form` before acting. An `asyncOn` listener cannot opt out that way: in pipeline mode it counts as an answer even when it returns early, so one on an ancestor answers the `submit:requested` of every nested form, and a nested form with an `asyncOn` listener of its own then fails with two answers. Put `asyncOn` listeners on the form they serve, never on an ancestor.
+
 The attributes are listed under [`ful-form`](24-Element-reference#ful-form) in the element reference. A `response-mapper` on a remote form receives the raw `Response`, so decoding it is the mapper's own job. `autocomplete` reaches the fields through the library rather than through the platform: see [Autofill](11-Ful-inputs#autofill).
 
 ## Structure
@@ -103,12 +105,11 @@ flowchart TD
     S5 --> E2["submit:requested<br/>(async, at most one listener,<br/>its value becomes a local response)"]
     E2 --> S6["response = loader.submit(request, form, response)"]
     S6 --> S7["response = loader.transform(response)"]
-    S7 --> E3["submit:success"]
-    S6 -- "any throw" --> E4["submit:failure"]
-    E4 --> ERR["Failure? errors = exception.problems"]
-    E3 --> S8["spinner off"]
-    E4 --> S8
+    S7 --> S8["spinner off:<br/>the form has settled"]
+    S6 -- "any throw" --> ERR["Failure? errors = exception.problems"]
     ERR --> S8
+    S8 -- succeeded --> E3["submit:success"]
+    S8 -- failed --> E4["submit:failure"]
 ```
 
 A submit, whether from a button or from Enter in a field, since the fields submit their form, runs one exchange at a time: a submit while one is in flight is dropped before anything fires or travels, so a racing gesture or a programmatic call cannot double the write. Each submit runs:
@@ -124,9 +125,11 @@ A submit, whether from a button or from Enter in a field, since the fields submi
 | 7 | `submit:requested` fires | async, through `fireAsync(el, evt, { mode: 'pipeline' })`: at most one listener, awaited here. Its resolved value **is the response** of a local form, and it may also replace `e.detail.request` |
 | 8 | transmit | `response = await loader.submit(request, form, response)`. Remote: `http-client` sends `request` as json with the form's `method`. Local: the listener's value, passed as the third argument |
 | 9 | transform | `response = await loader.transform(response, form)`, where the `response-mapper` runs |
-| 10 | `submit:success` fires | detail `{ submitter, values, request, response }` |
-|  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }`. An httpc `Failure` additionally routes its `problems` into `errors` |
-| 11 | spinner off | always |
+| 10 | spinner off | always, success or failure: the spinners hide, `aria-busy` goes and the buttons are no longer held off. On a failure, an httpc `Failure` first routes its `problems` into `errors` |
+| 11 | `submit:success` fires | detail `{ submitter, values, request, response }` |
+|  | `submit:failure` fires | on any failure instead: detail `{ submitter, values, request, exception }` |
+
+The form has settled by the time either outcome event reaches its listeners: the submit is no longer in flight and a `Failure`'s problems are already on the fields and in the banners. So a `submit:failure` listener writing `errors` has the last word, and a listener calling `submit()` starts a new submit instead of being dropped as one in flight.
 
 A `submit` listener may replace `detail.values` or `detail.request`: the `submit:requested` listener then receives the replacements, and the request is what the loader sends. The outcome events carry the values the form extracted, not a replaced `values`, and the request as it was last replaced: by `submit:requested` when its listener replaced it, else by `submit`, except that a failure thrown by the `submit:requested` listener carries the request `prepare` built.
 
