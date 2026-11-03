@@ -63,7 +63,7 @@ A valueless `revision` with no `revision` component defined logs a console warni
 
 ### Typed keys: `k-type`
 
-`k-type="number"` or `"boolean"` coerces keys at every boundary (attribute, assignment, loader answers, dropdown picks), so the value, the `change` detail and the submitted payload all carry real numbers or booleans. Undecodable keys are kept as they are; the default is strings.
+`k-type="number"` or `"boolean"` coerces keys at every boundary (attribute, assignment, loader answers, dropdown picks), so the value, the `change` detail and the submitted payload all carry real numbers or booleans. Undecodable keys are kept as they are; the default is strings. A key matches the option whose key reads as the same text (`String(a) === String(b)`), so `k-type="boolean" value="true"` selects the option keyed `true`, and a number `0` does not also mark the `''` option picked.
 
 ### Custom loaders
 
@@ -105,7 +105,7 @@ Where the address stays the same and the endpoint reads the dependency from else
 citta.addEventListener('change', () => cap.reload());
 ```
 
-`reload()` invalidates whatever the loader caches, re-runs the prefetch if the select declares `preload`, and asks the loader about the current selection again.
+`reload()` invalidates whatever the loader caches, re-runs the prefetch if the select declares `preload`, asks the loader about the current selection again and, when the dropdown is open, runs its search again, so the list shows the new vocabulary.
 
 That last step is the part that matters. **A selected key the new vocabulary does not know is dropped**, so a value invalidated by the change does not survive it, while a key still known keeps its place with a fresh label. You do not have to clear the value yourself, and you do not have to decide whether clearing is safe.
 
@@ -126,19 +126,19 @@ The `value` **attribute** is always a comma separated list of keys, single or mu
 
 An empty attribute is not the same as an absent one. A single select reads a present but empty attribute as the key `''`, the one an `<option value="">` carries, where an absent attribute stays no selection; a multiple select reads it as no keys. A server-rendered "no category" needs no sentinel key mapped back on the client.
 
-The property does not split, since splitting there would quietly truncate a single select to its first key. It warns instead, once per element, so an illegal key is loud rather than silently unable to round-trip.
+A single select keeps only the first key of a comma separated attribute, and turning `multiple` off keeps only the first selected key; toggling `multiple` redraws the chips, the item list and the field at once. The property does not split, since splitting there would quietly truncate a single select to its first key. It warns instead, once per element, so an illegal key is loud rather than silently unable to round-trip.
 
 This matters most where the value is text somebody typed rather than a key from a vocabulary. Strip or refuse the comma where the entry is built, which is the loader, and the label can still carry whatever they typed: an entry's key and label are separate fields.
 
 ### Single
 
-`value` is the key (or `null`); the field mirrors the label at rest, selected-on-focus so typing replaces it whole. Clicking anywhere on the field toggles the dropdown; opening from rest offers every option, and the displayed label is never the search needle.
+`value` is the key (or `null`); the field mirrors the label at rest, selected-on-focus so typing replaces it whole. Clicking anywhere on the field toggles the dropdown, and a click on its label opens it; opening from rest offers every option, and the displayed label is never the search needle.
 
 ### Multiple
 
 ![a multiple select carrying two chips](images/select-multiple.png)
 
-`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` renders the selection as a `ful-item-list` under the field in place of the chips, which it hides. An empty multiple select submits `[]`.
+`multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place; chips that do not fit on one line wrap onto more, the control growing with them. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` renders the selection as a `ful-item-list` under the field in place of the chips, which it hides. An empty multiple select submits `[]`.
 
 With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either claim, both refusing the gesture behind it.
 
@@ -173,9 +173,9 @@ A `<template slot="items">` reshapes each item-list entry over the `entries` ove
 | `Home` / `End` | first / last option |
 | `PageUp` / `PageDown` | page through, one visible page at a time |
 | `Enter` | open: accept the highlighted option; closed: submit the form |
-| `Escape` | close and restore the current selection's label (aborts a pending search) |
+| `Escape` | close and restore the current selection's label (aborts a pending search, as a pick, `Enter`, `Alt+ArrowUp` or a click closing the dropdown do) |
 | `Tab` | leave the field, committing an emptied box as a clear |
-| typing | the needle, throttled 400 ms into `load(needle)` |
+| typing | the needle, throttled 400 ms into `load(needle)`; while a newer search loads, `Enter`, the arrows, `Home`, `End`, `PageUp` and `PageDown` do nothing |
 | `Backspace` (caret at 0) | remove the last chip (multiple) / clear the selection (single) |
 | `ArrowLeft` (caret at 0) | focus the last chip; arrows walk the chips, `Enter`/`Space`/`Backspace`/`Delete` remove the focused one, `Escape` returns to the field |
 
@@ -189,9 +189,9 @@ is unaffected: the query the loader is asked for is empty until you type, which
 is a separate thing from the text on screen. A multiple select keeps its box
 empty by design, so leaving one never clears its chips.
 
-The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
+A `disabled` or `readonly` claim landing while the dropdown is open closes it and drops the pending search. The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
 
-An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
+An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it, or `Enter` on it while it is highlighted, changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
 
 The dropdown opens above the control where the viewport leaves no room below, and it grows past the control for a long option, at least the control's width up to `--ful-dropdown-max-width` (30rem by default). Where the platform anchors in css but cannot try positions (as in Firefox), the dropdown always opens below the control; the growth works everywhere.
 
