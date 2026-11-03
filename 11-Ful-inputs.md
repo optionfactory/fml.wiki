@@ -12,7 +12,7 @@ A single-line input of any native type, a numeric keypad type, or a textarea. It
 
 ### Attributes
 
-The attributes are listed under [`ful-input`](24-Element-reference#ful-input) in the element reference. `type` defaults to `text`, a blank value reads as `null`, and every `input-*` attribute is forwarded to the inner control (see [Autofill](#autofill) for the ones that do not survive).
+The attributes are listed under [`ful-input`](24-Element-reference#ful-input) in the element reference. `type` defaults to `text`, or to `number` under `v-type="number"`, a blank value reads as `null`, and every `input-*` attribute is forwarded to the inner control (see [Autofill](#autofill) for the ones that do not survive).
 
 ```html
 <ful-input name="vat" keep="[0-9A-Z]" required>
@@ -32,7 +32,7 @@ The attributes are listed under [`ful-input`](24-Element-reference#ful-input) in
 
 Reach for `keep` when you are naming what is allowed, which is most of the time, and `reject` when you are naming what is not. Spelling an allowed set as a rejection is a double negative, which reads backwards.
 
-`keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="[0-9]{2}"` keeps digit pairs and drops a lone digit. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
+`keep` matches rather than negating, so it takes a pattern and not only a character class: `keep="^[A-Z]{0,2}[0-9]*"` keeps an optional two-letter prefix and the digits after it, and drops whatever breaks that shape. The filter runs over the whole value on every input event, so the pattern must also match each partial value typed on the way to a complete one: `keep="[0-9]{2}"` drops the first digit as soon as it is typed, and the field cannot be filled. Both are configuration, read once when the element upgrades, so they say how the control treats what is typed into it rather than tracking a value that changes. A pattern that does not compile is warned once and then behaves as no filter at all, and declaring both warns once and applies `keep`.
 
 #### Number fields
 
