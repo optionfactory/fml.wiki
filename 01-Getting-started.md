@@ -31,7 +31,7 @@ Load `ftl` and `httpc` before `ful`, since ful resolves them from the globals, a
     integrity="{INTEGRITY}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 ```
 
-Pin `{VERSION}` to a released version (or a major tag like `@9`) and fill `{INTEGRITY}` with the resource's hash.
+Pin `{VERSION}` to a released version and fill `{INTEGRITY}` with the resource's hash. A floating tag such as `@9` cannot carry `integrity`: its content changes with the next release and the hash stops matching.
 
 ### ES modules, through a bundler
 
@@ -52,7 +52,6 @@ These subpaths resolve to the **unminified** builds, which is what a bundler wan
 A page can load the modules directly. Name them once in an import map, and your own script imports by name rather than by url:
 
 ```html
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/fml.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ftl.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/httpc.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.min.mjs">
@@ -60,13 +59,11 @@ A page can load the modules directly. Name them once in an import map, and your 
 <script type="importmap">
 {
     "imports": {
-        "fml": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/fml.min.mjs",
-        "fml/ftl": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ftl.min.mjs",
-        "fml/httpc": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/httpc.min.mjs",
-        "fml/ful": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.min.mjs"
+        "ftl": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ftl.min.mjs",
+        "httpc": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/httpc.min.mjs",
+        "ful": "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.min.mjs"
     },
     "integrity": {
-        "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/fml.min.mjs": "{INTEGRITY}",
         "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ftl.min.mjs": "{INTEGRITY}",
         "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/httpc.min.mjs": "{INTEGRITY}",
         "https://cdn.jsdelivr.net/npm/@optionfactory/fml@{VERSION}/dist/ful.min.mjs": "{INTEGRITY}"
@@ -77,8 +74,8 @@ A page can load the modules directly. Name them once in an import map, and your 
     integrity="{INTEGRITY}" crossorigin="anonymous">
 
 <script type="module">
-    import { registry, ParsedElement } from 'fml';
-    import { Plugin } from 'fml/ful';
+    import { registry, ParsedElement } from 'ftl';
+    import { Plugin } from 'ful';
 
     class Callout extends ParsedElement {
         static attributes = ['tone'];
@@ -96,13 +93,13 @@ A page can load the modules directly. Name them once in an import map, and your 
 </script>
 ```
 
-The `modulepreload` links start the four fetches at once rather than waiting for the entry to be parsed. They are optional, and [which flavour to pick](#which-flavour-to-pick) has what they cost.
+The names `ftl`, `ful` and `httpc` are the ones [Editor support](26-Editor-support) maps to the type declarations, so keep them. Loaded this way the libraries set no globals: where the rest of the wiki writes `ftl.registry` or `ful.Plugin`, a module imports the name, or the whole library with `import * as ftl from 'ftl'`. The `modulepreload` links start the three fetches at once rather than waiting for the entry to be parsed. They are optional, and [which flavour to pick](#which-flavour-to-pick) has what they cost.
 
 Three things are worth knowing about this shape.
 
 **Point the map at the `.min.mjs` builds.** The bare specifiers of the package resolve to the unminified ones, which is right for a bundler and wrong for a browser: unminified is about twice the bytes over the wire.
 
-**Every module in the graph needs an integrity entry, not just the entry point.** `fml.min.mjs` imports its three siblings, and the `integrity` key is what covers those: a module fetched without its own `integrity` attribute takes the metadata the map holds for its url. A hash that does not match blocks that module, and everything that imported it.
+**Every module in the graph needs an integrity entry, not just the entry point.** `ful.min.mjs` imports `ftl.min.mjs` and `httpc.min.mjs` by relative url, and the `integrity` key is what covers those: a module fetched without its own `integrity` attribute takes the metadata the map holds for its url. A hash that does not match blocks that module, and everything that imported it.
 
 **The `integrity` key is newer than the rest of the library's floor**: Chrome and Edge 127, Firefox 138, Safari and iOS 18. Import maps themselves are far older and are fine (Chrome 89, Firefox 108, Safari 16.4). Below the integrity versions the key is ignored and the modules load **unverified**, so treat it as defence in depth rather than a guarantee, exactly as you would `integrity` on a plain script tag in a browser that ignored it.
 
@@ -133,10 +130,9 @@ The trade is **a blank page and then everything, against the page immediately an
 
 So pick by what the page mostly is. A page that is mostly form gains from the blocking script. A page with content around the form gains from modules. On a fast connection the difference is small either way.
 
-**`modulepreload` is worth adding, with a caveat.** Without it the browser fetches the entry, parses it, discovers its three imports and only then fetches those, which is a round trip that buys nothing:
+**`modulepreload` is worth adding, with a caveat.** Without it the browser fetches the modules the page imports, parses them, and only then discovers and fetches what they import in turn (`httpc.min.mjs`, for `ful.min.mjs`), which is a round trip that buys nothing:
 
 ```html
-<link rel="modulepreload" href=".../dist/fml.min.mjs">
 <link rel="modulepreload" href=".../dist/ftl.min.mjs">
 <link rel="modulepreload" href=".../dist/httpc.min.mjs">
 <link rel="modulepreload" href=".../dist/ful.min.mjs">
