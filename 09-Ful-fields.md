@@ -33,7 +33,7 @@ field.form;  // the <form> the field submits to, or null
 
 Fields inside a `ful-form` are picked up automatically. A field in a plain `<form>` belongs to that form as well: it is in `form.elements`, Enter submits the form, and [`ful.Bindings`](10-Ful-forms#bindings-the-engine-underneath) reads and writes its value. A native submission of a plain form carries none of the fields' values, though, because the host sets no form value of its own: the values reach a server through `ful-form`, or through `Bindings` in a submit handler of yours.
 
-Each field renders its default slot as a real `<label>` (a `<legend>` on a radio group) and names its control from the markup: `for` pointing at the control where the control is an element a `for` may target, `aria-labelledby` where it is not. An accessibility audit and the browser's autofill therefore read the label too, not assistive technology alone. A field with no label content takes no row for its empty `<label>`, required or not, so it shows no required marker either.
+Each field renders its default slot as a real `<label>` (a `<legend>` on a radio group) and names its control from the markup: `for` pointing at the control where the control is an element a `for` may target, `aria-labelledby` where it is not. An accessibility audit and the browser's autofill therefore read the label too, not assistive technology alone. A field with no label content, or with whitespace alone where the label would be, takes no row for its empty `<label>` or `<legend>`, required or not, so it shows no required marker either.
 
 `Attributes.forward('input-', host, innerControl)` is the addressing convention: any `input-*` attribute on the host lands, prefix stripped, on the inner control:
 
@@ -118,7 +118,7 @@ Two cases are deliberately left to the platform. A control you slot into a field
 Validation is the server's: the form submits whatever the validity of its fields, and the problems that come back are pinned onto the fields they name.
 
 - `required` sets `aria-required` on the field's control, or on the element that carries its role. No native `required` is set, so the browser does not validate on its own.
-- `setCustomValidity(msg)` on any field: a message sets the custom error, which makes the host match `:invalid`, renders the message into the field's `ful-field-error` and sets `aria-invalid="true"`; an empty or missing message clears all three. ful forms call it for you from the server's `problems` (see [forms](10-Ful-forms#error-mapping)).
+- `setCustomValidity(msg)` on any field: a message sets the custom error, which makes the host match `:invalid`, renders the message into the field's `ful-field-error` and sets `aria-invalid="true"`; an empty or missing message clears all three. A message set before the field has rendered is kept and shown by the render, as a `value` written then is. ful forms call it for you from the server's `problems` (see [forms](10-Ful-forms#error-mapping)).
 - `ful-form` sets `novalidate` on the inner form: the native tooltips are suppressed, and the browser does not block a submit on a field still marked invalid.
 
 Announcements follow WCAG 4.1.3 by default: `ful-field-error` is a polite live region. A form with `scroll-on-error` turns the live region `off` while it moves focus, so each error is announced exactly once through the focused field.

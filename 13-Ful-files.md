@@ -25,6 +25,14 @@ Beyond the label, `info` and affix slots every field takes, two slots shape the 
 
 Without the slot, `dropzone` renders the default: a themed dashed area carrying the localized `files.dropzone-label`. Clicking anywhere in either kind opens the native picker, so both carry a pointer cursor.
 
+`no-input` (the `noInput` property) takes the picker control out of sight, for a field carried by its dropzone and its item list:
+
+```html
+<ful-input-file name="scans" multiple dropzone item-list no-input>Scans</ful-input-file>
+```
+
+The control is hidden from the eye only. The dropzone takes clicks and drops and nothing from the keyboard, so the native input stays in the tab order, still named by the label and still carrying the description and the error: Tab reaches it, Enter or Space opens the picker from it, and the dropzone shows the focus ring while it holds the focus. Declare `no-input` together with `dropzone`, since without one a sighted user has nothing left to click.
+
 A field that is `readonly` or `disabled` shows no dropzone at all: it is an affordance for a gesture the field refuses, and unlike the input beside it holds nothing to read. The picker button parts with the two claims: `readonly` drops it, the value being fixed, and `disabled` keeps it dimmed, the way the platform dims its own. The remove button on each row goes with them. With `item-list` the two claims differ: a **readonly** field is its list, the control group going because the value is fixed and the rows already carry the names, the way `ful-select` behaves. A **disabled** one keeps its control, dimmed, since disabled says the control is unavailable rather than absent. Without an item list the input stays under either claim, being then the only place a name appears.
 
 ### The items template
@@ -80,7 +88,7 @@ A last styling note: the stock `ful-item` paints on `--ful-active-bg`, so second
 | `files` | get/set the `FileList`, the source of truth |
 | `file` | the first file, or `null` (setter replaces the whole selection) |
 | `value` | the names: an array when `multiple`, else the first name or `null` |
-| `totalsize` | sum of the sizes |
+| `totalSize` | sum of the sizes |
 
 ```js
 input.files;                 // FileList

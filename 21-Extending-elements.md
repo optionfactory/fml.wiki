@@ -142,7 +142,7 @@ ftl.registry.whenUpgraded(el);           // el alone, or undefined when it is no
 
 | call | waits for | on failure |
 |---|---|---|
-| `registry.ready()` | the whole page, once the queue reaches its fixed point after `DOMContentLoaded` | never rejects: it means the queue drained, and a failed component is left to its own report |
+| `registry.ready()` | the whole page, once the queue reaches its fixed point after `DOMContentLoaded` and `configure()` | never rejects: it means the queue drained, and a failed component is left to its own report |
 | `Rendering.waitFor(el)` | every queued upgrade inside `el`, `el` included | rejects with the first upgrade that threw |
 | `Rendering.waitForChildren(el)` | the same, excluding `el` itself | the same |
 | `registry.whenUpgraded(el)` | that one element | rejects with its own failure, and answers `undefined` when the element is not queued |
@@ -168,6 +168,10 @@ await ftl.Rendering.waitFor(el);            // el.rendered is true
 ```
 
 This works because a defined custom element's `connectedCallback` runs **synchronously** during insertion. By the time `append` returns, the element is queued, so appending and then waiting in the same turn is reliable, `innerHTML` included.
+
+### Async work that can be overtaken
+
+A component that fetches on demand can be asked again before the first answer arrives, and the stale answer must not paint over the newer one. `ful.Claims` is what every ful component uses for that: see [Timing and storage](19-Timing-and-storage#dropping-superseded-work).
 
 ## When a render fails
 

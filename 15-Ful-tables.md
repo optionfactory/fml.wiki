@@ -38,7 +38,7 @@ The `schema` slot is required: a `<template slot="schema">` holding one `<schema
 picker.addEventListener('change', (e) => { table.pageSize = e.detail.value; });
 ```
 
-The size may be a number or a string holding one, as a select's value is; a value that is not a number is ignored. A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
+The size may be a number or a string holding one, as a select's value is; a value that is not a number above zero is ignored, written or declared, so `page-size="0"` leaves the default of ten. A table that has not been asked to load yet, one with no `autoload` and no `reload()` behind it, only records the size instead of starting a load. Removing the attribute restores the default of ten. Everything else about the request, the sort and the filters included, survives the change.
 
 Writing `src` or `method`, as attributes or as properties, builds the loader again through the same `loader` component and reloads from the first page, keeping the size, the sort and the filters. That is how one table follows a selection:
 
@@ -81,7 +81,7 @@ The built-in remote loader issues exactly:
 GET /api/users?page=0&size=10&sort=id,asc&filters={"byName":["CONTAINS","IGNORE_CASE","ada"]}
 ```
 
-`sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A `response-mapper` turns whatever the endpoint answers into `{ data, size }`; without one the body must already have that shape.
+`sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A `response-mapper` turns whatever the endpoint answers into `{ data, size }`; without one the body must already have that shape. An answer whose `size` is not a number, which is what a body of another shape read without a mapper gives, is a failed load: the error row says what the table needs, `load:failure` fires and nothing is asked again.
 
 In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` and `await table.reload()`: `update` only replaces the loader's rows, and the table shows them at its next load. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
 
@@ -150,7 +150,7 @@ The panel is one of four states and only ever one shows: the initial panel befor
 
 - `ful-pagination`: `total`, `current`, `pages` (max rendered page buttons, default 5). Emits **`page:requested`**, with `{ value: <0-based page> }`, from page buttons, prev/next and the reload button.
   The page being shown carries `aria-current="page"` and is filled with `--ful-active-bg`. It stays enabled: clicking it asks for nothing rather than being a dead control.
-- `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`**, with `{ value: { sorter, order } }`.
+- `ful-sorter`: `sorter` (key), `order` (`asc`/`desc`/unset, reflected, mirrored to the header cell's `aria-sort`). Click/Enter/Space cycles `asc → desc → unset` and emits **`sort:requested`**, with `{ value: { sorter, order } }`. Ascending is drawn as an up arrow and descending as a down arrow; an unsorted column shows the up arrow dimmed, ascending being what its first click asks for.
 
 Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics. The filters a page, a sort or a size change carries are those of the last load asked for, even one still running or one that failed, so they are the ones the filter form shows. A `ful-table` nested in a cell or the footer of another one pages and sorts alone: its pager and its sorters do not drive the outer table.
 
@@ -263,7 +263,7 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 ## Theming
 
-The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself: the up arrow by default, which is both the unsorted state (dimmed through `:not([order])`) and `order="asc"`, and the down arrow under `[order="desc"]`. A page drawing its own overrides `mask-image` on those two selectors. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
 
 A table that should fill a panel instead of growing with its rows carries the `ful-fill` class: it takes the height its container gives it, as a flex item or through a height of its own, scrolls its rows inside that height in both directions, and keeps its filters above and its pagination below in view. The header then sticks to the top of the scrolled rows.
 

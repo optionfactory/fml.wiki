@@ -43,7 +43,13 @@ import { HttpClient } from '@optionfactory/fml/httpc';
 import * as ful from '@optionfactory/fml/ful';
 ```
 
-Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone), and ful's components need one of them.
+Styles ship as `@optionfactory/fml/fml.css` (everything) or `@optionfactory/fml/ful.css` (ful alone), and ful's components need one of them. Bring it in from css, or link the file from the page:
+
+```css
+@import '@optionfactory/fml/ful.css';
+```
+
+Do not import the stylesheet from a script (`import '@optionfactory/fml/ful.css'`): the package declares `"sideEffects": false`, so a bundler prunes an import nothing is read from, and the build ships without the styles.
 
 These subpaths resolve to the **unminified** builds, which is what a bundler wants, since it minifies the result itself.
 
@@ -166,7 +172,7 @@ Templates are html with `data-tpl-*` attributes; expressions in `{{ }}` are eval
 
 ## A first component
 
-Components extend `ftl.ParsedElement` and are registered on the `ftl.registry`. The registry waits for the document to parse, upgrades every element, then fires `ftl:ready` on `document`:
+Components extend `ftl.ParsedElement` and are registered on the `ftl.registry`. The registry waits for the document to parse and for `configure()` to be called, upgrades every element, then fires `ftl:ready` on `document`:
 
 ```html
 <my-instant>2030-12-10T11:12:13.456</my-instant>

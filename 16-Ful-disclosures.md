@@ -163,7 +163,7 @@ Its width is `--ful-dialog-width` and its scrim `--ful-backdrop-color`, set wher
 ful-dialog.wide { --ful-dialog-width: min(90vw, 60rem); }
 ```
 
-Opening fires [`section:requested`](18-Async-sections) on the host, with the body as `detail.section`, so a dialog can fetch its own content; every open asks again, with `detail.first` false after the first.
+Opening fires [`section:requested`](18-Async-sections) on the host, with the body as `detail.section`, so a dialog can fetch its own content; every open asks again, with `detail.first` false once a delivery has succeeded.
 
 `update(callback)` is the imperative half of the same thing, and the drawer's method on this surface. It opens the dialog on a loading ring, awaits your callback and shows what it returns, or the problems of a rejection, which still reaches you.
 
@@ -262,7 +262,7 @@ if (!dismissed) {
 
 Dismissing works as the dialog's does (see [Refusing a dismissal](#refusing-a-dismissal)): before the close button, Escape or a backdrop click closes it, the drawer dispatches `drawer:dismiss`, with the dialog's shape, and `preventDefault()` keeps it open; `dismiss(reason)` makes the same dismissal from code, and `guard-dismiss` asks before a dismissal drops the unsaved edits of its forms. A `data-result` button, `close-on-submit`, `close()` and `update()` dispatch none and ask nothing. A second Escape with no interaction in between closes it at once, without the slide, announced by a `drawer:dismiss` that is not cancelable.
 
-The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `dismiss()`, a `data-result` button, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once. A drawer opened again while it slides out forgets the result it was closing with, so a later dismissal answers a dismissal.
+The drawer slides out the way it came in, on every route out of it: the close button, Escape, a click on the backdrop, `dismiss()`, a `data-result` button, `close-on-submit` and `close()` alike. It carries a `closing` attribute on its native `<dialog>` while the animation runs, and the dialog closes and the `close` event fires only when the animation ends, so `close()` returns before the panel is gone and page css keyed on `dialog.ful-drawer` sees that attribute for a fifth of a second on the way out. Where nothing animates, a reader who asked for reduced motion among them, the drawer closes at once. A slide the page cancels, by hiding the drawer or something around it while it leaves, closes it as one that ended does, so the `close` event and the pending `ask()` always arrive. A drawer opened again while it slides out forgets the result it was closing with, so a later dismissal answers a dismissal.
 
 ## ful-menu
 

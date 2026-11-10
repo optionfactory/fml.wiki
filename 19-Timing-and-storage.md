@@ -1,6 +1,6 @@
 # Timing and storage
 
-Two small APIs on the `ful` global that the components use themselves and that are exposed for your own code: rate-limiting a function, and putting something in browser storage with a version on it.
+Three small APIs on the `ful` global that the components use themselves and that are exposed for your own code: rate-limiting a function, dropping the outcome of work that newer work has superseded, and putting something in browser storage with a version on it.
 
 ## Debouncing and throttling
 
@@ -19,6 +19,32 @@ const [search, abort] = ful.Timing.debounce(300, (needle) => runSearch(needle));
 Both return `[wrapped, abort]`. Calling `abort()` cancels whatever is pending without disabling the function, so the wrapped function keeps working afterwards. That is what you want when a component is detached and re-attached rather than destroyed.
 
 `ful-select` throttles its own search at 400ms, which is the built-in example of the shape.
+
+## Dropping superseded work
+
+Asynchronous work overlaps: a list asks for page 2 and then for page 3 before page 2 answers, and whichever answer arrives last would win. `ful.Claims` makes the last *request* win instead. One `Claims` stands for one contended resource, and each piece of work takes a claim on it before it starts:
+
+```js
+#loads = new ful.Claims();
+
+async load(page) {
+    const claim = this.#loads.take();       // supersedes every earlier claim
+    const rows = await this.#fetch(page);
+    if (claim.stale) {
+        return;                             // a newer load started meanwhile: this answer owns nothing
+    }
+    this.#paint(rows);
+}
+```
+
+| call | effect |
+|---|---|
+| `take()` | starts a new generation, superseding every earlier claim, and answers the claim on it |
+| `hold()` | answers a claim on the current generation without superseding anything: work that joins what is running, and that a later `take()` must still detach |
+| `invalidate()` | supersedes every claim without taking one: a hide that ends every pending show |
+| `claim.stale` | `true` once a later `take()` or `invalidate()` superseded the claim |
+
+Ask `stale` after every `await` and before every effect: painting, storing state, dispatching an event, throwing towards a caller. Nothing is cancelled: a fetch in flight still resolves, its outcome is just dropped. Hold one `Claims` per resource rather than per component, so work that contends separately (a dropdown's searches and the labels of an assigned value, in `ful-select`) does not cancel each other.
 
 ## Versioned browser storage
 

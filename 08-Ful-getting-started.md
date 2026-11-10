@@ -10,7 +10,7 @@ ful installs itself on the registry through a plugin, which registers every elem
 <script>
     ftl.registry
         .plugin(new ful.Plugin({
-            language: 'it',                    // optional: BCP-47 tag or primary subtag, case-insensitive; default is the browser's language, then 'en'
+            language: 'it',                    // optional: BCP-47 tag or primary subtag, canonicalized; empty or absent is the browser's language, then 'en'; a malformed one throws
             translations: { /* optional: reword built-ins or add keys */ },
             // httpClient: optional, the client every ful component fetches through
         }))

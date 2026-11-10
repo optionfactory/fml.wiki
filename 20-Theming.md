@@ -96,9 +96,15 @@ The filter operator/sensitivity buttons keep a fixed `min-width` (4rem / 2.5rem)
 
 ## Your layers and `[hidden]`
 
-ful's css is layered, and every layer a page declares of its own comes after ful's, so an unimportant declaration of yours beats any of ful's whatever the selectors say. That is the point, and it costs one thing worth knowing about.
+ful's css is layered, in three layers whose order the stylesheet declares first:
 
-`[hidden] { display: none }` lives in `ful.hidden`, the last of ful's layers, deliberately without `!important` so a page can still override it. The browser's own `[hidden]` rule loses to an author `display` in exactly the same way, so this is the platform's behaviour rather than ful's. But a component rule of yours that sets `display` defeats `hidden` on its own elements by accident:
+```css
+@layer ful.theme, ful.components, ful-hidden;
+```
+
+`ful` holds the theme and the components. `ful-hidden` is a top-level layer of its own, after it, and holds `[hidden] { display: none }` and the visually-hidden rules (`.ful-sr-only`, the label of a `ful-sr-label` field). It is deliberately without `!important`, so a page rule outside any layer still shows a hidden element when it means to.
+
+Every layer a page declares of its own comes after the ones already declared, so an unimportant declaration of yours beats any of ful's whatever the selectors say. That is the point, and it costs one thing worth knowing about: left alone, your layers come after `ful-hidden` too, and a component rule of yours that sets `display` defeats `hidden` on its own elements by accident. The browser's own `[hidden]` rule loses to an author `display` in exactly the same way.
 
 ```css
 @layer app { .pane { display: flex; } }
@@ -108,15 +114,16 @@ ful's css is layered, and every layer a page declares of its own comes after ful
 <div class="pane" hidden>this shows</div>
 ```
 
-Rather than patching each component as the case comes up, declare the rule once:
+`ful-hidden` is top-level so that a page can put it back in last place. Write the order once, **before** `ful.css` loads, naming your layers between `ful` and `ful-hidden`:
 
-```css
-@layer app {
-    [hidden]:not([hidden="until-found"]) { display: none !important; }
-}
+```html
+<style>@layer ful, app, ful-hidden;</style>
+<link rel="stylesheet" href=".../dist/ful.css">
 ```
 
-An important declaration inside a layer beats every later layer and unlayered css alike, so one line settles it for the whole page. The `:not()` keeps `hidden="until-found"` working, which is findable-but-hidden content the browser reveals on a find-in-page.
+The first statement to name a layer fixes its place, so the library's own statement then changes nothing, and `[hidden]` beats every `display` your layers set. A layer of yours that must lose to the library, a reset for instance, goes before `ful`: `@layer reset, ful, app, ful-hidden;`. A page that writes no statement gets the library's order, `ful-hidden` right after `ful`, which is all a page with unlayered css needs.
+
+`ful-hidden` is the layer for hiding rules of your own as well, a hide-until-rendered guard for your elements for one: a rule you write in `@layer ful-hidden { … }` joins it, in whatever place your statement gave it.
 
 ## The pre-render guards
 

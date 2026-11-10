@@ -66,7 +66,7 @@ A component is a class extending `ParsedElement`. What it *is* is stated declara
 
 The distinction that explains most of a component's surface is between its two kinds of attribute. **Observed** attributes are live: they change while the page runs, like `value` or `disabled`, and after the render writing the attribute sets the property and writing the property reflects the attribute. **Configuration** attributes, like `loader`, `action` or `placement`, say how the element is built: they are read once when the element upgrades, and writing one afterwards does nothing, because the element does not rebuild itself.
 
-The lifecycle follows from the element's children being its input. `connectedCallback` does not render: it puts the element on the registry's upgrade queue, and the queue waits until the parser is past the element's closing tag. The element then reads its declared attributes, renders, and only after the render does the base apply the observed attributes onto the properties, so every setter runs against a dom that exists. A render that throws leaves the properties shut. Because a render can create further components, the queue drains to a fixed point, and `ftl:ready` fires when it reaches one after `DOMContentLoaded`.
+The lifecycle follows from the element's children being its input. `connectedCallback` does not render: it puts the element on the registry's upgrade queue, and the queue waits until the parser is past the element's closing tag. The element then reads its declared attributes, renders, and only after the render does the base apply the observed attributes onto the properties, so every setter runs against a dom that exists. A render that throws leaves the properties shut. Because a render can create further components, the queue drains to a fixed point, and `ftl:ready` fires when it reaches one after `DOMContentLoaded` and `configure()`.
 
 One registry per page, `ftl.registry`, holds the element definitions, the expression modules, the named components such as loaders and http clients, and the upgrade queue. Definitions made before `configure()` are deferred, so import order never matters.
 
@@ -101,10 +101,10 @@ Render failures are their own shape: a `RenderError` carries one frame per nesti
 Everything it ships is inside a cascade layer, and the order is declared first in the file:
 
 ```css
-@layer ful.theme, ful.components, ful.hidden;
+@layer ful.theme, ful.components, ful-hidden;
 ```
 
-The consequence is the whole override contract: **any rule your page writes outside a layer beats all of ful's, whatever it selects.** A bare `ful-badge { padding: 0 }` wins over the library's `ful-control > ful-badge` although its selector is less specific. A page that layers its own styles decides instead by declaring its layer after ful's.
+The consequence is the whole override contract: **any rule your page writes outside a layer beats all of ful's, whatever it selects.** A bare `ful-badge { padding: 0 }` wins over the library's `ful-control > ful-badge` although its selector is less specific. A page that layers its own styles decides instead by declaring its layer after `ful`, and keeps `[hidden]` hiding by naming `ful-hidden` last in an order statement of its own (see [Theming](20-Theming#your-layers-and-hidden)).
 
 Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `ful-field-error`, rather than class names, so a component that renders the same structure is themed for free. They also hook one custom state: the base marks an element `rendered` when its render completes, and the stylesheet keeps an element invisible until then, so nothing flashes unstyled and nothing appears empty. Colours, spacing and density come from `--ful-*` custom properties, with `light-dark()` handling the dark scheme.
 

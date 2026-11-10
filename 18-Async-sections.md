@@ -43,7 +43,7 @@ The detail carries four things:
 | `section` | the element to put content in |
 | `name` | the section's `data-step`, where it has one |
 | `index` | its zero-based position |
-| `first` | whether this is the section's first answered entry |
+| `first` | true until a delivery of the section has succeeded |
 
 Delivery is yours. The component never assigns the content: you append, prepend or replace inside `detail.section` however you like, which is what lets a delivery keep server-rendered markup that is already there.
 
@@ -70,13 +70,13 @@ The component awaits the union of every answer, and handles four things you woul
 
 **A superseded delivery owns no chrome.** Activate the same section again while the first answer is still in flight and the older one no longer touches the loading state, `aria-busy` or the error. Its content is another matter: whatever the older listener writes into the section still lands, so a listener that can be overtaken guards its own writes, by checking it is still the latest request before writing.
 
-**`first` is spent only by a listened activation.** An activation nobody answered does not consume it, so a listener attached later still sees `first: true` on its first real entry.
+**`first` is spent only by a delivery that succeeded.** An activation nobody answered does not consume it, so a listener attached later still sees `first: true` on its first real entry. Neither does a delivery that failed: the section shows the failure, and the next entry carries `first: true` again, removes the error and delivers, so the guard above retries on its own. While a first delivery is still in flight, a second activation of the same section carries `first: false`, so the guard does not deliver the content twice.
 
 While an answer pends the section carries the `loading` attribute and `aria-busy="true"`, which the stylesheet draws as the ring, and a failure prepends a `.ful-section-error` with the `alert` role to the section, holding the problems' reasons one per line. Those are the hooks for css of your own.
 
 ## Re-entering
 
-`refresh()` fires the same event again, with `first` false from then on. The wizard takes a `data-step` name or the section itself, the tabs an index or the panel itself; a dialog and a drawer take no argument, having one body each.
+`refresh()` fires the same event again, with `first` false once a delivery has succeeded. The wizard takes a `data-step` name or the section itself, the tabs an index or the panel itself; a dialog and a drawer take no argument, having one body each.
 
 ```js
 await tabs.refresh(1);

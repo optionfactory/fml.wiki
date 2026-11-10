@@ -80,7 +80,7 @@ flowchart TD
     C -- yes --> D["slots extracted,<br/>declared attributes read"]
     D --> E["await render({ slots })"]
     E --> E2["the base applies the observed values<br/>to the properties, in declaration order"]
-    E2 --> F{"queue settled<br/>after DOMContentLoaded?"}
+    E2 --> F{"queue settled, after<br/>DOMContentLoaded and configure()?"}
     F -- no --> F
     F -- yes --> G["document receives ftl:ready"]
 ```
@@ -93,7 +93,7 @@ flowchart TD
 
 A render that throws leaves the element half-built: the properties never go live and `rendered` stays unset, so a later attribute write cannot reach setters that assume pieces the failed render never created. See [When a render fails](21-Extending-elements#when-a-render-fails).
 
-When the whole queue has settled after `DOMContentLoaded`, `document` receives **`ftl:ready`**. A failing component does not hold readiness back. [Waiting for elements](21-Extending-elements#waiting-for-elements) lists the calls that await one subtree instead.
+When the whole queue has settled after `DOMContentLoaded` and after `configure()`, `document` receives **`ftl:ready`**. Before `configure()` nothing is defined, so an empty queue says nothing about the page: a page that configures late, awaiting its translations first, gets the event once the elements that call defines have upgraded, and a registry that is never configured is never ready. A failing component does not hold readiness back. [Waiting for elements](21-Extending-elements#waiting-for-elements) lists the calls that await one subtree instead.
 
 ### Knowing when the parser is past an element
 
@@ -129,7 +129,7 @@ flowchart LR
     C -- "no" --> D["settled"]
 ```
 
-`ftl:ready` is that fixed point being reached after `DOMContentLoaded`, not the first batch finishing. A component that fails counts as drained: its rejection belongs to whoever awaited that element, while the page still becomes ready.
+`ftl:ready` is that fixed point being reached after `DOMContentLoaded` and `configure()`, not the first batch finishing. A component that fails counts as drained: its rejection belongs to whoever awaited that element, while the page still becomes ready.
 
 ## Reflection
 
@@ -200,9 +200,9 @@ ftl.registry
 | `defineData(...data)` / `defineOverlay(...data)` | replace / append to the data stack the templates evaluate over, a later entry winning a shared name |
 | `defineMapper(k, v)` | register a custom attribute mapper type |
 | `plugin(p)` | `p.configure(registry)`, which is how ful installs itself |
-| `configure()` | define every deferred element; later `defineElement` calls define immediately |
+| `configure()` | define every deferred element; later `defineElement` calls define immediately. Readiness waits for the first call |
 | `evaluator()` | the `ExpressionEvaluator` holding the current modules and data stack |
-| `ready()` | resolves once this registry's `ftl:ready` has been dispatched; never rejects |
+| `ready()` | resolves once this registry's `ftl:ready` has been dispatched, which needs `configure()` to have been called; never rejects |
 | `whenUpgraded(el)` | the pending upgrade of one element, `undefined` when it is not queued |
 | `pending()` | the elements whose upgrade is still pending, in queue order |
 | `settle(accept)` | waits for the queued upgrades `accept(el)` answers true for, those enqueued meanwhile included, and rejects with the first that failed: what `Rendering.waitFor` is built on |
@@ -218,5 +218,7 @@ Five namespaces on the `ftl` global, each one the dom operations the library its
 - `LightSlots`: `from(el)`, the slot extraction above.
 - `Nodes`: `isParsed(el)`, `waitParsed(el)`, `waitDomContentLoaded(doc)`, `queryChildren(el, sel)`, `queryChildrenAll(el, sel)`.
 - `Rendering`: `waitFor(el)`, `waitForChildren(el)`.
+
+`ftl.BoundedCache` is the small cache behind the parsed expressions and the `Intl` formatters, exposed for a component that memoizes something keyed by author text: `new BoundedCache(max)` holds at most `max` entries, `getOrCompute(key, compute)` answers the cached value or computes and keeps it, and `size` counts the entries. A full cache evicts its oldest entry, by insertion and not by use, and a compute that throws caches nothing.
 
 `Attributes.forward('input-', this, innerInput)` is the convention every ful field uses to let authors address the inner control: `<ful-input input-inputmode="numeric" input-maxlength="10">`. It reaches what the host does not name itself; an attribute the field declares, `placeholder` among them, is set on the host and the prefixed form of it does not survive (see [fields](09-Ful-fields#form-association)).

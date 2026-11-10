@@ -68,7 +68,9 @@ ftl.registry.defineModule('math', {
 <p>{{ #math:sum(1, 5, 3, 65) }}</p>   <!-- 74 -->
 ```
 
-Only templates bound to the registry see its modules: those made with `ftl.Templates.*`, and a component's `this.template()`. A template made with `ftl.Template.*` sees only the modules passed to its factory, and a bound template keeps the modules defined when it was bound, so `defineModule` comes first. A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this`, which is how `Localization` reads the active messages.
+Only templates bound to the registry see its modules: those made with `ftl.Templates.*`, and a component's `this.template()`. A template made with `ftl.Template.*` sees only the modules passed to its factory, and a bound template keeps the modules defined when it was bound, so `defineModule` comes first. A bare `#name(...)` resolves against the whole modules object. Module functions are plain javascript functions: whatever they return is the expression's value, and they run with a proxy over the data stack as `this`, so `this.name` resolves `name` as a bare identifier would, innermost overlay first.
+
+That lookup sees the rows and responses a render pushes, which is wrong for what the page configured once. `this[ftl.Expressions.BOUND](name)` resolves the name in the **bound data** alone: the layers the scope was created with (the registry's `defineData`/`defineOverlay` layers, or the data handed to a `Template.*` factory), the most recent one winning, and never an overlay pushed afterwards by `data-tpl-each`, `data-tpl-with` or `withOverlay`. It is how `Localization` reads the messages and the locale, so no row can supply or replace them.
 
 ## Where expressions run
 

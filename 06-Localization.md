@@ -38,6 +38,8 @@ ftl.registry
 <p>{{ #l10n:failure(error) }}</p>   <!-- the reasons of a Failure, one per line -->
 ```
 
+The module reads `l10n` and `locale` from the data the template is bound to, the registry's overlays here (the most recent one carrying the name wins), or the data handed to a `Template.*` factory. It never reads them from what a render pushes on top: a row of a `data-tpl-each`, a response, a `withOverlay(...)`. A row that happens to carry a field named `l10n` or `locale` still shows as data (`{{ locale }}`), and changes neither the messages nor the formatting. Translations are page source; rows are what arrives later.
+
 `date`, `number` take the same options as the matching `Intl` formatter, honoring the page locale; `bytes` formats with `maximumFractionDigits: 2` and `B`/`KiB`/`MiB`/`GiB` suffixes, a size exactly on a threshold taking the larger unit (1024 is `1KiB`). `failure` reads a value carrying a non-empty `problems` array (an httpc `Failure`) as their reasons, one per line, a blank or missing reason reading as the `failure.no-reason` message; any other value with a `message` reads as that message, anything else as its string form, and `null` or `undefined` as the empty string. It is what the dialog, the drawer, the table and the async sections paint for a rejection, and what a toast shows for a failure.
 
 ## From javascript
@@ -67,7 +69,7 @@ ftl.registry
     .configure();
 ```
 
-The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay together with `locale`, the `language` as given. `language` is matched on its primary subtag, lowercased, so `it-CH` reads the `it` built-ins, and a language with no built-ins of its own reads in english. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message: the keys are [listed below](#built-in-message-keys).
+The overlay is built as `{ ...builtins.en, ...builtins[language], ...translations }`, registered as the `l10n` overlay together with `locale`, the `language` in its canonical form: `IT-it` and the underscore form a server prints, `it_IT`, both publish `it-IT`. An empty `language`, which is what `document.documentElement.lang` answers on a page without the attribute, counts as none given and falls back to the browser's language, then to `en`. A `language` that is no language tag at all throws a `RangeError` from the `Plugin` constructor, where the page configures, rather than from the first number formatted in it. `language` is matched on its primary subtag, so `it-CH` reads the `it` built-ins, and a language with no built-ins of its own reads in english. Built-ins ship for `en`, `it`, `es`, `fr` and cover every ful message: the keys are [listed below](#built-in-message-keys).
 
 External components ship their translations the same way: the page slices the active language out of the component's dictionary and hands it over next to its own keys.
 
@@ -101,7 +103,7 @@ const translations = await (await fetch(`/l10n/${language}/overrides.json`)).jso
 ftl.registry.plugin(new ful.Plugin({ language, translations })).configure();
 ```
 
-Elements are not even defined until `configure()` runs, so nothing upgrades, or renders, ahead of its translations. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
+Elements are not even defined until `configure()` runs, so nothing upgrades, or renders, ahead of its translations, and `ftl:ready` waits with them: it fires once the elements a late `configure()` defines have upgraded. Latency-sensitive pages skip the network and server-render the map inline instead: `translations: window.APP_L10N`.
 
 Bare ftl pages that fetch remotely follow the same rule: await the fetch, then `defineOverlay({ l10n, locale })`, then `configure()`.
 
