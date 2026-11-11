@@ -185,6 +185,33 @@ The rows are all kept in the page: nothing is removed as they scroll out of view
 
 The pages are asked by index, so rows inserted or deleted on the server between two appends shift the next page: a row may show twice, or be skipped. A reload shows the current state again.
 
+## Virtual paging
+
+`paging="virtual"` loads as the rows scroll, like `infinite`, but keeps only three pages in the page: the one in view and one on either side of it. The rows of the other pages are dropped, and an empty space of the height they would take stands in for them, so the scrollbar is sized on the whole result and can be dragged anywhere in it.
+
+```html
+<section style="display: flex; flex-direction: column; height: 70vh">
+    <ful-table class="ful-fill" paging="virtual" src="/api/vessels" autoload page-size="25">…</ful-table>
+</section>
+```
+
+The rows must scroll inside the table, which is what `ful-fill` gives. A table whose rows the page scrolls cannot size its spaces against the viewport: it appends as `paging="infinite"` does and says so in the console.
+
+How the window moves:
+
+- the page next to the window is asked for as soon as the scroll reaches it, so a scroll at reading speed never shows the empty space;
+- a scroll landing farther, a drag of the scrollbar for instance, waits for the scroll to rest and then asks for the page it landed on and its neighbours, skipping the pages in between;
+- the page holding the focus stays in the page while it is within two pages of the window, so a control being typed into is not dropped under the user;
+- a page asked for without `aria-busy`, with the spinner in the status bar, dispatches `load:success` or `load:failure` per page, as an append does. A failed page keeps the rows and offers a retry, and the scroll asks for nothing more until it is used.
+
+The space standing in for a page is sized on the height of the first rows a load shows. Rows of another height, a page of longer texts wrapping onto two lines for instance, make the estimate wrong: the table then keeps the row in view where it is as pages are added or dropped above it, correcting the scroll by whatever the browser's own scroll anchoring did not keep. Where the browser anchors table rows, Chromium for one, nothing is left to correct; Firefox does not anchor them, Safari before scroll anchoring shipped has none, and a container declaring `overflow-anchor: none` opts out.
+
+The column widths are measured on the first rows a load shows and then locked, in proportion to the table, until the next load: pages coming and going do not widen or narrow the columns under the user. A longer text in a later page wraps inside its column, breaking a word if it must.
+
+`reload()` and the reload button ask again for the pages in the page and show them where they are, without moving the scroll or the columns: a row edited in the middle of a long scroll is shown again in place. When the result has shrunk below the window, the table starts over from the first page. A sort, a filter submit, a size change, a `src` or a `method` write start over from the first page, measuring rows and columns again.
+
+The status bar says which rows are in view and of how many (`table.range`). The table carries `aria-rowcount`, counting every row with the header, and each row its `aria-rowindex`, so a screen reader announces where a row sits in the whole result rather than in the page.
+
 ## Filters
 
 ![a filled text filter with its operator and sensitivity buttons](images/filter.png)
@@ -292,7 +319,7 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 ## Theming
 
-The pagination icons, the initial search icon, the empty-state icon and the reload icon of the infinite status bar are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Table.config.reloadIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself: the up arrow by default, which is both the unsorted state (dimmed through `:not([order])`) and `order="asc"`, and the down arrow under `[order="desc"]`. A page drawing its own overrides `mask-image` on those two selectors. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Under `paging="infinite"` the status bar is a `ful-table-status`, holding the count (`[data-ref=count]`), the append spinner, the append failure (`[role=alert]`, with its retry button) and the reload button (`[data-ref=reload]`). Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons, the initial search icon, the empty-state icon and the reload icon of the infinite status bar are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Table.config.reloadIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself: the up arrow by default, which is both the unsorted state (dimmed through `:not([order])`) and `order="asc"`, and the down arrow under `[order="desc"]`. A page drawing its own overrides `mask-image` on those two selectors. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Under `paging="infinite"` the status bar is a `ful-table-status`, holding the count (`[data-ref=count]`), the append spinner, the append failure (`[role=alert]`, with its retry button) and the reload button (`[data-ref=reload]`). Under `paging="virtual"` the spaces standing in for the rows not in the page are the `tbody[data-ref=before]` and `tbody[data-ref=after]` around the rows, and the locked column widths a `colgroup[data-ref=widths]`, under which the table is `table-layout: fixed`. Colors, borders and density follow the shared `--ful-*` custom properties.
 
 A table that should fill a panel instead of growing with its rows carries the `ful-fill` class: it takes the height its container gives it, as a flex item or through a height of its own, scrolls its rows inside that height in both directions, and keeps its filters above and its pagination below in view. The header then sticks to the top of the scrolled rows.
 
