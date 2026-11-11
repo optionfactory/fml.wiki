@@ -394,6 +394,7 @@ A table that loads its rows from a loader, with sorting, pagination and an optio
 |---|---|---|
 | `loader` | `string` | The registered component name the table loads its rows through; loaders:table when absent. |
 | `autoload` | `boolean` | Loads the first page while upgrading, instead of waiting for a reload(). With a filters slot the load goes through the filter form's submit, so its submit listeners shape it as they shape the later loads. The load is not awaited, so a slow or failing loader cannot hold up the page. |
+| `paging` | `string` | infinite replaces the pager with a status bar counting the rows shown, with a reload button, and appends the next page whenever a row of the last half page comes into view; a reload, a sort, a filter submit or a size change starts over from the first page. Anything else, or nothing, pages with ful-pagination. Read once at the upgrade. |
 | `page-size` | `number` | How many rows a page asks the loader for, 10 by default. Stays live: writing it reloads from the first page, a table that has not been asked to load yet only recording it. |
 | `src` | `string` | The url the default loader asks for rows; without it the table loads from an in-memory loader fed through withLoader. Stays live: writing it builds the loader again and reloads from the first page, keeping the sort and the filters. |
 | `method` | `string` | The http method the default loader sends, GET by default. Stays live, as src does. |

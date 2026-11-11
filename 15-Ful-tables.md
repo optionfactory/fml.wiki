@@ -23,7 +23,7 @@
 
 ## Attributes
 
-`loader`, `autoload`, `page-size`, `src`, `method` and the `filters`, `caption`, `empty` and `footer` slots are listed under [`ful-table`](24-Element-reference#ful-table) in the element reference. The table reads a few more with `getAttribute` at the upgrade, which the reference does not list:
+`loader`, `autoload`, `paging`, `page-size`, `src`, `method` and the `filters`, `caption`, `empty` and `footer` slots are listed under [`ful-table`](24-Element-reference#ful-table) in the element reference. The table reads a few more with `getAttribute` at the upgrade, which the reference does not list:
 
 | Attribute | Default | Description |
 |---|---|---|
@@ -156,6 +156,35 @@ Inside a table: paging keeps sort and filters; sorting keeps page and filters (a
 
 Used alone, neither moves itself: a click only asks. The `page:requested` listener shows the page and then calls `pagination.update({ current, total })`, the zero-based page shown and the number of pages, in one repaint (the `current` and `total` properties set one each); the `sort:requested` listener sorts and then sets the sorter's `order` to `detail.value.order`.
 
+## Infinite paging
+
+A table that fills a panel can drop the pager and load as the rows scroll: `paging="infinite"`, read once at the upgrade.
+
+```html
+<section style="display: flex; flex-direction: column; height: 70vh">
+    <ful-table class="ful-fill" paging="infinite" src="/api/vessels" autoload page-size="25">…</ful-table>
+</section>
+```
+
+The first load shows one page, as a paged table does. From then on, whenever a row of the last half page comes into view, the table asks the loader for the following page with the same size, sort and filters and appends its rows. A screen taller than one page fills itself, an append following another until the rows overflow. Appending stops once the rows shown reach the `size` the last answer reported, or an answer carries no rows. The loader is the same one a paged table uses: `load(pageRequest, sortRequest, filterRequest)` answering `{ data, size }`, so an endpoint does not change.
+
+`ful-fill` is what makes this useful: the rows then scroll inside the table and the next page arrives as they reach the bottom of the panel. Without it the page scrolls the rows, and the next page arrives as they reach the bottom of the viewport.
+
+In place of the pager, a status bar under the rows says how many rows of how many are shown (`table.loaded`) and carries a reload button.
+
+Everything that loads starts over from the first page, with the rows scrolled back to the top: `reload()` and the reload button, a sort, a filter submit, a size change, a `src` or `method` write. `reload()` repeats the first page, not the pages appended to it, so a row edited at the bottom of a long scroll is shown again from the top.
+
+An append is not a load the table waits on:
+
+- it runs without `aria-busy`, so the rows already shown are not dimmed; a spinner in the status bar stands in;
+- it dispatches `load:success` and `load:failure` like a load, `detail.pageRequest` naming the appended page, so a listener reacting to new rows hears about the appended ones too;
+- a failed append keeps the rows and shows the error in the status bar with a retry button (`table.retry`), which asks for the same page again; nothing awaits it, so nothing rejects;
+- a load started while an append runs supersedes it: the append's answer adds nothing.
+
+The rows are all kept in the page: nothing is removed as they scroll out of view.
+
+The pages are asked by index, so rows inserted or deleted on the server between two appends shift the next page: a row may show twice, or be skipped. A reload shows the current state again.
+
 ## Filters
 
 ![a filled text filter with its operator and sensitivity buttons](images/filter.png)
@@ -263,7 +292,7 @@ Anything else in the slot, a submit button or a plain input, has no `criterion` 
 
 ## Theming
 
-The pagination icons, the initial search icon and the empty-state icon are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself: the up arrow by default, which is both the unsorted state (dimmed through `:not([order])`) and `order="asc"`, and the down arrow under `[order="desc"]`. A page drawing its own overrides `mask-image` on those two selectors. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Colors, borders and density follow the shared `--ful-*` custom properties.
+The pagination icons, the initial search icon, the empty-state icon and the reload icon of the infinite status bar are `ful-icon` masks named by static config on the classes (`Table.config.searchIcon`, `Table.config.emptyIcon`, `Table.config.reloadIcon`, `Pagination.config`); the sorter arrows are `::before` masks on `ful-sorter` itself: the up arrow by default, which is both the unsorted state (dimmed through `:not([order])`) and `order="asc"`, and the down arrow under `[order="desc"]`. A page drawing its own overrides `mask-image` on those two selectors. The four state panels sit in a `tbody` named by `data-ref`: the initial and the empty panel are `ful-empty`, the loading one a `ful-spinner`, the error one a `div[role=alert]`, and the current page button is `button[aria-current="page"]`. Under `paging="infinite"` the status bar is a `ful-table-status`, holding the count (`[data-ref=count]`), the append spinner, the append failure (`[role=alert]`, with its retry button) and the reload button (`[data-ref=reload]`). Colors, borders and density follow the shared `--ful-*` custom properties.
 
 A table that should fill a panel instead of growing with its rows carries the `ful-fill` class: it takes the height its container gives it, as a flex item or through a height of its own, scrolls its rows inside that height in both directions, and keeps its filters above and its pagination below in view. The header then sticks to the top of the scrolled rows.
 
