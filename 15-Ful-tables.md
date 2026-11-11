@@ -197,6 +197,8 @@ The pages are asked by index, so rows inserted or deleted on the server between 
 
 The rows must scroll inside the table, which is what `ful-fill` gives. A table whose rows the page scrolls cannot size its spaces against the viewport: it appends as `paging="infinite"` does and says so in the console.
 
+A table that loads while it is not laid out, in a tab that is not shown yet for instance, shows its first page and measures nothing: it measures its rows, and asks for the pages its panel has room for, when it is laid out. The same happens when its panel grows taller.
+
 How the window moves:
 
 - the page next to the window is asked for as soon as the scroll reaches it, so a scroll at reading speed never shows the empty space;
