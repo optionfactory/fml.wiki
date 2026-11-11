@@ -331,6 +331,8 @@ A table that should fill a panel instead of growing with its rows carries the `f
 </section>
 ```
 
+The vertical scrollbar of a filling table starts under the header, since the header does not scroll. The table publishes the height of its header on `ful-table-wrapper` as `--ful-table-header-height`, kept current as the header changes height, and the stylesheet insets the scrollbar track by it. Insetting a track means drawing the bar, which is done with the `--ful-scrollbar-*` tokens. Firefox has no way to inset a track: there the bar runs beside the header, in the same colours. A page setting `scrollbar-color` or `scrollbar-width` on `ful-table-wrapper` gets the browser's own bar back, beside the header, in every browser.
+
 It is a class and not the default because a scrolling wrapper becomes what the sticky header sticks to: on a table left to grow, the header follows the page as it scrolls, and a wrapper of its own would stop that. Like every ful rule it sits in a layer, so a page rule of yours giving `ful-table` a `display` of its own outside a layer overrides it.
 
 The header cells are sticky: in a scrolling container they stay at its top while the rows scroll under them, and on a page that scrolls they stay at the top of the viewport. They are painted with `--ful-bg` so the rows do not show through; a table on a surface of another colour sets the background of `ful-table-wrapper thead th` to match. A page with a fixed header of its own offsets them with `inset-block-start` on the same selector.

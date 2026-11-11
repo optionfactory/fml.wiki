@@ -26,7 +26,7 @@ Base palette, defined on `:root`:
 | `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `light-dark(#dc3545, #ea868f)` + derived | the invalid ring and error text |
 | `--ful-error-*` / `--ful-warning-*` | red / amber triads, `light-dark()` pairs like the rest | `ful-errors` banner, `ful-field-warning` |
 | `--ful-dirty-mark-color` | `#ffc107` | the dot on the submit buttons of a form with unsaved edits, kept at 3:1 against `--ful-active-bg` |
-| `--ful-scrollbar-*` | width `12px`, track `--ful-disabled-bg`, thumb `--ful-active-bg` | dropdown scrollbar |
+| `--ful-scrollbar-*` | width `12px`, track `--ful-disabled-bg`, thumb `--ful-active-bg` | dropdown scrollbar, scrollbar of a `ful-fill` table |
 | `--ful-controls-bg/-border-width/-border-radius/-border-color` | alias the base tokens | the control chrome |
 | `--ful-controls-height` | `calc(1.5em + 0.75rem + 2px)` | **density**: every control's height, by default the height of the native date and time inputs, so no control is shrunk to a shorter one |
 | `--ful-backdrop-color` | `rgb(0 0 0 / 50%)` | the dialogs' and drawers' scrim |
