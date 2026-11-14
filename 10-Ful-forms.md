@@ -151,7 +151,7 @@ The two protocols meet here:
 
 The real double-submit guard is not the button state at all: `submit()` drops a call while one is in flight, before anything is extracted or sent.
 
-**Disabled fields.** A field carrying its own `disabled` claim, or living in a disabled `<fieldset>`, is **absent from `values`**: extraction walks `form.elements` and skips anything matching `:disabled`. Only `:disabled` is skipped: a field hidden with `hidden` or css, but enabled, is still in `values` and is submitted. Buttons follow the platform's rule instead of the disabled one, so the submitter contributes its `name` and `value` and no other button does.
+**Disabled fields.** A field carrying its own `disabled` attribute, or living in a disabled `<fieldset>`, is **absent from `values`**: extraction walks `form.elements` and skips anything matching `:disabled`. Only `:disabled` is skipped: a field hidden with `hidden` or css, but enabled, is still in `values` and is submitted. Buttons follow the platform's rule instead of the disabled one, so the submitter contributes its `name` and `value` and no other button does.
 
 **Readonly.** Readonly fields submit normally. Their values extract like anyone else's and only interaction is frozen, so a half-edited readonly field cannot go stale on you.
 

@@ -52,7 +52,7 @@ Twenty-nine elements, in five families:
 | disclosures and navigation | `ful-tooltip`, `ful-dialog`, `ful-drawer`, `ful-menu`, `ful-toasts`, `ful-tabs`, `ful-accordion`, `ful-wizard` | [disclosures](16-Ful-disclosures) |
 | displays and support | `ful-local-date`, `ful-instant`, `ful-dropdown` | [temporals](14-Ful-temporal-inputs), [select](12-Ful-select) |
 
-Every attribute, slot and event of every one of them is in the generated [Element reference](24-Element-reference). The protocols they all share, being the disabled and readonly claims, validation, the `change` event, the structural tags and theming, are in [fields and shared protocols](09-Ful-fields). The reasoning behind them is in [Concepts](02-Concepts).
+Every attribute, slot and event of every one of them is in the generated [Element reference](24-Element-reference). The protocols they all share, being the disabled and readonly states, validation, the `change` event, the structural tags and theming, are in [fields and shared protocols](09-Ful-fields). The reasoning behind them is in [Concepts](02-Concepts).
 
 ## A full example
 

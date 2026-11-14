@@ -18,7 +18,7 @@ Tabs are declared as `<tab>` elements in the `tabs` slot, pairing with the slotl
 
 The rendered tabs are real buttons with a roving tabindex and automatic activation. Arrow keys move and wrap, `Home` and `End` jump to the ends. The visible panel joins the tab order immediately after its tab; hidden panels stay out of it.
 
-`active` is the claim that picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `tabs:change` event carrying `detail.active` and `detail.previous`, except the first, which the element applies when it renders. The event does not bubble: listen on the `ful-tabs` element. The name is its own rather than the fields' `change`, because the panels are the host's children: every native `change` of an input inside them bubbles through the host, and a listener on one name would have to inspect `e.target` to tell the two apart. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
+`active` picks the panel, and it answers to all four of the attribute, the property, a click and a key. It reflects, it clamps to the range, and every move fires a `tabs:change` event carrying `detail.active` and `detail.previous`, except the first, which the element applies when it renders. The event does not bubble: listen on the `ful-tabs` element. The name is its own rather than the fields' `change`, because the panels are the host's children: every native `change` of an input inside them bubbles through the host, and a listener on one name would have to inspect `e.target` to tell the two apart. A panel that already carries an id keeps it, and the tab adopts it rather than minting a new one.
 
 Entering a panel fires [`section:requested`](18-Async-sections) on the tabs, with the panel as `detail.section`, in the generic and `#index` forms, panels having no names. `refresh(index)` or `refresh(panel)` asks again.
 
@@ -45,7 +45,7 @@ Chrome over the native `<details>`/`<summary>` platform. The semantics, the keyb
 </ful-accordion>
 ```
 
-`exclusive` is a live claim, as an attribute or a property. It names the group the platform's own way, so opening one panel closes the others without any script of the library's own.
+`exclusive` is live, as an attribute or a property. It names the group the platform's own way, so opening one panel closes the others without any script of the library's own.
 
 The card rings when its summary holds the focus, and the group is the `ful-accordion-group` tag.
 
@@ -64,7 +64,7 @@ A progress of steps over one-of-N sections.
 </ful-wizard>
 ```
 
-The current step is the `aria-current="step"` claim, carried in lockstep by a step and its section. Which section shows follows that claim alone, so a section that already carries it when the page arrives keeps it: server-rendered state wins. Done steps carry the accent, future ones stay muted but legible.
+The current step is the one marked `aria-current="step"`, carried in lockstep by a step and its section. Which section shows follows that attribute alone, so a section that already carries it when the page arrives keeps it: server-rendered state wins. Done steps carry the accent, future ones stay muted but legible.
 
 ### Moving
 
@@ -74,7 +74,7 @@ The moves resolve when the entered section is painted and reject when its delive
 
 ### Progress shapes
 
-By default the progress shows the current step alone; a counter or any other dressing is the page's own. `progress` picks another shape over the same claims:
+By default the progress shows the current step alone; a counter or any other dressing is the page's own. `progress` picks another shape over the same attributes:
 
 | value | shape |
 |---|---|

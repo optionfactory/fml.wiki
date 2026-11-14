@@ -22,16 +22,16 @@ Both return `[wrapped, abort]`. Calling `abort()` cancels whatever is pending wi
 
 ## Dropping superseded work
 
-Asynchronous work overlaps: a list asks for page 2 and then for page 3 before page 2 answers, and whichever answer arrives last would win. `ful.Claims` makes the last *request* win instead. One `Claims` stands for one contended resource, and each piece of work takes a claim on it before it starts:
+Asynchronous work overlaps: a list asks for page 2 and then for page 3 before page 2 answers, and whichever answer arrives last would win. `ful.Claims` makes the last *request* win instead. One `Claims` stands for one contended resource, and each piece of work starts a generation on it first:
 
 ```js
 #loads = new ful.Claims();
 
 async load(page) {
-    const claim = this.#loads.take();       // supersedes every earlier claim
+    const claim = this.#loads.take();       // makes every earlier generation stale
     const rows = await this.#fetch(page);
     if (claim.stale) {
-        return;                             // a newer load started meanwhile: this answer owns nothing
+        return;                             // a newer load started meanwhile: this answer is dropped
     }
     this.#paint(rows);
 }
@@ -39,10 +39,10 @@ async load(page) {
 
 | call | effect |
 |---|---|
-| `take()` | starts a new generation, superseding every earlier claim, and answers the claim on it |
-| `hold()` | answers a claim on the current generation without superseding anything: work that joins what is running, and that a later `take()` must still detach |
-| `invalidate()` | supersedes every claim without taking one: a hide that ends every pending show |
-| `claim.stale` | `true` once a later `take()` or `invalidate()` superseded the claim |
+| `take()` | starts a new generation, making every earlier one stale, and joins it |
+| `hold()` | joins the current generation without making anything stale: work that runs along with what is running, and that a later `take()` must still detach |
+| `invalidate()` | makes every generation stale without starting one that is held: a hide that ends every pending show |
+| `claim.stale` | `true` once a later `take()` or `invalidate()` started a newer generation |
 
 Ask `stale` after every `await` and before every effect: painting, storing state, dispatching an event, throwing towards a caller. Nothing is cancelled: a fetch in flight still resolves, its outcome is just dropped. Hold one `Claims` per resource rather than per component, so work that contends separately (a dropdown's searches and the labels of an assigned value, in `ful-select`) does not cancel each other.
 

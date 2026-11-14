@@ -1,6 +1,6 @@
 # ful: fields and shared protocols
 
-The field model every `ful-*` field follows: form association, the disabled and readonly claims, the value and its `change` event, validation, implicit submission, and the structural tags the css hooks. Once these are known, an element's behaviour follows from its attribute table alone, which is why the per-element pages list attributes and little else.
+The field model every `ful-*` field follows: form association, the disabled and readonly states, the value and its `change` event, validation, implicit submission, and the structural tags the css hooks. Once these are known, an element's behaviour follows from its attribute table alone, which is why the per-element pages list attributes and little else.
 
 [Extending fields](22-Extending-fields) is the same contract from the other side, for a field you write yourself.
 
@@ -43,35 +43,35 @@ Each field renders its default slot as a real `<label>` (a `<legend>` on a radio
 
 It reaches the attributes the host does not name itself. Where a field declares one of its own, that named attribute is the way to set it and the prefixed form does not survive: the field writes the control's value from its own setter after the forwarding has run, so an `input-placeholder`, `input-step`, `input-min` or `input-max` is overwritten by what the host says, a blank included. Write `placeholder`, `step`, `min` and `max` on the host instead. Those setters exist because the values need handling the raw attribute would skip, `min="+7d"` resolving against the clock and a blank `placeholder` standing in so `:placeholder-shown` can float a label.
 
-## The disabled claim protocol
+## The disabled attribute protocol
 
 `disabled` follows native semantics, exactly:
 
 ```mermaid
 flowchart LR
-    A["disabled attribute on the field<br/>(the author's claim)"] --> C(["claim <b>or</b> ancestry"])
+    A["disabled attribute on the field<br/>(what the author declared)"] --> C(["attribute <b>or</b> ancestry"])
     B["disabled &lt;fieldset&gt; ancestry<br/>(composed by the platform)"] --> C
     C --> D["matches :disabled<br/>control disabled, dimmed styling,<br/>absent from form.values"]
-    A -.->|"reflected by"| E[".disabled property<br/>the claim alone, never the ancestry"]
+    A -.->|"reflected by"| E[".disabled property<br/>the attribute alone, never the ancestry"]
 ```
 
-- the attribute on the field is the author's **claim**, and nothing but the author ever writes it.
-- the effective state is the platform-composed one: claim **or** a disabled `<fieldset>` ancestry, readable as `el.matches(':disabled')`.
-- the `disabled` **property** reflects the claim only, like a native input's: a field disabled solely by its ancestry reads `.disabled === false`: ask `matches(':disabled')` for the effective state.
+- the attribute on the field is what the author **declared**, and nothing but the author ever writes it.
+- the effective state is the platform-composed one: the attribute **or** a disabled `<fieldset>` ancestry, readable as `el.matches(':disabled')`.
+- the `disabled` **property** reflects the attribute only, like a native input's: a field disabled solely by its ancestry reads `.disabled === false`: ask `matches(':disabled')` for the effective state.
 
 The scenarios, as with a native control:
 
 | Scenario | Result |
 |---|---|
-| claim set, no disabled ancestry | disabled: matches `:disabled`, dimmed, absent from `form.values` |
+| attribute set, no disabled ancestry | disabled: matches `:disabled`, dimmed, absent from `form.values` |
 | disabled `<fieldset>` ancestry, at any time | disabled through the ancestry, follows the fieldset back to enabled |
-| claim set before or while the fieldset is disabled, then the fieldset is re-enabled | still disabled: the claim survives, regardless of order |
-| claim released while the ancestry is still disabled | still matches `:disabled` through the ancestry |
+| attribute set before or while the fieldset is disabled, then the fieldset is re-enabled | still disabled: the attribute survives, regardless of order |
+| attribute removed while the ancestry is still disabled | still matches `:disabled` through the ancestry |
 | inside the first `<legend>` of a `<fieldset disabled>` | not disabled: the platform exempts the legend's children |
 
-`readonly` is the same shape. The host attribute is the claim, and it reaches the inner control's native `readOnly` where there is one.
+`readonly` is the same shape. The host attribute is what the author declared, and it reaches the inner control's native `readOnly` where there is one.
 
-Where there is none, because the control has no editable text to protect, as on a checkbox, a radio group, a file field or a filter with menus, the field names a part of its own chrome as the **frozen** piece, and the base refuses gestures inside it while the claim holds: the checkbox does not toggle, the file picker does not open, the filter's menu does not show. The control stays focusable and readable, and the state is announced through `aria-readonly` on whichever element carries a role that accepts it. The value is still extracted either way.
+Where there is none, because the control has no editable text to protect, as on a checkbox, a radio group, a file field or a filter with menus, the field names a part of its own chrome as the **frozen** piece, and the base refuses gestures inside it while the field is readonly: the checkbox does not toggle, the file picker does not open, the filter's menu does not show. The control stays focusable and readable, and the state is announced through `aria-readonly` on whichever element carries a role that accepts it. The value is still extracted either way.
 
 ## The value
 

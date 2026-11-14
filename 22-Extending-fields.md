@@ -1,6 +1,6 @@
 # Extending: your own fields
 
-A *field* is an element that holds a value and belongs in a form. `ful.Field` carries the whole form contract: form association, validity, the error live region, focus delegation, the label chrome, and the `disabled`, `readonly` and `required` claims. A field you write implements one method and its value semantics.
+A *field* is an element that holds a value and belongs in a form. `ful.Field` carries the whole form contract: form association, validity, the error live region, focus delegation, the label chrome, and the `disabled`, `readonly` and `required` attributes. A field you write implements one method and its value semantics.
 
 The field model itself, what a field promises to its form and its author, is explained on [ful fields](09-Ful-fields); this page is how to implement it. Start with [Extending elements](21-Extending-elements) for the element machinery; everything there applies here too.
 
@@ -34,7 +34,7 @@ class InputMonth extends ful.Input {
 ftl.registry.plugin(new ful.Plugin()).defineElement('ful-input-month', InputMonth).configure();
 ```
 
-That is the whole subclass. `value`, `placeholder`, the claims and the slots are inherited; `this._input` is the inner control the base built. This is exactly how `ful-input-local-date` and `ful-input-instant` are written.
+That is the whole subclass. `value`, `placeholder`, `disabled`, `readonly`, `required` and the slots are inherited; `this._input` is the inner control the base built. This is exactly how `ful-input-local-date` and `ful-input-instant` are written.
 
 **Declaration order is application order.** The base's attributes are applied before the subclass's, and within your own list, top to bottom. `ful-input-local-date` declares `['step', 'min', 'max']` so that `step` lands first, and `ful-input-local-time` inherits that list and relies on it, because on a time input the bounds are snapped to the step grid.
 
@@ -118,7 +118,7 @@ class Rating extends ful.Field {
 <ful-rating name="score" stars="5" value="3" required>How did it go?</ful-rating>
 ```
 
-The `control` is the radiogroup, not a star. A star is a `button`, which a label can point `for` at, and a click on the label would then press the first star and set the rating to 1. The radiogroup is not labelable, so the base names it through `aria-labelledby` and a click on the label only focuses it, which its `tabindex="-1"` allows without adding a tab stop. Being the control, it also carries the field's `aria-describedby`, and `also` hands the `disabled` claim on to the star buttons.
+The `control` is the radiogroup, not a star. A star is a `button`, which a label can point `for` at, and a click on the label would then press the first star and set the rating to 1. The radiogroup is not labelable, so the base names it through `aria-labelledby` and a click on the label only focuses it, which its `tabindex="-1"` allows without adding a tab stop. Being the control, it also carries the field's `aria-describedby`, and `also` hands `disabled` on to the star buttons.
 
 The field is themed by the structural tags alone. The control group's border, the focus ring, the required marker, the invalid ring and the error message all come from `ful.css`. Only the stars themselves need css, and it is written against tokens rather than literal colours:
 
@@ -144,20 +144,20 @@ ful-rating [data-star].picked {
 | piece | required | what the base does with it |
 |---|---|---|
 | `fragment` | ✔ | mounted on the host |
-| `control` | ✔ | the focus target; `focus()` forwards to it, and the aria and the claims reach it |
+| `control` | ✔ | the focus target; `focus()` forwards to it, and the aria and the disabled and readonly states reach it |
 | `error` | ✔ | the field's live region; `setCustomValidity` renders into it |
 | `label` | | names the control, with `for` and `id` where it can and `aria-labelledby` where it cannot |
 | `described` | | carries `aria-describedby`, where no single control should |
-| `claims` | | a wrapper the claims act on, instead of the control |
+| `claims` | | a wrapper `disabled` and `readOnly` are written on, instead of the control |
 | `announces` | | the element whose role accepts `aria-readonly` and `aria-required`; `null` for a field whose control has no such role |
-| `freeze` | | for a field with no usable native `readOnly`: the base cancels the default action of clicks inside it while the claim holds |
+| `freeze` | | for a field with no usable native `readOnly`: the base cancels the default action of clicks inside it while the field is readonly |
 | `also` | | further controls that mirror `disabled` and `readOnly` |
 
 Only `fragment`, `control` and `error` are structural. The rest say how *this* field differs from a plain input, and each exists for a reason worth knowing.
 
 **`announces`** exists because roles are picky about which ARIA attributes they accept. `aria-required` on a `<fieldset>` is invalid and gets dropped, so `ful-radio-group` announces on its own host, which carries `radiogroup`. A field whose control accepts neither, like the boolean filter's `<button>`, passes `null` and announces nowhere, rather than emitting an attribute the role refuses.
 
-**`freeze`** exists because `readOnly` is only meaningful on a text control. A rating, a checkbox, a file field or a filter menu has nothing to make read-only. The base installs one capturing click handler on the frozen piece and calls `preventDefault()` on the click while the claim holds, which leaves the control focusable and readable. It does not stop the event, so the field's own click handlers still run: each checks `_interactive()` first, as the rating's does. That is deliberate and it is why this is not `inert`: a readonly field must still be reachable by a screen reader.
+**`freeze`** exists because `readOnly` is only meaningful on a text control. A rating, a checkbox, a file field or a filter menu has nothing to make read-only. The base installs one capturing click handler on the frozen piece and calls `preventDefault()` on the click while the field is readonly, which leaves the control focusable and readable. It does not stop the event, so the field's own click handlers still run: each checks `_interactive()` first, as the rating's does. That is deliberate and it is why this is not `inert`: a readonly field must still be reachable by a screen reader.
 
 **`label`** is wired the way a plain form wires one wherever the platform allows it: the base gives your `control` an id and points the label's `for` at it. That needs `control` to be a labelable element, which means `button`, `input`, `meter`, `output`, `progress`, `select` or `textarea`. A composite control, a `ful-control` carrying `role="radiogroup"` for instance, cannot be the target of a `for`, so the base gives the *label* an id and sets `aria-labelledby` on the control instead, and adds a click handler that focuses it, `aria-labelledby` carrying the name but not the label's click.
 
@@ -222,11 +222,11 @@ async render(conf) {
 
 `super.render` has adopted the fragment by then, so the inner fields are in the document and queued; `waitForChildren` resolves once every element below the host has upgraded, and rejects with the first that failed.
 
-The pieces such a field hands the base are elements it rendered itself, native controls or wrappers of its own, and an inner ful field is not one: the base writes `readOnly` onto the claim pieces, which a ful field does not have, puts `aria-*` on `announces`, whose host role takes none, and names `control` through a label `for`, which would name the inner field's host instead of its control. So a composite built from ful fields wires them this way:
+The pieces such a field hands the base are elements it rendered itself, native controls or wrappers of its own, and an inner ful field is not one: the base writes `readOnly`, which a ful field does not have, onto the pieces the disabled and readonly states are written on, puts `aria-*` on `announces`, whose host role takes none, and names `control` through a label `for`, which would name the inner field's host instead of its control. So a composite built from ful fields wires them this way:
 
 - answer the inner field as `control`: `focus()` forwards to it, and it forwards to its own control;
 - let the inner field render the label, from the slot you pass into it, and answer `label: null` and `announces: null`, so the inner field names and announces its own control;
-- forward the claims in the setters, calling super first so the host keeps its attributes and its `:disabled`:
+- forward `disabled`, `readonly` and `required` in the setters, calling super first so the host keeps its attributes and its `:disabled`:
 
 ```js
 _build({ slots }) {
@@ -264,7 +264,7 @@ if (!this._interactive()) {
 }
 ```
 
-`_interactive()` answers both the effective disabled state, through `matches(':disabled')` so a disabled `<fieldset>` ancestry counts, and the readonly claim. Native controls get this from the platform; your own chrome does not.
+`_interactive()` answers both the effective disabled state, through `matches(':disabled')` so a disabled `<fieldset>` ancestry counts, and the readonly state. Native controls get this from the platform; your own chrome does not.
 
 ## Addressing the inner control
 
@@ -287,7 +287,7 @@ Extending `ful.Field` meets most of these for free. They stay the contract howev
 | `value` | a plain property; `null` when empty |
 | `change` | stop the inner control's native `change`, republish with `_notifyChange()` |
 | validation | `required` announces through the `announces` piece; `setCustomValidity` renders into `error` |
-| claims | the attribute is the author's alone; `freeze`/`claims`/`also` say how your field mirrors them |
+| `disabled`, `readonly`, `required` | each attribute is the author's alone; `freeze`/`claims`/`also` say how your field mirrors them |
 | reset | inherited `formResetCallback` |
 | gesture guards | every chrome handler asks `_interactive()` |
 | focus | inherited: `focus()` forwards to the `control` piece |

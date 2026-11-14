@@ -74,7 +74,7 @@ One registry per page, `ftl.registry`, holds the element definitions, the expres
 
 ## The field model
 
-Every `ful-*` field is a form-associated custom element wrapping a native control, and the **host** is the one element the form sees: the inner control is detached from the form, so the host carries the `name`, appears in `form.elements` and is what extraction reads. `disabled`, `readonly` and `required` are **claims**, the author's attributes that nothing else writes, composed with a disabled `<fieldset>` ancestry the way native controls compose them. Every field answers `null` for an empty `value`, publishes a bubbling `change` with `{ value }` in its detail, and renders its `setCustomValidity` message into its own error region.
+Every `ful-*` field is a form-associated custom element wrapping a native control, and the **host** is the one element the form sees: the inner control is detached from the form, so the host carries the `name`, appears in `form.elements` and is what extraction reads. `disabled`, `readonly` and `required` are **the author's** attributes, which nothing else writes, composed with a disabled `<fieldset>` ancestry the way native controls compose them. Every field answers `null` for an empty `value`, publishes a bubbling `change` with `{ value }` in its detail, and renders its `setCustomValidity` message into its own error region.
 
 [ful fields](09-Ful-fields) is the explanation of that model; [Extending fields](22-Extending-fields) is the same contract from the side of a field you write yourself.
 
@@ -116,7 +116,7 @@ Styles hook **structural tags** such as `ful-control-group`, `ful-affix` and `fu
 | upgrade after parsing | a component's children are its input | nothing renders synchronously on construction; wait with `ftl:ready` or `Rendering.waitFor` |
 | two attribute tiers | most attributes describe how a thing is built, not what it holds | writing a configuration attribute after the upgrade does nothing, on purpose |
 | the host is the one element the form sees | a field must submit exactly once | inner controls carry `form=""`; address them with `input-*` |
-| claims are the author's alone | to match native `disabled` semantics exactly | the property reflects your claim; ask `matches(':disabled')` for the effective state |
+| `disabled`, `readonly` and `required` are the author's alone | to match native `disabled` semantics exactly | the property reflects your attribute; ask `matches(':disabled')` for the effective state |
 | `null` is the empty value | one answer to "nothing here", across every field | never test for `undefined` |
 | problems carry a `context` | server errors belong next to the field that caused them | your endpoint's error shape decides how good your form's errors look |
 | everything ships in a cascade layer | a consumer must be able to override without matching ful's selectors | your unlayered rules always win |

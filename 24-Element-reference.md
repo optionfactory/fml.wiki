@@ -51,7 +51,7 @@ Wraps its content in a form, collects the values of the fields it contains and h
 ## Fields
 
 ### `<ful-input>`
-A labelled text input. Use type to pick any native input type, the keypad types numeric and decimal, or textarea; keep names the characters that survive a keystroke and reject the ones that do not, the caret staying among the survivors, and the uppercase and trim claims shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A labelled text input. Use type to pick any native input type, the keypad types numeric and decimal, or textarea; keep names the characters that survive a keystroke and reject the ones that do not, the caret staying among the survivors, and the uppercase and trim attributes shape the value before it is read; v-type=number decodes the value to a number, blank staying null and a value that does not decode kept as it is, an undeclared type defaulting to number. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -65,7 +65,7 @@ A labelled text input. Use type to pick any native input type, the keypad types 
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The current value. |
@@ -87,14 +87,14 @@ A labelled text input. Use type to pick any native input type, the keypad types 
 | `change` | Fired with the current value when the field is committed. |
 
 ### `<ful-checkbox>`
-A checkbox, or a switch with type="switch". Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A checkbox, or a switch with type="switch". Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
 | `type` | `string` | switch renders the control as a switch rather than a checkbox. The value and the semantics are unchanged. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `boolean` | Checked when the attribute is the string true. |
@@ -113,7 +113,7 @@ A checkbox, or a switch with type="switch". Disabled follows native semantics: t
 | `change` | Fired with the new checked state when the box or its label is clicked. |
 
 ### `<ful-radio-group>`
-A group of radios, declared as ful-radio children. With type="boolean" the value is a real boolean. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A group of radios, declared as ful-radio children. With type="boolean" the value is a real boolean. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -121,7 +121,7 @@ A group of radios, declared as ful-radio children. With type="boolean" the value
 |---|---|---|
 | `name` | `string` | The name the radio inputs share, which is what makes them one group. Generated when absent, so a group only needs it to be addressed from outside. |
 | `type` | `string` | boolean maps the two declared radios onto true and false rather than onto their own values. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The value of the selected radio. |
@@ -141,7 +141,7 @@ A group of radios, declared as ful-radio children. With type="boolean" the value
 | `change` | Fired with the value of the selected radio. |
 
 ### `<ful-select>`
-A combobox backed by a loader that acts like a select: the field mirrors the label of a single selection, clicking anywhere on it toggles the dropdown, which opens highlighting the current selection, and Home, End, PageUp, PageDown and Alt+arrows navigate it. A multiple selection renders as ful-badge chips. Without src the slotted options are the vocabulary; with src the options are fetched once (method, POST by default, preload fetching them while upgrading, revision caching them in local storage) or asked per query under mode=chunked, the response shaped through the k-expr/l-expr/d-expr/m-expr expressions or a response-mapper component, and every key coerced as k-type declares. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A combobox backed by a loader that acts like a select: the field mirrors the label of a single selection, clicking anywhere on it toggles the dropdown, which opens highlighting the current selection, and Home, End, PageUp, PageDown and Alt+arrows navigate it. A multiple selection renders as ful-badge chips. Without src the slotted options are the vocabulary; with src the options are fetched once (method, POST by default, preload fetching them while upgrading, revision caching them in local storage) or asked per query under mode=chunked, the response shaped through the k-expr/l-expr/d-expr/m-expr expressions or a response-mapper component, and every key coerced as k-type declares. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -160,7 +160,7 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `response-mapper` | `string` | The registered component name that turns a response into { key, label, metadata } entries. The k-expr/l-expr pair takes precedence; without either, the response is read as positional rows. |
 | `page-size` | `string` | Under mode=paged, the rows asked per page, 25 when absent: the search sends page (from 0) and size, and the dropdown asks for the next page as its rows are scrolled to the end, up to 200 rows. |
 | `t-expr` | `string` | Under mode=chunked or mode=paged, the expression yielding how many rows match the query, evaluated against the response body; size by default under mode=paged. When the dropdown lists fewer, it tells how many it shows of how many and to type to narrow down. An answer that is not a number counts as unknown. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The selected keys, comma separated, whether or not the select is multiple. A key given here is trimmed and cannot contain a comma; assign such a key through the property instead. The property answers a key for a single select and an array for a multiple one. A single select reads a present but empty attribute as the empty key, the one an <option value=""> carries, where an absent attribute means no selection; a multiple select reads it as no keys. |
@@ -202,7 +202,7 @@ The options popup of a ful-select, with a localized no-results message when the 
 | `change` | Fired with the option that was picked. |
 
 ### `<ful-input-file>`
-A file input with an optional dropzone and a list of the selected files, enforcing the size and count limits it declares; the no-input claim takes the picker control out of sight, the dropzone and the item list carrying the field alone. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A file input with an optional dropzone and a list of the selected files, enforcing the size and count limits it declares; the no-input attribute takes the picker control out of sight, the dropzone and the item list carrying the field alone. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -216,7 +216,7 @@ A file input with an optional dropzone and a list of the selected files, enforci
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | Only an empty value is honoured, to clear the selection: file inputs cannot be filled programmatically. |
@@ -249,7 +249,7 @@ A file input with an optional dropzone and a list of the selected files, enforci
 ## Temporal
 
 ### `<ful-input-local-date>`
-A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3y. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3y. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -263,7 +263,7 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The current value. |
@@ -288,7 +288,7 @@ A date input. Its bounds accept a date, now, or an offset such as +1d, -2m or +3
 | `change` | Fired with the current date. |
 
 ### `<ful-input-local-time>`
-A time input. Its bounds accept a time, now, or an hour or minute offset, snapped to the step grid. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A time input. Its bounds accept a time, now, or an hour or minute offset, snapped to the step grid. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -302,7 +302,7 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The current value. |
@@ -327,7 +327,7 @@ A time input. Its bounds accept a time, now, or an hour or minute offset, snappe
 | `change` | Fired with the current time. |
 
 ### `<ful-input-instant>`
-A datetime input whose value is read and written as an ISO instant. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A datetime input whose value is read and written as an ISO instant. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -341,7 +341,7 @@ A datetime input whose value is read and written as an ISO instant. Disabled fol
 | `trim` | `boolean` | Trims the value on the way out, leaving what was typed alone. |
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | The current value. |
@@ -388,7 +388,7 @@ Formats the ISO instant in its content in the locale and timezone of the page or
 ## Tables
 
 ### `<ful-table>`
-A table that loads its rows from a loader, with sorting, pagination and an optional filter form. Its columns are declared in a schema slot; the rows come from src (method, GET by default) through the loader named by loader (loaders:table by default), page-size rows a page (10 by default), the first one loading on upgrade under the autoload claim.
+A table that loads its rows from a loader, with sorting, pagination and an optional filter form. Its columns are declared in a schema slot; the rows come from src (method, GET by default) through the loader named by loader (loaders:table by default), page-size rows a page (10 by default), the first one loading on upgrade under the autoload attribute.
 
 **Attributes**
 
@@ -453,7 +453,7 @@ The sort control rendered in a ful-table header, focusable and activated by Ente
 ## Filters
 
 ### `<ful-filter-text>`
-A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH and a case sensitivity. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH and a case sensitivity. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -469,7 +469,7 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
 | `sensitivity` | `string` | Fixes the case sensitivity for the element's life, on the operator's terms: the button leaves and every tuple carries it. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | JSON tuple of the operator, the sensitivity and the text. |
@@ -493,7 +493,7 @@ A ful-table filter over text, with an operator such as CONTAINS or STARTS_WITH a
 | `change` | Fired with the whole tuple, or undefined when the filter is empty. |
 
 ### `<ful-filter-number>`
-A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -508,7 +508,7 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | JSON tuple of the operator and its bound(s). |
@@ -531,13 +531,13 @@ A ful-table filter over numbers, with an operator such as GTE or BETWEEN. Disabl
 | `change` | Fired with the whole tuple, or undefined when the filter is incomplete. |
 
 ### `<ful-filter-boolean>`
-A ful-table filter over booleans, with the EQ or NEQ operator and a yes/no menu carrying the true and false tokens, plus an any entry that contributes nothing. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A ful-table filter over booleans, with the EQ or NEQ operator and a yes/no menu carrying the true and false tokens, plus an any entry that contributes nothing. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | JSON tuple of the operator and the token. |
@@ -559,7 +559,7 @@ A ful-table filter over booleans, with the EQ or NEQ operator and a yes/no menu 
 | `change` | Fired with the whole tuple, or undefined when nothing is picked. |
 
 ### `<ful-filter-local-date>`
-A ful-table filter over a date, with an operator and one or two bounds. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A ful-table filter over a date, with an operator and one or two bounds. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -574,7 +574,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | JSON tuple of the operator and its bounds, for example ["BETWEEN", from, to]. |
@@ -597,7 +597,7 @@ A ful-table filter over a date, with an operator and one or two bounds. Disabled
 | `change` | Fired with the whole tuple, or undefined when the filter is incomplete. |
 
 ### `<ful-filter-instant>`
-A ful-table filter over an instant, with an operator and one or two bounds. Disabled follows native semantics: the attribute is the field's own claim, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the claim only.
+A ful-table filter over an instant, with an operator and one or two bounds. Disabled follows native semantics: the attribute is what the author declared, honored together with a disabled fieldset ancestry through :disabled, while the property reflects the attribute only.
 
 **Attributes**
 
@@ -612,7 +612,7 @@ A ful-table filter over an instant, with an operator and one or two bounds. Disa
 | `unsigned` | `boolean` | Refuses the leading minus a numeric or decimal field otherwise takes. It narrows the type's own filter rather than replacing it, so a decimal still keeps one separator and still answers with a dot. Meaningless on any other type, where the sign is the native control's business, and a declared keep or reject still outranks it. |
 | `autocomplete` | `string` | The autofill token the browser classifies the control by, one of the names the html autocomplete grammar defines (name, given-name, street-address, postal-code, one-time-code, off, ...). It is set on the control itself because the control carries form="", which leaves it without a form owner to inherit a form-wide setting from. Read once at the upgrade. A value outside the grammar reads as on, so an identifier of your own does not switch autofill off. |
 | `operator` | `string` | Fixes the operator for the element's life: no menu and no button render, and every tuple carries it. The plural is the menu's whitelist; declaring both warns, the singular winning, and an unknown name warns and pins the filter's default. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | JSON tuple of the operator and its bounds, for example ["BETWEEN", from, to]. |
@@ -655,7 +655,7 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 | `page-size` | `string` | Under mode=paged, the rows asked per page, 25 when absent: the search sends page (from 0) and size, and the dropdown asks for the next page as its rows are scrolled to the end, up to 200 rows. |
 | `t-expr` | `string` | Under mode=chunked or mode=paged, the expression yielding how many rows match the query, evaluated against the response body; size by default under mode=paged. When the dropdown lists fewer, it tells how many it shows of how many and to type to narrow down. An answer that is not a number counts as unknown. |
 | `operator` | `string` | A fixed operator sent in front of the chosen keys, for the field a compare reads rather than a set: absent the value is the bare array an InEnum or an InList takes, present it is [operator, ...keys]. No menu is rendered either way, the operator being the author naming the server's comparison rather than a choice offered to whoever is filtering. The criterion reports it, so a chip can show it. |
-| `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
+| `disabled` | `boolean` | The field's own disabled attribute: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the attribute only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
 | `value` | `string` | Comma separated list of the selected keys. Empty contributes nothing, so the table drops the filter rather than sending an empty set. |
@@ -798,7 +798,7 @@ A tab panel: one visible panel at a time, announced through the tab pattern (a t
 | `section:requested` | Fired by the component when one of its sections is entered (bubbling): the generic type of the family, joined by section:requested:#index and by section:requested:name when the section carries a data-step. Answer through AsyncEvents.asyncOn with the section's delivery; the component awaits the answers under its loading chrome, and a failed delivery paints the section's problems. |
 
 ### `<ful-accordion>`
-An accordion over native details/summary disclosures: the platform carries the semantics, the keyboard and the toggling, the chrome paints the group (anchored on the ful-accordion-group style-only tag). With the exclusive claim the render assigns one shared name to every panel, which is the platform's own exclusive grouping: opening one closes the others.
+An accordion over native details/summary disclosures: the platform carries the semantics, the keyboard and the toggling, the chrome paints the group (anchored on the ful-accordion-group style-only tag). With the exclusive attribute the render assigns one shared name to every panel, which is the platform's own exclusive grouping: opening one closes the others.
 
 **Attributes**
 
@@ -813,13 +813,13 @@ An accordion over native details/summary disclosures: the platform carries the s
 | *(default)* | The native details/summary disclosures, one per panel, rendered inside the group. |
 
 ### `<ful-wizard>`
-A wizard: a progress of steps over one-of-N sections. The steps are declared as step elements in the steps slot, the sections as the slotless children, paired in order; each section may carry a data-step name, which is what move() answers to, next() and prev() walk the neighbors, and the current step is the aria-current=step claim carried in lockstep by the step and its section, so the chrome, including which section is shown, follows the claim alone. Each move answers with a wizard:change event.
+A wizard: a progress of steps over one-of-N sections. The steps are declared as step elements in the steps slot, the sections as the slotless children, paired in order; each section may carry a data-step name, which is what move() answers to, next() and prev() walk the neighbors, and the current step is the aria-current=step attribute carried in lockstep by the step and its section, so the chrome, including which section is shown, follows that attribute alone. Each move answers with a wizard:change event.
 
 **Attributes**
 
 | attribute | type | meaning |
 |---|---|---|
-| `progress` | `string` | picks the progress chrome's shape over the same claims: the default shows the current step alone (any counter or dressing is the page's own), timeline the full timeline, dots a done/current/future strip, none leaves the chrome to the page. |
+| `progress` | `string` | picks the progress chrome's shape over the same aria-current attributes: the default shows the current step alone (any counter or dressing is the page's own), timeline the full timeline, dots a done/current/future strip, none leaves the chrome to the page. |
 
 **Slots**
 

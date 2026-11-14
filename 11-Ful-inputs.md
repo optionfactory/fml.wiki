@@ -2,7 +2,7 @@
 
 The text-like fields: `ful-input` (and its textarea flavor), `ful-checkbox`, `ful-radio-group`. For files see [files](13-Ful-files), for dates and times [temporals](14-Ful-temporal-inputs), for combos [select](12-Ful-select).
 
-All three share the [protocols every field follows](09-Ful-fields): `disabled` claims, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding; Enter submits the surrounding form from all three (a textarea takes the newline instead, see [Enter submits the form](09-Ful-fields#enter-submits-the-form)).
+All three share the [protocols every field follows](09-Ful-fields): `disabled`, `readonly`, `required` → `aria-required`, `setCustomValidity`, `change` events with `{ value }` details, `input-*` forwarding; Enter submits the surrounding form from all three (a textarea takes the newline instead, see [Enter submits the form](09-Ful-fields#enter-submits-the-form)).
 
 ## ful-input
 

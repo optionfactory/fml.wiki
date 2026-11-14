@@ -44,7 +44,7 @@ The wiki has three entry points, depending on what you are doing.
 ### ful: the component library
 
 - [Getting started](08-Ful-getting-started): the plugin, a first form, the elements ful ships.
-- [Fields and shared protocols](09-Ful-fields): the field model: form association, the claims, the value and `change`, Enter, validation, the structural tags.
+- [Fields and shared protocols](09-Ful-fields): the field model: form association, the disabled and readonly states, the value and `change`, Enter, validation, the structural tags.
 - [Forms](10-Ful-forms): `ful-form`: the submission pipeline, `values`, error routing.
 - [Inputs](11-Ful-inputs): `ful-input`, `ful-checkbox`, `ful-radio-group`.
 - [Select](12-Ful-select): loaders, multiple selection, keyboard, remote data.

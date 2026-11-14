@@ -160,7 +160,7 @@ This matters most where the value is text somebody typed rather than a key from 
 
 `multiple` switches to chips: the value is an array of keys (comma-separated in the attribute), each selected key a `ful-badge` before the input, removable in place; chips that do not fit on one line wrap onto more, the control growing with them. The open dropdown marks the options already picked, with a `picked` attribute and `aria-selected="true"`. `item-list` renders the selection as a `ful-item-list` under the field in place of the chips, which it hides. An empty multiple select submits `[]`.
 
-With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either claim, both refusing the gesture behind it.
+With `item-list`, a **readonly** select is its list: the control group goes, the value being fixed and the rows already carrying it. A **disabled** one keeps its control, dimmed, disabled saying the control is unavailable rather than absent. The remove button on each row goes under either attribute, both refusing the gesture behind it.
 
 A `<template slot="items">` reshapes each item-list entry over the `entries` overlay the stock chip renders from: each entry is a `{ key, label, metadata }` object, the same vocabulary the `change` detail speaks, and the remove button keeps its wiring.
 
@@ -209,7 +209,7 @@ is unaffected: the query the loader is asked for is empty until you type, which
 is a separate thing from the text on screen. A multiple select keeps its box
 empty by design, so leaving one never clears its chips.
 
-A `disabled` or `readonly` claim landing while the dropdown is open closes it and drops the pending search. The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
+A `disabled` or `readonly` attribute set while the dropdown is open closes it and drops the pending search. The highlighted option is announced through `aria-activedescendant`; opening highlights the current selection; empty results announce a localized "No results" with no empty listbox exposed.
 
 An entry whose `metadata.disabled` is truthy is refused: its row carries `aria-disabled`, `metadata.reason` rides as the row's `title`, the arrows, `Home`/`End` and the page walk step past it, opening highlights the first enabled row, and a click on it, or `Enter` on it while it is highlighted, changes nothing. A tree picker reads better with the invalid parents greyed in place than with them quietly missing from the list, and both fields are in the [dropdown template](#the-dropdown-template)'s scope, so a custom row renders them however it likes. A picked key the vocabulary still carries keeps its place: assigning a disabled key through the property stays your call.
 

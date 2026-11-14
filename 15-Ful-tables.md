@@ -299,7 +299,7 @@ form.addEventListener('submit:success', paint);
 
 Paint on `submit:success` rather than on `change` wherever the chips sit beside a
 table. A filter is an input, so Enter submits it, and the table reloads on that
-event and no other. Chips painted on `change` claim a filter the table has not
+event and no other. Chips painted on `change` show a filter the table has not
 applied yet.
 
 The autoload submits the filter form too, so the same listener paints the chips of

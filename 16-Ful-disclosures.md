@@ -174,7 +174,7 @@ const body = await dialog.update(async () => {
 });
 ```
 
-It resolves with the body, already in the document, which is where you wire what you just rendered. Overlapping updates claim the opening, so a superseded delivery paints nothing, and its call resolves `null` rather than handing over the body the newer call filled. The title stays the `header` attribute, so what the call owns is the body.
+It resolves with the body, already in the document, which is where you wire what you just rendered. A later update supersedes one still loading, so the superseded delivery paints nothing, and its call resolves `null` rather than handing over the body the newer call filled. The title stays the `header` attribute, so what the call owns is the body.
 
 ### Closing on a save
 
