@@ -48,7 +48,7 @@ The template renders once over the whole selection, with `files` bound to the li
             <ful-icon data-tpl-if="!file.type.startsWith('image/')" name="inbox"></ful-icon>
             <span>{{ file.name }}</span>
             <small>{{ #l10n:bytes(file.size) }}</small>
-            <button type="button" data-tpl-aria-label="#l10n:t('files.remove')">
+            <button type="button" data-ref="remove" data-tpl-aria-label="#l10n:t('files.remove')">
                 <ful-icon name="x-lg" aria-hidden="true"></ful-icon>
             </button>
         </ful-item>
@@ -61,7 +61,7 @@ The template renders once over the whole selection, with `files` bound to the li
 Two things your template must keep, and one it gets for free:
 
 - **one `ful-item` per file**, rendered as direct children of the item list in the order of the files, since the field matches an item back to its file by its position.
-- **a `<button>` per item**, which the field's own click handler treats as the remove control. You do not wire it.
+- **a `<button data-ref="remove">` per item**, which the field's own click handler treats as the remove control. You do not wire it. Any other button in the item acts for itself: the remove gesture is the marker, not button-ness.
 - the registry's modules resolve inside the template, so `#l10n:bytes` and `#l10n:t` work exactly as in the stock row.
 
 Because the whole `File` is in scope, anything a `File` carries is reachable, `type` and `size` included, and `file.type.startsWith('image/')` evaluates because the expression language allows method calls on data.
