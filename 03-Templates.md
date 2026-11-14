@@ -183,6 +183,12 @@ Special values:
 | `null` / `undefined` | attribute left untouched (a value already present in the markup stays; `false` is what removes it) |
 | anything else | `setAttribute(name, String(value))` |
 
+The attribute name reaches `setAttribute` lower-cased, as the html parser wrote it: `data-tpl-aria-label` binds `aria-label`, and `data-tpl-view-box` binds `view-box`, not the camelCase `viewBox` an SVG element needs. Bind case-sensitive SVG attribute names through [`data-tpl-attr-append`](#data-tpl-class-append--data-tpl-attr-append), which sets the name it is given as it is given:
+
+```html
+<svg data-tpl-attr-append="[['viewBox', icon.box]]"><path data-tpl-d="icon.path"></path></svg>
+```
+
 ## Errors
 
 A failing expression throws `ftl.RenderError`: the thrown error names the node it failed on at `e.node`, the live node in the fragment being built, and a failure inside a nested render chains its inner frames through `cause`. One render never fails silently:
