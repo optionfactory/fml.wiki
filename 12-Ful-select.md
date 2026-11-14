@@ -41,7 +41,7 @@ A chunked endpoint that answers the first few matches leaves the list cut short,
 The dropdown opens on the first page. When its rows are scrolled to the end it asks for the next page and appends it, while more match, up to 200 rows. There it stops and says, under the rows, how many it shows of how many match and to type to narrow them down: in a select nobody scrolls through thousands of entries, they type. Typing starts again from the first page.
 
 - `page-size` sets the rows per page, 25 when absent.
-- `d-expr` and `t-expr` read another response shape: `d-expr="rows" t-expr="count.matching"` takes the rows from `rows` and the number of matches from `count.matching`. Without a total (an answer that is not a number), another page is asked for as long as the last one came back full, and the hint at 200 says only that more match.
+- `d-expr` and `t-expr` read another response shape: with `k-expr` and `l-expr`, `d-expr="rows"` takes the rows from `rows` (`d-expr` engages only with both of them, like the expression mapping itself); `t-expr="count.matching"` reads the number of matches on its own. Without a total (an answer that is not a number), another page is asked for as long as the last one came back full, and the hint at 200 says only that more match.
 - `t-expr` also works under `mode="chunked"`, which never asks for a page: the dropdown then says how many match when the endpoint answers fewer.
 - A key lookup sends `k` as in chunked mode, without a page.
 
