@@ -216,7 +216,7 @@ ftl.registry
 
 Only a template bound to the registry sees its modules: one made with `ftl.Templates.*`, or a component's `this.template()`. A template made with `ftl.Template.*` has only the modules passed to its factory, and a template takes the modules defined at the moment it is bound, so define them first.
 
-There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` registers itself the same way, which is where `#l10n:t('key', {'count': 3})` comes from. See [Localization](06-Localization).
+There is no `eval` anywhere: expressions are parsed by a grammar and interpreted. `Localization` reaches templates the same way, which is where `#l10n:t('key', {'count': 3})` comes from: on a ful page the plugin registers it for you, on a bare ftl page you register it yourself, as `defineModule('l10n', ftl.Localization)`. See [Localization](06-Localization).
 
 ## Browser support
 
