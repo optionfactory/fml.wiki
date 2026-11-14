@@ -23,6 +23,7 @@ Base palette, defined on `:root`:
 | `--ful-accent-ink` | the accent in light; in dark, the accent mixed 45% toward white (55% accent, 45% white) | the accent **as text**: ghost outlines, done steps, success toasts, hover chips |
 | `--ful-muted-color` | `light-dark(#495057, #adb5bd)` | muted ink (resting tabs, quiet labels) |
 | `--ful-focus-border-color` / `--ful-focus-box-shadow` | derived from `--ful-active-bg` via `color-mix` | the focus ring |
+| `--ful-focus-outline` | `0`, `auto` under `forced-colors: active` | the outline of what holds the focus: forced colors drop the ring's shadow, so the outline stands in for it |
 | `--ful-invalid-color` / `--ful-invalid-border-color` / `--ful-invalid-box-shadow` | `light-dark(#dc3545, #ea868f)` + derived | the invalid ring and error text |
 | `--ful-error-*` / `--ful-warning-*` | red / amber triads, `light-dark()` pairs like the rest | `ful-errors` banner, `ful-field-warning` |
 | `--ful-dirty-mark-color` | `#ffc107` | the dot on the submit buttons of a form with unsaved edits, kept at 3:1 against `--ful-active-bg` |
