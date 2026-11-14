@@ -1,6 +1,6 @@
 # Navigation: tabs, accordion, wizard
 
-Three ways to show one section at a time. All three take their structure from the markup you write, keep the platform's own keyboard behaviour, and can fill their sections on demand through the [async section](18-Async-sections) protocol.
+Three ways to show one section at a time. All three take their structure from the markup you write and keep the platform's own keyboard behaviour. Tabs and wizard can fill their sections on demand through the [async section](18-Async-sections) protocol; the accordion is pure chrome over `<details>` and holds what you write in it.
 
 ## ful-tabs
 
