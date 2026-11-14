@@ -121,7 +121,7 @@ Builder methods (all chainable): `headers(hs)`, `header(k, v)`, `params(ps)`, `p
 
 | Method | Resolves | Rejects |
 |---|---|---|
-| `exchange()` | the raw `Response`, any status | a transport failure → `HttpClientError` with `CONNECTION_PROBLEM`; whatever an interceptor throws |
+| `exchange()` | the raw `Response`, any status | a transport failure → `HttpClientError` with `CONNECTION_PROBLEM`; an abort by the request's signal → `HttpClientError` with `REQUEST_ABORTED`; whatever an interceptor throws |
 | `fetch()` | the `Response` when `response.ok` | non-2xx → `HttpClientError` |
 | `fetchText()` / `fetchJson()` / `fetchBlob()` / `fetchArrayBuffer()` | decoded body; `fetchJson()` yields `null` on a 204 | non-2xx → `HttpClientError`; malformed body → `UNMARSHALING_PROBLEM` |
 
@@ -157,11 +157,12 @@ Failures that never reached a status get `status: 0` and a type that says where 
 
 | type | raised when |
 |---|---|
-| `CONNECTION_PROBLEM` | the transport itself refused to deliver, meaning `fetch` rejected. This is the only place it is raised, at the bottom of the chain. It covers every `fetch` rejection, a caller's abort and an invalid request included; the error's `cause` is what `fetch` rejected with, and its `name` tells them apart: `AbortError` for an abort, `TimeoutError` for `AbortSignal.timeout`, `TypeError` for a network failure or a request `fetch` refused (an abort with a reason of your own rejects with that reason) |
+| `CONNECTION_PROBLEM` | the transport itself refused to deliver, meaning `fetch` rejected without the request's signal having aborted it. This is the only place it is raised, at the bottom of the chain. The error's `cause` is what `fetch` rejected with: a `TypeError` for a network failure or a request `fetch` refused |
+| `REQUEST_ABORTED` | `fetch` rejected and the `signal` passed in the request's options had aborted: the caller, or a timeout the caller set, stopped the request. Raised at the bottom of the chain too. The error's `cause` is what the signal aborted with, and its `name` tells the cases apart: `AbortError` for an abort, `TimeoutError` for `AbortSignal.timeout` (an abort with a reason of your own carries that reason) |
 | `UNMARSHALING_PROBLEM` | the response arrived and its body could not be decoded as the type asked for |
 | `UNEXPECTED_PROBLEM` | anything else thrown inside the chain: an interceptor's own bug, a mapper that blew up |
 
-The reason the last two are distinct from the first is diagnosis: a `CONNECTION_PROBLEM` is `fetch` refusing to deliver, whether for the network, an abort or an invalid request (its `cause` says which), an `UNEXPECTED_PROBLEM` is your code, and telling them apart in a report matters. A `Failure` thrown by an interceptor deliberately, to short-circuit the call, reaches the caller untouched with the type it was given.
+The reason these are distinct is diagnosis: a `CONNECTION_PROBLEM` is `fetch` refusing to deliver, for the network or an invalid request (its `cause` says which), a `REQUEST_ABORTED` is the page stopping its own request, which is usually nothing to report, an `UNEXPECTED_PROBLEM` is your code, and telling them apart in a report matters. A `Failure` thrown by an interceptor deliberately, to short-circuit the call, reaches the caller untouched with the type it was given.
 
 Whatever happens, the `fetch*` family rejects with a `Failure`, so a caller reading `problems` never has to check the shape first.
 

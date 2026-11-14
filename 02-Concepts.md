@@ -90,7 +90,7 @@ flowchart TD
     form -->|"context names nothing"| banner["ful-errors banner"]
 ```
 
-A `problem`'s `context` is a field name, which is what lets a form route each message to the input it belongs to rather than showing every message in one banner. On the transport side the vocabulary is narrow and deliberate: `CONNECTION_PROBLEM` means the transport refused to deliver, `UNEXPECTED_PROBLEM` means code in the request chain threw, `UNMARSHALING_PROBLEM` means the response body could not be read as the requested type, `GENERIC_PROBLEM` carries a served status whose body did not match the contract.
+A `problem`'s `context` is a field name, which is what lets a form route each message to the input it belongs to rather than showing every message in one banner. On the transport side the vocabulary is narrow and deliberate: `CONNECTION_PROBLEM` means the transport refused to deliver, `REQUEST_ABORTED` means the request's own signal aborted it, `UNEXPECTED_PROBLEM` means code in the request chain threw, `UNMARSHALING_PROBLEM` means the response body could not be read as the requested type, `GENERIC_PROBLEM` carries a served status whose body did not match the contract.
 
 Render failures are their own shape: a `RenderError` carries one frame per nesting level, each naming the directive, its expression and the node's open tag, chained through `cause` from the outermost nesting down to the expression that failed. [When a render fails](21-Extending-elements#when-a-render-fails) shows a chain and what each frame carries.
 
