@@ -54,6 +54,7 @@ sequenceDiagram
 | `exact(...keys)` | the entries for those keys. Used to label a value assigned without going through the list; a key it leaves out is dropped from the selection |
 | `prefetch()` | optional. Warm the vocabulary if you can. The select calls it at the upgrade without waiting for it, so the field paints first, and awaits it in `reload()` |
 | `invalidate()` | optional. Drop whatever you cache, so the next question fetches again. `select.reload()` calls it, and does nothing when your loader does not have it |
+| `page(needle, page)` | optional. One page of the entries matching the typed text, page 0 first, as `{ entries, total, more }`: `total` is how many match, or `null` when unknown, and `more` says whether another page follows. When your loader has it, the select calls it in place of `load` and asks for the next page each time the rows are scrolled to the end, up to 200 rows |
 
 An entry whose `metadata.disabled` is truthy is shown and cannot be picked, with `metadata.reason`, when present, as the row's title.
 

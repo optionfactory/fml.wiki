@@ -150,14 +150,16 @@ A combobox backed by a loader that acts like a select: the field mirrors the lab
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
 | `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
-| `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
+| `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold; paged asks it per query a page at a time, as a ful-table does, loading the next page as the rows are scrolled to the end. |
 | `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
 | `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
 | `k-expr` | `string` | The expression yielding an option's key, evaluated against each row of the response. Set it together with l-expr to shape a response without a mapper component. |
 | `l-expr` | `string` | The expression yielding an option's label, evaluated against each row of the response. |
-| `d-expr` | `string` | The expression yielding the rows from the response body; the body itself when absent. |
+| `d-expr` | `string` | The expression yielding the rows from the response body; when absent, data under mode=paged and the body itself otherwise. |
 | `m-expr` | `string` | The expression yielding an option's metadata, evaluated against each row; the whole row when absent. |
 | `response-mapper` | `string` | The registered component name that turns a response into { key, label, metadata } entries. The k-expr/l-expr pair takes precedence; without either, the response is read as positional rows. |
+| `page-size` | `string` | Under mode=paged, the rows asked per page, 25 when absent: the search sends page (from 0) and size, and the dropdown asks for the next page as its rows are scrolled to the end, up to 200 rows. |
+| `t-expr` | `string` | Under mode=chunked or mode=paged, the expression yielding how many rows match the query, evaluated against the response body; size by default under mode=paged. When the dropdown lists fewer, it tells how many it shows of how many and to type to narrow down. An answer that is not a number counts as unknown. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |
 | `required` | `boolean` | Marks the field as required for assistive technologies and shows the required marker on its label. |
@@ -642,14 +644,16 @@ A ful-table filter over set membership, answering for both of data-jpa's set ann
 | `name` | `string` | The field name the surrounding form submits the selection under. |
 | `loader` | `string` | The registered component name the select loads its vocabulary through; loaders:select when absent. |
 | `k-type` | `string` | How a key coerces when it arrives from the response or from the value attribute: number, string or boolean. |
-| `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold. |
+| `mode` | `string` | chunked asks the endpoint per query instead of fetching the vocabulary once, for a list too large to hold; paged asks it per query a page at a time, as a ful-table does, loading the next page as the rows are scrolled to the end. |
 | `preload` | `boolean` | Fetches the vocabulary while the element upgrades rather than on first use. The field paints immediately either way; the options arrive when they arrive. |
 | `revision` | `string` | Caches the fetched vocabulary in local storage under this revision; a load under a different one is a miss that evicts the entry. It is the cache's namespace, so a vocabulary that differs per user wants the principal in it. Left valueless, the revision the registry's 'revision' component answers is used, so a page states its build once instead of every element repeating it. |
 | `k-expr` | `string` | The expression yielding an option's key, evaluated against each row of the response. Set it together with l-expr to shape a response without a mapper component. |
 | `l-expr` | `string` | The expression yielding an option's label, evaluated against each row of the response. |
-| `d-expr` | `string` | The expression yielding the rows from the response body; the body itself when absent. |
+| `d-expr` | `string` | The expression yielding the rows from the response body; when absent, data under mode=paged and the body itself otherwise. |
 | `m-expr` | `string` | The expression yielding an option's metadata, evaluated against each row; the whole row when absent. |
 | `response-mapper` | `string` | The registered component name that turns a response into { key, label, metadata } entries. The k-expr/l-expr pair takes precedence; without either, the response is read as positional rows. |
+| `page-size` | `string` | Under mode=paged, the rows asked per page, 25 when absent: the search sends page (from 0) and size, and the dropdown asks for the next page as its rows are scrolled to the end, up to 200 rows. |
+| `t-expr` | `string` | Under mode=chunked or mode=paged, the expression yielding how many rows match the query, evaluated against the response body; size by default under mode=paged. When the dropdown lists fewer, it tells how many it shows of how many and to type to narrow down. An answer that is not a number counts as unknown. |
 | `operator` | `string` | A fixed operator sent in front of the chosen keys, for the field a compare reads rather than a set: absent the value is the bare array an InEnum or an InList takes, present it is [operator, ...keys]. No menu is rendered either way, the operator being the author naming the server's comparison rather than a choice offered to whoever is filtering. The criterion reports it, so a chip can show it. |
 | `disabled` | `boolean` | The field's own disabled claim: the control is disabled and the field is left out of the submitted values, composed with a disabled fieldset ancestry. The property reflects the claim only, matches(':disabled') tells the effective state. |
 | `readonly` | `boolean` | Renders the control but does not let it be edited. A readonly field still contributes its value to the form. |

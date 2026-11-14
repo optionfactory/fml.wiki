@@ -24,10 +24,28 @@ Where options come from is the `loader` attribute (registry component key, defau
 | `<select slot="options">` slotted | **in-memory**: the options *are* the data, one `{ key, label, metadata }` entry per `<option>`: the key is its `value` (its text when absent), the label its text, no metadata |
 | `src` (+ `method`, default `POST`) | **remote**: fetched once through the `http-client` component, kept in memory |
 | `src` + `mode="chunked"` | **partial remote**: one request per search (`load(needle)`) and one per key lookup (`exact(...keys)`) |
+| `src` + `mode="paged"` | **paged remote**: as chunked, but each search asks for one page of the matches (`page(needle, page)`), the next one as the rows are scrolled to the end |
 
 In chunked mode each request goes to `src` with the configured `method` and carries its question as query parameters: a search sends the typed text as `s` (an empty `s`, `?s=`, for the empty search), a key lookup sends every key as a repeated `k` (`?k=it&k=fr`). The response goes through the same mapping as a whole-vocabulary fetch.
 
-The remote attributes, `preload`, `revision`, the `k-expr`, `l-expr`, `m-expr` and `d-expr` expressions and `response-mapper`, are listed under [`ful-select`](24-Element-reference#ful-select) in the element reference.
+### Paged mode: long lists a page at a time
+
+A chunked endpoint that answers the first few matches leaves the list cut short, and nothing tells the user that more match. `mode="paged"` asks for the matches the way a `ful-table` does: a search sends `s` together with `page` (from 0) and `size`, and the response is read as a table page, the rows under `data` and how many match under `size`. That is what a Spring Data `Page` serialized by data-jpa-web looks like, so a paged table endpoint serves a select as it is.
+
+```html
+<ful-select name="customer" src="/api/customers" method="GET" mode="paged" k-expr="id" l-expr="name">
+    Customer
+</ful-select>
+```
+
+The dropdown opens on the first page. When its rows are scrolled to the end it asks for the next page and appends it, while more match, up to 200 rows. There it stops and says, under the rows, how many it shows of how many match and to type to narrow them down: in a select nobody scrolls through thousands of entries, they type. Typing starts again from the first page.
+
+- `page-size` sets the rows per page, 25 when absent.
+- `d-expr` and `t-expr` read another response shape: `d-expr="rows" t-expr="count.matching"` takes the rows from `rows` and the number of matches from `count.matching`. Without a total (an answer that is not a number), another page is asked for as long as the last one came back full, and the hint at 200 says only that more match.
+- `t-expr` also works under `mode="chunked"`, which never asks for a page: the dropdown then says how many match when the endpoint answers fewer.
+- A key lookup sends `k` as in chunked mode, without a page.
+
+The remote attributes, `preload`, `revision`, `page-size`, the `k-expr`, `l-expr`, `m-expr`, `d-expr` and `t-expr` expressions and `response-mapper`, are listed under [`ful-select`](24-Element-reference#ful-select) in the element reference.
 
 **Two shapes, do not confuse them.** What a *loader* answers is always an **entry object**, `{ key, label, metadata }`, which is the vocabulary the element, the templates and the `change` detail all speak. What a *server* sends is up to the endpoint; the stock remote loader assumes the positional row `[key, label, metadata]` and maps it to an entry for you.
 
