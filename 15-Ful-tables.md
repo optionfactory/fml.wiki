@@ -112,6 +112,23 @@ Without a count:
 
 A window reaches a page through the cursor the table keeps for it, so a page can only be asked for once the one before it has been: `load()` with a page that has no cursor yet loads the first page. A sort, a filter submit or a size change starts over from the first page, as the cursors name rows of the previous order.
 
+With the optionfactory `data-jpa-web` library (30.6 or later for windows), the server side of each kind is one repository method and the json it is written as:
+
+| `results` | repository | written by |
+|---|---|---|
+| `page` | `findAll(filters, pageable)` | `PageMixin`, `{ size, data }` |
+| `slice` | `findSlice(filters, pageable)` | `SliceMixin`, `{ data, last }` |
+| `window` | `findWindow(filters, sort, limit, position)` | `WindowSerializer`, `{ data, last, next }`, with `ScrollPositionArgumentResolver` reading `cursor` back |
+
+```java
+@GetMapping("/api/vessels")
+public Window<Vessel> vessels(FilterRequest filters, Pageable pageable, ScrollPosition position) {
+    return vessels.findWindow(filters, pageable.getSort(), Limit.of(pageable.getPageSize()), position);
+}
+```
+
+The `Pageable` reads `size` and `sort` as the table sends them, and the `page` it also reads is ignored. A request without `cursor` resolves to the first window. A cursor the server rejects, such as one sent with another sort, answers `400`, which the table shows as a failed load.
+
 An answer that does not carry what `results` needs fails the load, with an error saying what the table needs: a `size` that is not a number for `page`, a `last` that is not a boolean for `slice` and `window`, a missing `next` while `last` is false for `window`. A `response-mapper` turns another shape into these.
 
 ## Methods
