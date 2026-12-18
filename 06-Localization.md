@@ -79,8 +79,8 @@ The keys of the `l10n` overlay the ful plugin bakes, each overridable through `t
 
 | Key | Used by |
 |---|---|
-| `pagination.showing`, `pagination.previous`, `pagination.next`, `pagination.reload`, `pagination.navigation` | `ful-pagination` |
-| `table.initial`, `table.error`, `table.no-data`, `table.loaded`, `table.range`, `table.retry` | `ful-table` states and feedback: the count text of an appended or a virtual list, and the failed load's retry button |
+| `pagination.showing`, `pagination.showing-uncounted`, `pagination.previous`, `pagination.next`, `pagination.reload`, `pagination.navigation` | `ful-pagination` (`pagination.showing-uncounted` while more pages may follow the ones counted) |
+| `table.initial`, `table.error`, `table.no-data`, `table.loaded`, `table.loaded-uncounted`, `table.range`, `table.range-uncounted`, `table.retry` | `ful-table` states and feedback: the count text of an appended or a virtual list, without a total while the rows are not counted, and the failed load's retry button |
 | `dropdown.empty`, `dropdown.more`, `dropdown.more-unknown`, `select.remove` | `ful-select`: the empty list, the band under the rows saying how many of how many match and to type to narrow them down |
 | `files.dropzone-label`, `files.remove`, `files.unacceptable-file-type`, `files.max-file-size-exceeded`, `files.max-total-size-exceeded`, `files.max-files-exceeded` | `ful-input-file` |
 | `filters.op.*` (one per operator), `filters.sensitivity.*`, `filters.boolean.*` | `ful-filter-*` |

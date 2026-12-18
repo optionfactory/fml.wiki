@@ -108,16 +108,18 @@ Your loader reads its own configuration with `getAttribute`, as `region` does ab
 One method:
 
 ```js
-async load(pageRequest, sortRequest, filterRequest) → { data, size }
+async load(pageRequest, sortRequest, filterRequest) → { data, size } | { data, last } | { data, last, next }
 ```
 
 | argument | shape |
 |---|---|
-| `pageRequest` | `{ page, size }`: the zero-based page index and the page size |
+| `pageRequest` | `{ page, size }`: the zero-based page index and the page size; under `results="window"` also `cursor`, `null` for the first page and the `next` of the page before otherwise |
 | `sortRequest` | `{ sorter, order }`: the column's `sorter` and `'asc'`/`'desc'`, or `null` |
 | `filterRequest` | the values of the `filters` slot's controls, by name, such as `{ byName: ['CONTAINS', 'IGNORE_CASE', 'ada'] }`; `{}` when there are none |
 
 The answer is `{ data, size }`: `data` is **this page's rows**, `size` the **total number of elements** across all pages. The table divides one by the page size to lay out the pagination, so a `size` that counts pages instead of elements produces a one-page table. If the requested page is past the end, the table reloads at the last one by itself.
+
+A table declaring `results="slice"` expects `{ data, last }` instead, `last` saying whether no page follows, and one declaring `results="window"` expects `{ data, last, next }`, `next` being the cursor the following page starts from while `last` is false: the table sends it back as `pageRequest.cursor` when it asks for that page. See [Results](15-Ful-tables#results-counted-pages-slices-and-windows). An answer may carry more than its `results` reads: the in-memory loader answers `size`, `last` and `next` together.
 
 ```js
 class ReportLoader {

@@ -83,7 +83,36 @@ GET /api/users?page=0&size=10&sort=id,asc&filters={"byName":["CONTAINS","IGNORE_
 
 `sort` and `filters` are omitted entirely when unset; `filters` is a json object keyed by each control's `name`, with falsy values dropped. A `response-mapper` turns whatever the endpoint answers into `{ data, size }`; without one the body must already have that shape. An answer whose `size` is not a number, which is what a body of another shape read without a mapper gives, is a failed load: the error row says what the table needs, `load:failure` fires and nothing is asked again.
 
-In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` and `await table.reload()`: `update` only replaces the loader's rows, and the table shows them at its next load. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`.
+In-memory: no `src`, then `await table.withLoader(async l => l.update(rows))` and `await table.reload()`: `update` only replaces the loader's rows, and the table shows them at its next load. The loader slices and sorts, by the column's `sorter` key with missing values last in either direction; filtering is yours, or the server's over `src`. Its answers fit every `results`: they carry `size`, `last` and `next`.
+
+## Results: counted pages, slices and windows
+
+`results`, read once at the upgrade, says what the loader answers. It is independent of `paging`, so each of the three works with the pager, `paging="infinite"` and `paging="virtual"`.
+
+| `results` | the answer | what the table knows |
+|---|---|---|
+| `page`, the default and what anything else reads as | `{ data, size }`, `size` being the total number of rows | how many rows and pages there are, and any page can be asked for |
+| `slice` | `{ data, last }`, `last` saying whether no page follows | the pages reached and whether one follows; any page reached can be asked for again |
+| `window` | `{ data, last, next }`, `next` being the cursor of the following page while `last` is false | as a slice; each page after the first is asked for with the cursor the page before it gave |
+
+A slice spares the endpoint the count, which is often the most expensive query of a long table. A window also keeps the pages in place while rows are inserted or deleted: a page starts after the row the one before it ended at, so no row shows twice and none is skipped, which pages asked by index cannot promise. Spring Data serves the three as a `Page`, a `Slice` and a `Window`.
+
+```html
+<ful-table results="window" paging="infinite" src="/api/vessels" autoload page-size="25">…</ful-table>
+```
+
+The remote loader sends `cursor` beside `page` and `size` for a window's pages after the first: `GET /api/vessels?page=1&size=25&cursor=eyJr…&sort=name,asc`. An endpoint answering by cursor ignores `page`.
+
+Without a count:
+
+- the pager offers the pages reached and the next one, and its line says which page shows without a total (`pagination.showing-uncounted`), until an answer says it is the last;
+- the status bar of `paging="infinite"` says how many rows show (`table.loaded-uncounted`), and of how many once the last page has come;
+- `paging="virtual"` stands its space in for the rows reached and one more page, so the scrollbar grows as the rows scroll and is dragged as far as they have reached; the table carries `aria-rowcount="-1"`, the ARIA value for a count not known, and the status bar says which rows are in view without a total (`table.range-uncounted`);
+- an answer without rows for a page after the first is past the end, as when rows were deleted since: the page before it is shown instead.
+
+A window reaches a page through the cursor the table keeps for it, so a page can only be asked for once the one before it has been: `load()` with a page that has no cursor yet loads the first page. A sort, a filter submit or a size change starts over from the first page, as the cursors name rows of the previous order.
+
+An answer that does not carry what `results` needs fails the load, with an error saying what the table needs: a `size` that is not a number for `page`, a `last` that is not a boolean for `slice` and `window`, a missing `next` while `last` is false for `window`. A `response-mapper` turns another shape into these.
 
 ## Methods
 
@@ -154,7 +183,7 @@ The panel is one of four states and only ever one shows: the initial panel befor
 
 Inside a table: paging keeps sort and filters; sorting keeps page and filters (and clears the other sorters); a filter submit resets to page 0 keeping the sort. These are the usual grid semantics. The filters a page, a sort or a size change carries are those of the last load asked for, even one still running or one that failed, so they are the ones the filter form shows. A `ful-table` nested in a cell or the footer of another one pages and sorts alone: its pager and its sorters do not drive the outer table.
 
-Used alone, neither moves itself: a click only asks. The `page:requested` listener shows the page and then calls `pagination.update({ current, total })`, the zero-based page shown and the number of pages, in one repaint (the `current` and `total` properties set one each); the `sort:requested` listener sorts and then sets the sorter's `order` to `detail.value.order`.
+Used alone, neither moves itself: a click only asks. The `page:requested` listener shows the page and then calls `pagination.update({ current, total })`, the zero-based page shown and the number of pages, in one repaint (the `current` and `total` properties set one each); the `sort:requested` listener sorts and then sets the sorter's `order` to `detail.value.order`. `update({ more: true })` says that pages may follow the ones counted: the line then says which page shows without a total, as the table's own pager does for a slice or a window.
 
 ## Infinite paging
 
@@ -166,11 +195,11 @@ A table that fills a panel can drop the pager and load as the rows scroll: `pagi
 </section>
 ```
 
-The first load shows one page, as a paged table does. From then on, whenever a row of the last half page comes into view, the table asks the loader for the following page with the same size, sort and filters and appends its rows. A screen taller than one page fills itself, an append following another until the rows overflow. Appending stops once the rows shown reach the `size` the last answer reported, or an answer carries no rows. The loader is the same one a paged table uses: `load(pageRequest, sortRequest, filterRequest)` answering `{ data, size }`, so an endpoint does not change.
+The first load shows one page, as a paged table does. From then on, whenever a row of the last half page comes into view, the table asks the loader for the following page with the same size, sort and filters and appends its rows. A screen taller than one page fills itself, an append following another until the rows overflow. Appending stops once the answers say no page follows, the rows shown reaching the `size` of a counted page or a slice or a window answering `last`, or an answer carries no rows. The loader is the same one a paged table uses: `load(pageRequest, sortRequest, filterRequest)` answering as `results` asks (see [Results](#results-counted-pages-slices-and-windows)), so an endpoint does not change.
 
 `ful-fill` is what makes this useful: the rows then scroll inside the table and the next page arrives as they reach the bottom of the panel. Without it the page scrolls the rows, and the next page arrives as they reach the bottom of the viewport.
 
-In place of the pager, a status bar under the rows says how many rows of how many are shown (`table.loaded`) and carries a reload button.
+In place of the pager, a status bar under the rows says how many rows of how many are shown (`table.loaded`), or only how many while the rows are not counted (`table.loaded-uncounted`), and carries a reload button.
 
 Everything that loads starts over from the first page, with the rows scrolled back to the top: `reload()` and the reload button, a sort, a filter submit, a size change, a `src` or `method` write. `reload()` repeats the first page, not the pages appended to it, so a row edited at the bottom of a long scroll is shown again from the top.
 
@@ -183,11 +212,11 @@ An append is not a load the table waits on:
 
 The rows are all kept in the page: nothing is removed as they scroll out of view.
 
-The pages are asked by index, so rows inserted or deleted on the server between two appends shift the next page: a row may show twice, or be skipped. A reload shows the current state again.
+The pages are asked by index, so rows inserted or deleted on the server between two appends shift the next page: a row may show twice, or be skipped. A reload shows the current state again. Under `results="window"` each page starts after the row the one before it ended at, so neither happens.
 
 ## Virtual paging
 
-`paging="virtual"` loads as the rows scroll, like `infinite`, but keeps only three pages in the page: the one in view and one on either side of it. The rows of the other pages are dropped, and an empty space of the height they would take stands in for them, so the scrollbar is sized on the whole result and can be dragged anywhere in it.
+`paging="virtual"` loads as the rows scroll, like `infinite`, but keeps only three pages in the page: the one in view and one on either side of it. The rows of the other pages are dropped, and an empty space of the height they would take stands in for them, so the scrollbar is sized on the whole result and can be dragged anywhere in it. Without a count, under `results="slice"` or `results="window"`, the space stands in for the rows reached and one more page: the scrollbar grows as the rows scroll, until the last page comes.
 
 ```html
 <section style="display: flex; flex-direction: column; height: 70vh">
